@@ -96,36 +96,36 @@ export default function RightDrawer({
             {title}
           </h3>
 
-          <div className="flex items-center gap-2">
-            {onEdit && (
-              <button
-                type="button"
-                onClick={onEdit}
-                className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-500"
-              >
-                <Pencil size={14} />
-                Edit
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="
-                rounded-md p-1.5
-                text-gray-400
-                transition-colors duration-200
-                hover:bg-gray-100
-                hover:text-gray-700
-              "
-              aria-label="Close drawer"
-            >
-              <X size={20} strokeWidth={1.8} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="
+              rounded-md p-1.5
+              text-gray-400
+              transition-colors duration-200
+              hover:bg-gray-100
+              hover:text-gray-700
+            "
+            aria-label="Close drawer"
+          >
+            <X size={20} strokeWidth={1.8} />
+          </button>
         </div>
 
         {/* Drawer Content */}
         <div className="flex flex-1 flex-col overflow-hidden">
+          {onEdit && (
+            <div className="flex shrink-0 items-center justify-end px-5 pt-3">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+              >
+                <Pencil size={14} />
+                Edit
+              </button>
+            </div>
+          )}
           <div className="flex-1 overflow-y-auto">{children}</div>
         </div>
       </div>
