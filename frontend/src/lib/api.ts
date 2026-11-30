@@ -1292,7 +1292,7 @@ export interface TripInput {
   vessal_id: number | null;
   firm_id: number;
   vehicle_id: number | null;
-  vehicle_name_fallback: string;
+  vehicle_rc_no: string;
   wheel: number | null;
   vehicle_type: string;
   broker_id: number;

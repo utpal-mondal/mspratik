@@ -21,7 +21,7 @@ type Trip struct {
 	FirmID                    uint      `gorm:"not null;index" json:"firm_id"`
 	Session                   string    `gorm:"type:varchar(7);not null" json:"session"`
 	VehicleID                 *uint     `gorm:"index" json:"vehicle_id"`
-	VehicleNameFallback       string    `gorm:"type:varchar(100)" json:"vehicle_name_fallback"`
+	VehicleRCNo               string    `gorm:"column:vehicle_rc_no;type:varchar(100)" json:"vehicle_rc_no"`
 	Wheel                     *int      `json:"wheel"`
 	VehicleType               string    `gorm:"type:varchar(30)" json:"vehicle_type"`
 	BrokerID                  uint      `gorm:"not null;index" json:"broker_id"`

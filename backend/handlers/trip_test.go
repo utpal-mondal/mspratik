@@ -19,7 +19,7 @@ func TestValidateTripRequestRequiresMarkedFields(t *testing.T) {
 		"broker_id",
 		"client_id",
 		"consignor_id",
-		"vehicle_name_fallback",
+		"vehicle_id",
 	} {
 		if fieldErrors[field] == "" {
 			t.Errorf("expected a validation error for %q", field)
@@ -56,7 +56,7 @@ func TestValidateTripRequestAcceptsRequiredFieldsAndConfiguredOptions(t *testing
 	}
 }
 
-func TestValidateTripRequestAcceptsVehicleNameWhenRCIsNotInDatabase(t *testing.T) {
+func TestValidateTripRequestAllowsOptionalVehicleRCNo(t *testing.T) {
 	req := tripRequest{
 		GRChallanNo:               "GR-100",
 		Date:                      "2026-11-27",
@@ -66,20 +66,34 @@ func TestValidateTripRequestAcceptsVehicleNameWhenRCIsNotInDatabase(t *testing.T
 		UnloadingPointID:          1,
 		ProductConditionOnLoading: "Normal",
 		FirmID:                    1,
-		VehicleNameFallback:       "WB 15 ABC 1234",
+		VehicleRCNo:               " WB 15 ABC 1234 ",
 		BrokerID:                  1,
 		ClientID:                  1,
 		ConsignorID:               1,
 	}
 	_, fieldErrors := validateTripRequest(&req)
-	if fieldErrors["vehicle_name_fallback"] != "" {
-		t.Fatalf("expected fallback vehicle name to satisfy vehicle selection, got %q", fieldErrors["vehicle_name_fallback"])
+	if len(fieldErrors) != 0 {
+		t.Fatalf("expected a manual RC number to be accepted, got errors: %v", fieldErrors)
 	}
-
+	if req.VehicleRCNo != "WB 15 ABC 1234" {
+		t.Fatalf("expected RC number to be trimmed, got %q", req.VehicleRCNo)
+	}
 	req.VehicleID = uintPointer(1)
 	_, fieldErrors = validateTripRequest(&req)
-	if fieldErrors["vehicle_name_fallback"] == "" {
-		t.Fatal("expected an error when both a database vehicle and fallback name are provided")
+	if len(fieldErrors) != 0 {
+		t.Fatalf("expected a selected vehicle with RC number to be accepted, got errors: %v", fieldErrors)
+	}
+
+	req.VehicleRCNo = ""
+	_, fieldErrors = validateTripRequest(&req)
+	if len(fieldErrors) != 0 {
+		t.Fatalf("expected a selected vehicle to satisfy vehicle number requirement without an RC number, got errors: %v", fieldErrors)
+	}
+
+	req.VehicleID = nil
+	_, fieldErrors = validateTripRequest(&req)
+	if fieldErrors["vehicle_id"] == "" {
+		t.Fatal("expected a vehicle or RC number to be required")
 	}
 }
 

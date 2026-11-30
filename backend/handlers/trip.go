@@ -31,7 +31,7 @@ type tripRequest struct {
 	VessalID                  *uint    `json:"vessal_id"`
 	FirmID                    uint     `json:"firm_id"`
 	VehicleID                 *uint    `json:"vehicle_id"`
-	VehicleNameFallback       string   `json:"vehicle_name_fallback"`
+	VehicleRCNo               string   `json:"vehicle_rc_no"`
 	Wheel                     *int     `json:"wheel"`
 	VehicleType               string   `json:"vehicle_type"`
 	BrokerID                  uint     `json:"broker_id"`
@@ -63,6 +63,7 @@ type tripVehicleOption struct {
 	ID             uint   `json:"id"`
 	Name           string `json:"name"`
 	NumberOfWheels *int   `json:"number_of_wheels"`
+	RCNumber       string `json:"rc_number"`
 }
 
 func validateTripRequest(req *tripRequest) (time.Time, map[string]string) {
@@ -73,7 +74,7 @@ func validateTripRequest(req *tripRequest) (time.Time, map[string]string) {
 	req.BillingWeighmentClient = strings.TrimSpace(req.BillingWeighmentClient)
 	req.BillingWeighmentBroker = strings.TrimSpace(req.BillingWeighmentBroker)
 	req.VehicleType = strings.TrimSpace(req.VehicleType)
-	req.VehicleNameFallback = strings.TrimSpace(req.VehicleNameFallback)
+	req.VehicleRCNo = strings.TrimSpace(req.VehicleRCNo)
 	req.BrokerPaymentType = strings.TrimSpace(req.BrokerPaymentType)
 	req.ClientPaymentType = strings.TrimSpace(req.ClientPaymentType)
 	req.Session = strings.TrimSpace(req.Session)
@@ -104,11 +105,8 @@ func validateTripRequest(req *tripRequest) (time.Time, map[string]string) {
 			fieldErrors[field] = strings.ReplaceAll(strings.TrimSuffix(field, "_id"), "_", " ") + " is required"
 		}
 	}
-	if (req.VehicleID == nil || *req.VehicleID == 0) && req.VehicleNameFallback == "" {
-		fieldErrors["vehicle_name_fallback"] = "Select an RC No or enter an RC name"
-	}
-	if req.VehicleID != nil && req.VehicleNameFallback != "" {
-		fieldErrors["vehicle_name_fallback"] = "Use either a database RC No or a manual RC name"
+	if (req.VehicleID == nil || *req.VehicleID == 0) && req.VehicleRCNo == "" {
+		fieldErrors["vehicle_id"] = "Select a vehicle or enter an RC No"
 	}
 	if !oneOf(req.ProductConditionOnLoading, "Normal", "Heavy Moisture", "Sweeping", "Water Drop") {
 		fieldErrors["product_condition_on_loading"] = "Select a valid product condition"
@@ -222,7 +220,7 @@ func GetTripLookups(c *fiber.Ctx, db *gorm.DB) error {
 
 	var vehicles []models.Vehicle
 	if err := companyScoped(db.Model(&models.Vehicle{})).
-		Select("id, vehicle_number, number_of_wheels").
+		Select("id, vehicle_number, number_of_wheels, rc_number").
 		Order("vehicle_number ASC").Find(&vehicles).Error; err != nil {
 		return tripLookupError(c, "vehicles", err)
 	}
@@ -230,6 +228,7 @@ func GetTripLookups(c *fiber.Ctx, db *gorm.DB) error {
 	for _, vehicle := range vehicles {
 		vehicleOptions = append(vehicleOptions, tripVehicleOption{
 			ID: vehicle.ID, Name: vehicle.VehicleNumber, NumberOfWheels: vehicle.NumberOfWheels,
+			RCNumber: vehicle.RcNumber,
 		})
 	}
 	lookups["vehicles"] = vehicleOptions
@@ -324,7 +323,7 @@ func CreateTrip(c *fiber.Ctx, db *gorm.DB) error {
 		ProductID: req.ProductID, LoadingPointID: req.LoadingPointID, UnloadingPointID: req.UnloadingPointID,
 		ProductConditionOnLoading: req.ProductConditionOnLoading, VessalID: req.VessalID, FirmID: req.FirmID,
 		Session: session, VehicleID: req.VehicleID,
-		VehicleNameFallback: req.VehicleNameFallback, Wheel: req.Wheel, VehicleType: req.VehicleType,
+		VehicleRCNo: req.VehicleRCNo, Wheel: req.Wheel, VehicleType: req.VehicleType,
 		BrokerID: req.BrokerID, UpperLimitCondition: strings.TrimSpace(req.UpperLimitCondition),
 		BrokerPaymentType: req.BrokerPaymentType, BrokerPrice: req.BrokerPrice, FuelQty: req.FuelQty,
 		FuelPrice: req.FuelPrice, FuelAdvance: req.FuelAdvance, PumpID: req.PumpID,

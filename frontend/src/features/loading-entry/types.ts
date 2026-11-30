@@ -5,6 +5,7 @@ export interface TripLookup {
 
 export interface TripVehicleLookup extends TripLookup {
   number_of_wheels: number | null;
+  rc_number: string;
 }
 
 export interface TripLookups {
@@ -38,7 +39,7 @@ export interface TripFormValues {
   vessalId: string;
   firmId: string;
   vehicleId: string;
-  vehicleNameFallback: string;
+  vehicleRcNo: string;
   wheel: string;
   vehicleType: string;
   brokerId: string;
@@ -76,7 +77,7 @@ export const initialTripForm = (date = "", session = ""): TripFormValues => ({
   vessalId: "",
   firmId: "",
   vehicleId: "",
-  vehicleNameFallback: "",
+  vehicleRcNo: "",
   wheel: "",
   vehicleType: "",
   brokerId: "",
@@ -140,8 +141,8 @@ export const validateTripForm = (values: TripFormValues) => {
   }
   if (!values.firmId) errors.firmId = "Firm is required";
   if (!values.session) errors.session = "Session is required";
-  if (!values.vehicleId && !values.vehicleNameFallback.trim()) {
-    errors.vehicleId = "Select an RC No or enter an RC name";
+  if (!values.vehicleId && !values.vehicleRcNo.trim()) {
+    errors.vehicleId = "Select a vehicle or enter an RC No";
   }
   if (!values.brokerId) errors.brokerId = "Broker is required";
   if (!values.clientId) errors.clientId = "Client is required";

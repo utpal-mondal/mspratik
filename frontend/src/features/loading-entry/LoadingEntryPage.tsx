@@ -143,7 +143,7 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
       vessal_id: toNullableId(values.vessalId),
       firm_id: Number(values.firmId),
       vehicle_id: toNullableId(values.vehicleId),
-      vehicle_name_fallback: values.vehicleNameFallback.trim(),
+      vehicle_rc_no: values.vehicleRcNo.trim(),
       wheel: values.wheel ? Number(values.wheel) : null,
       vehicle_type: values.vehicleType,
       broker_id: Number(values.brokerId),
