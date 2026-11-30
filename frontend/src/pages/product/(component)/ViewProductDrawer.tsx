@@ -34,7 +34,7 @@ const ViewProductDrawer: React.FC<ViewProductDrawerProps> = ({
       isOpen={product !== null}
       onClose={onClose}
       title="Product Details"
-      width="w-full max-w-md"
+      width="w-full max-w-xl"
       onEdit={
         product
           ? () => {
@@ -46,7 +46,7 @@ const ViewProductDrawer: React.FC<ViewProductDrawerProps> = ({
       <div className="p-3">
         {product && (
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-            <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2">
               <DetailField label="Name" value={product.name} />
               <DetailField label="Price" value={formatPrice(product.price)} />
             </div>

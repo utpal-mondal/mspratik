@@ -26,7 +26,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAdd }) => {
           className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
         >
           <Plus size={15} />
-          Add Cargo
+          Add
         </button>
       </div>
     </div>

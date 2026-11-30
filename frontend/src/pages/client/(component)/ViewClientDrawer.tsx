@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { useRouter } from "next/router";
 import { toast } from "react-toastify";
 import RightDrawer from "@/components/ui/RightDrawer";
 import apiService from "@/services/api";
@@ -29,6 +28,13 @@ const SectionTitle = ({ children }: { children: string }) => (
 const ViewClientDrawer: React.FC<ViewClientDrawerProps> = ({ clientId, onClose }) => {
   const [client, setClient] = useState<ClientRecord | null>(null);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleEdit = () => {
+    if (!client) return;
+    onClose();
+    void router.push(`/client/update?id=${client.id}`);
+  };
 
   useEffect(() => {
     if (!clientId) {
@@ -58,7 +64,8 @@ const ViewClientDrawer: React.FC<ViewClientDrawerProps> = ({ clientId, onClose }
       isOpen={!!clientId}
       onClose={onClose}
       title="Client Details"
-      width="max-w-md"
+      width="w-full max-w-2xl"
+      onEdit={client ? handleEdit : undefined}
     >
       <div
         className="flex flex-col min-h-full text-[#17222E]"
@@ -97,23 +104,6 @@ const ViewClientDrawer: React.FC<ViewClientDrawerProps> = ({ clientId, onClose }
                   <DetailRow label="Pan No" value={client.pan_no} />
                 </div>
               </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-[#D5DDE6]">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-10 px-4 bg-white text-[#0F2A47] border border-[#C5CFDB] rounded font-medium text-[13px] cursor-pointer transition-colors hover:bg-[#F1F4F8]"
-              >
-                Close
-              </button>
-              <Link
-                href={`/client/update?id=${client.id}`}
-                className="flex items-center gap-2 h-10 px-4 bg-blue-700 text-white border border-blue-400 rounded font-medium text-[13px] transition-colors hover:bg-blue-500"
-              >
-                <Pencil size={13} />
-                Edit Client
-              </Link>
             </div>
           </>
         )}

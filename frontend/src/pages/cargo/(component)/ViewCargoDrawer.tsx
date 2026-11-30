@@ -21,12 +21,12 @@ const ViewCargoDrawer: React.FC<ViewCargoDrawerProps> = ({ cargo, onClose }) => 
       isOpen={cargo !== null}
       onClose={onClose}
       title="Cargo Details"
-      width="w-full max-w-md"
+      width="w-full max-w-xl"
     >
       <div className="p-3">
         {cargo && (
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-            <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2">
               <DetailField label="Cargo Name" value={cargo.cargo_name} />
               <div>
                 <p className="text-sm font-semibold text-[#5B6A7A]">Status</p>
