@@ -9,6 +9,7 @@ import PageHeader from "./(component)/PageHeader";
 import ClientTable from "./(component)/ClientTable";
 import ViewClientDrawer from "./(component)/ViewClientDrawer";
 import DeleteClientModal from "./(component)/DeleteClientModal";
+import Pagination from "@/components/ui/Pagination";
 import { ClientRecord } from "@/types/clients/types";
 
 const ClientsPage = () => {
@@ -68,14 +69,6 @@ const ClientsPage = () => {
     }
   };
 
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const prevDisabled = page <= 1;
-  const nextDisabled = page * limit >= total;
-
-  const pagerBtn =
-    "h-10 px-4 bg-white border border-[#D5DDE6] rounded text-[13px] font-medium transition-colors";
-
   return (
     <>
       <Head>
@@ -121,43 +114,16 @@ const ClientsPage = () => {
             <ClientTable
               clients={clients}
               loading={loading}
-              page={page}
-              limit={limit}
               onView={setViewId}
               onDelete={setDeleteTarget}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-t border-[#D5DDE6] bg-white">
-              <div className="text-[13px] text-[#5B6A7A]">
-                Showing {start}–{end} of {total} clients
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={prevDisabled}
-                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                  className={`${pagerBtn} ${
-                    prevDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={nextDisabled}
-                  onClick={() => setPage((p) => p + 1)}
-                  className={`${pagerBtn} ${
-                    nextDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={page}
+              total={total}
+              perPage={limit}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       </main>

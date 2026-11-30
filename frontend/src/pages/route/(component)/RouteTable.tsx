@@ -63,8 +63,8 @@ const RouteTable: React.FC<RouteTableProps> = ({
       <table className="w-full min-w-[980px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              ID
+            <th scope="col" className={`${thBase} pl-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Route Name
@@ -81,21 +81,18 @@ const RouteTable: React.FC<RouteTableProps> = ({
             <th scope="col" className={thBase}>
               Lat
             </th>
-            <th scope="col" className={`${thBase} pr-6`}>
-              Action
-            </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={7} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={6} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading routes...
               </td>
             </tr>
           ) : routes.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-6 py-12 text-center">
+              <td colSpan={6} className="px-6 py-12 text-center">
                 <Route className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No routes found</p>
               </td>
@@ -108,8 +105,8 @@ const RouteTable: React.FC<RouteTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {route.id}
+                <td className={`${tdBase} pl-6`}>
+                  <ActionMenu items={actions(route)} buttonLabel="Route actions" />
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <span
@@ -132,11 +129,8 @@ const RouteTable: React.FC<RouteTableProps> = ({
                 <td className={tdBase}>
                   <CoordinateCell start={route.start_long} end={route.end_long} />
                 </td>
-                <td className={tdBase}>
-                  <CoordinateCell start={route.start_lat} end={route.end_lat} />
-                </td>
                 <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(route)} buttonLabel="Route actions" />
+                  <CoordinateCell start={route.start_lat} end={route.end_lat} />
                 </td>
               </tr>
             ))

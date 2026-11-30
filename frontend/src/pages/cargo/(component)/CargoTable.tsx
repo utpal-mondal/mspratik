@@ -1,12 +1,12 @@
-import { Package } from "lucide-react";
+import { Eye, Package, Power } from "lucide-react";
+import ActionMenu, { ActionMenuItem } from "@/components/ui/ActionMenu";
 import { CargoRecord } from "@/types/cargos/types";
 
 interface CargoTableProps {
   cargos: CargoRecord[];
   loading: boolean;
-  page: number;
-  limit: number;
   statusUpdating: number | null;
+  onView: (cargo: CargoRecord) => void;
   onToggleStatus: (cargo: CargoRecord) => void;
 }
 
@@ -18,40 +18,50 @@ const tdBase =
 const CargoTable: React.FC<CargoTableProps> = ({
   cargos,
   loading,
-  page,
-  limit,
   statusUpdating,
+  onView,
   onToggleStatus,
 }) => {
+  const actions = (cargo: CargoRecord): ActionMenuItem[] => [
+    {
+      label: "View",
+      icon: Eye,
+      onClick: () => onView(cargo),
+    },
+    {
+      label: cargo.status === "active" ? "Deactivate" : "Activate",
+      icon: Power,
+      onClick: () => onToggleStatus(cargo),
+      disabled: statusUpdating === cargo.id,
+    },
+  ];
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[600px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              Sl
+            <th scope="col" className={`${thBase} pl-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Cargo Name
             </th>
-            <th scope="col" className={thBase}>
-              Status
-            </th>
             <th scope="col" className={`${thBase} pr-6`}>
-              Action
+              Status
             </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={4} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={3} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading cargo...
               </td>
             </tr>
           ) : cargos.length === 0 ? (
             <tr>
-              <td colSpan={4} className="px-6 py-12 text-center">
+              <td colSpan={3} className="px-6 py-12 text-center">
                 <Package className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No cargo found</p>
               </td>
@@ -66,13 +76,18 @@ const CargoTable: React.FC<CargoTableProps> = ({
                     index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                   }`}
                 >
-                  <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                    {(page - 1) * limit + index + 1}
+                  <td className={`${tdBase} pl-6`}>
+                    <ActionMenu items={actions(cargo)} buttonLabel="Cargo actions" />
                   </td>
                   <td className={`${tdBase} font-semibold text-[#0F2A47] capitalize`}>
-                    {cargo.cargo_name}
+                    <span
+                      className="cursor-pointer hover:underline"
+                      onClick={() => onView(cargo)}
+                    >
+                      {cargo.cargo_name}
+                    </span>
                   </td>
-                  <td className={tdBase}>
+                  <td className={`${tdBase} pr-6`}>
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-[0.02em] capitalize ${
                         isActive
@@ -82,23 +97,6 @@ const CargoTable: React.FC<CargoTableProps> = ({
                     >
                       {isActive ? "Active" : "Deactive"}
                     </span>
-                  </td>
-                  <td className={`${tdBase} pr-6`}>
-                    <button
-                      type="button"
-                      onClick={() => onToggleStatus(cargo)}
-                      disabled={statusUpdating === cargo.id}
-                      title={isActive ? "Deactivate" : "Activate"}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                        isActive ? "bg-[#17603E]" : "bg-[#C5CFDB]"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                          isActive ? "translate-x-[19px]" : "translate-x-[3px]"
-                        }`}
-                      />
-                    </button>
                   </td>
                 </tr>
               );

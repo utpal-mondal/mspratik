@@ -5,8 +5,6 @@ import { ClientRecord } from "@/types/clients/types";
 interface ClientTableProps {
   clients: ClientRecord[];
   loading: boolean;
-  page: number;
-  limit: number;
   onView: (clientId: number) => void;
   onDelete: (client: ClientRecord) => void;
 }
@@ -19,8 +17,6 @@ const tdBase =
 const ClientTable: React.FC<ClientTableProps> = ({
   clients,
   loading,
-  page,
-  limit,
   onView,
   onDelete,
 }) => {
@@ -48,8 +44,8 @@ const ClientTable: React.FC<ClientTableProps> = ({
       <table className="w-full min-w-[760px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              Sl
+            <th scope="col" className={`${thBase} pl-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Name
@@ -60,24 +56,21 @@ const ClientTable: React.FC<ClientTableProps> = ({
             <th scope="col" className={thBase}>
               Email ID
             </th>
-            <th scope="col" className={thBase}>
-              Contact Person Name
-            </th>
             <th scope="col" className={`${thBase} pr-6`}>
-              Action
+              Contact Person Name
             </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={6} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={5} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading clients...
               </td>
             </tr>
           ) : clients.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-6 py-12 text-center">
+              <td colSpan={5} className="px-6 py-12 text-center">
                 <Users className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No clients found</p>
               </td>
@@ -90,8 +83,8 @@ const ClientTable: React.FC<ClientTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {(page - 1) * limit + index + 1}
+                <td className={`${tdBase} pl-6`}>
+                  <ActionMenu items={actions(client)} buttonLabel="Client actions" />
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <span
@@ -103,11 +96,8 @@ const ClientTable: React.FC<ClientTableProps> = ({
                 </td>
                 <td className={`${tdBase} !text-blue-600`}>{client.contact_no || "-"}</td>
                 <td className={tdBase}>{client.email_id || "-"}</td>
-                <td className={`${tdBase} capitalize`}>
+                <td className={`${tdBase} capitalize pr-6`}>
                   {client.contact_person || "-"}
-                </td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(client)} buttonLabel="Client actions" />
                 </td>
               </tr>
             ))

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
-import { useRouter } from "next/router";
 import { toast } from "react-toastify";
 import { Search, X } from "lucide-react";
 import withAuth from "../../components/withAuth";
@@ -9,10 +8,11 @@ import { useDebounce } from "../../hook/useDebounce";
 import PageHeader from "./(component)/PageHeader";
 import RouteTable from "./(component)/RouteTable";
 import DeleteRouteModal from "./(component)/DeleteRouteModal";
+import ViewRouteDrawer from "./(component)/ViewRouteDrawer";
+import Pagination from "@/components/ui/Pagination";
 import { RouteRecord } from "@/types/routes/types";
 
 const RoutesPage = () => {
-  const router = useRouter();
   const [routes, setRoutes] = useState<RouteRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -21,6 +21,7 @@ const RoutesPage = () => {
   const [loading, setLoading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<RouteRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [viewRouteId, setViewRouteId] = useState<number | null>(null);
 
   const debouncedQuery = useDebounce(searchQuery, 400);
 
@@ -52,7 +53,7 @@ const RoutesPage = () => {
   };
 
   const handleView = (routeId: number) => {
-    void router.push(`/route/view/${routeId}`);
+    setViewRouteId(routeId);
   };
 
   const handleDelete = async () => {
@@ -71,14 +72,6 @@ const RoutesPage = () => {
       setDeleting(false);
     }
   };
-
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const prevDisabled = page <= 1;
-  const nextDisabled = page * limit >= total;
-
-  const pagerBtn =
-    "h-10 px-4 bg-white border border-[#D5DDE6] rounded text-[13px] font-medium transition-colors";
 
   return (
     <>
@@ -130,40 +123,20 @@ const RoutesPage = () => {
               onDelete={setDeleteTarget}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-t border-[#D5DDE6] bg-white">
-              <div className="text-[13px] text-[#5B6A7A]">
-                Showing {start}–{end} of {total} routes
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={prevDisabled}
-                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                  className={`${pagerBtn} ${
-                    prevDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={nextDisabled}
-                  onClick={() => setPage((p) => p + 1)}
-                  className={`${pagerBtn} ${
-                    nextDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={page}
+              total={total}
+              perPage={limit}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       </main>
+
+      <ViewRouteDrawer
+        routeId={viewRouteId}
+        onClose={() => setViewRouteId(null)}
+      />
 
       <DeleteRouteModal
         isOpen={!!deleteTarget}

@@ -1,4 +1,4 @@
-import { Package, Pencil, Trash2 } from "lucide-react";
+import { Eye, Package, Pencil, Trash2 } from "lucide-react";
 import ActionMenu, { ActionMenuItem } from "@/components/ui/ActionMenu";
 
 export interface ProductItem {
@@ -10,8 +10,7 @@ export interface ProductItem {
 interface ProductListProps {
   products: ProductItem[];
   loading: boolean;
-  page: number;
-  limit: number;
+  onView: (product: ProductItem) => void;
   onEdit: (product: ProductItem) => void;
   onDelete: (product: ProductItem) => void;
 }
@@ -31,8 +30,13 @@ const thBase =
 const tdBase =
   "px-4 py-3 border-b border-[#E6EBF1] text-[13px] font-medium text-gray-800 whitespace-nowrap";
 
-const ProductList: React.FC<ProductListProps> = ({ products, loading, page, limit, onEdit, onDelete }) => {
+const ProductList: React.FC<ProductListProps> = ({ products, loading, onView, onEdit, onDelete }) => {
   const actions = (product: ProductItem): ActionMenuItem[] => [
+    {
+      label: "View",
+      icon: Eye,
+      onClick: () => onView(product),
+    },
     {
       label: "Edit",
       icon: Pencil,
@@ -51,30 +55,27 @@ const ProductList: React.FC<ProductListProps> = ({ products, loading, page, limi
       <table className="w-full min-w-[600px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              Sl
+            <th scope="col" className={`${thBase} pl-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Name
             </th>
-            <th scope="col" className={thBase}>
-              Price
-            </th>
             <th scope="col" className={`${thBase} pr-6`}>
-              Action
+              Price
             </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={4} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={3} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading products...
               </td>
             </tr>
           ) : products.length === 0 ? (
             <tr>
-              <td colSpan={4} className="px-6 py-12 text-center">
+              <td colSpan={3} className="px-6 py-12 text-center">
                 <Package className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No products found</p>
               </td>
@@ -87,17 +88,19 @@ const ProductList: React.FC<ProductListProps> = ({ products, loading, page, limi
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {(page - 1) * limit + index + 1}
+                <td className={`${tdBase} pl-6`}>
+                  <ActionMenu items={actions(product)} buttonLabel="Product actions" />
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47] capitalize`}>
-                  {product.name}
+                  <span
+                    className="cursor-pointer hover:underline"
+                    onClick={() => onView(product)}
+                  >
+                    {product.name}
+                  </span>
                 </td>
-                <td className={`${tdBase} !text-blue-600`}>
+                <td className={`${tdBase} !text-blue-600 pr-6`}>
                   {formatPrice(product.price)}
-                </td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(product)} buttonLabel="Product actions" />
                 </td>
               </tr>
             ))

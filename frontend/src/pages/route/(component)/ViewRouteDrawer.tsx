@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import { toast } from "react-toastify";
 import RightDrawer from "@/components/ui/RightDrawer";
 import apiService from "@/services/api";
@@ -13,6 +14,13 @@ interface ViewRouteDrawerProps {
 const ViewRouteDrawer: React.FC<ViewRouteDrawerProps> = ({ routeId, onClose }) => {
   const [route, setRoute] = useState<RouteRecord | null>(null);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleEdit = () => {
+    if (!route) return;
+    onClose();
+    void router.push(`/route/update?id=${route.id}`);
+  };
 
   useEffect(() => {
     if (!routeId) {
@@ -43,6 +51,7 @@ const ViewRouteDrawer: React.FC<ViewRouteDrawerProps> = ({ routeId, onClose }) =
       onClose={onClose}
       title="Route Details"
       width="w-full max-w-6xl"
+      onEdit={route ? handleEdit : undefined}
     >
       <div
         className="flex flex-col min-h-full text-[#17222E]"
