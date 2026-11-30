@@ -207,7 +207,7 @@ const CashAdvFolioPage = () => {
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex flex-col gap-2">
               <h1 className="m-0 text-[24px] font-semibold leading-[1.2] text-[#0F2A47]">
-                Cash Adv. Folio
+                Cash Advance Folio
               </h1>
               <div className="text-[15px] leading-[1.5] text-[#4D5B6A]">
                 Manage your cash advance folios and entries.
