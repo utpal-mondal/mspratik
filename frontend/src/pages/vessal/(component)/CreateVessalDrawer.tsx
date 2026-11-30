@@ -110,7 +110,7 @@ const CreateVessalDrawer: React.FC<CreateVessalDrawerProps> = ({
     }`;
 
   return (
-    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Vessal">
+    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Vessal" width="w-full max-w-md">
       <form onSubmit={handleSubmit} className="p-2 space-y-2">
         <VessalInfoSection
           formData={formData}
