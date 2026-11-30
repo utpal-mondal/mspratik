@@ -271,6 +271,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                 aria-label="Folio number prefix"
                 className={`${inputClass} !w-16 shrink-0 cursor-not-allowed bg-[#F1F4F8] text-center font-semibold`}
               />
+              <span className="shrink-0 text-sm font-semibold text-[#5B6A7A]">-</span>
               <div className="min-w-0 flex-1">
                 <CustomDatePicker
                   value={date}
@@ -299,6 +300,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                   className="!h-9 !w-full !px-3 !py-0 !text-[13px] !border-[#C5CFDB]"
                 />
               </div>
+              <span className="shrink-0 text-sm font-semibold text-[#5B6A7A]">-</span>
               <input
                 type="text"
                 required
