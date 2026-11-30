@@ -28,7 +28,7 @@ const ViewPointDrawer: React.FC<ViewPointDrawerProps> = ({
       isOpen={point !== null}
       onClose={onClose}
       title={`${singular} Details`}
-      width="w-full max-w-md"
+      width="w-full max-w-2xl"
       onEdit={point ? handleEdit : undefined}
     >
       <div className="p-3">
