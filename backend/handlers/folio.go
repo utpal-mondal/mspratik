@@ -29,7 +29,7 @@ type folioRequest struct {
 
 func GetFolioBranches(c *fiber.Ctx, db *gorm.DB) error {
 	var branches []models.Branch
-	if err := db.Select("id", "name", "head").Order("name ASC").Find(&branches).Error; err != nil {
+	if err := db.Select("id", "name", "head", "phone_number").Order("name ASC").Find(&branches).Error; err != nil {
 		log.Printf("Failed to fetch folio branches: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"status": "fail", "message": "Failed to fetch branches",

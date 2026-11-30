@@ -206,10 +206,13 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                 const branch = branches.find(
                   (item) => String(item.id) === option?.value,
                 );
+                const branchHeadRemark = branch
+                  ? `Branch Head: ${branch.head}${branch.phone_number ? `, Contact_No : ${branch.phone_number}` : ""}`
+                  : "";
                 setValues((previous) => ({
                   ...previous,
                   branchId: branch?.id || 0,
-                  remark: branch?.head || "",
+                  remark: branchHeadRemark,
                 }));
                 setFieldErrors((previous) => ({ ...previous, branchId: "" }));
               }}

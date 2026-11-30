@@ -1248,6 +1248,7 @@ export interface FolioBranch {
   id: number;
   name: string;
   head: string;
+  phone_number?: string;
 }
 
 export interface FolioData {
