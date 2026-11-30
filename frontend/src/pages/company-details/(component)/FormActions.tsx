@@ -10,7 +10,7 @@ interface FormActionsProps {
 const FormActions: React.FC<FormActionsProps> = ({
   saving,
   cancelHref = "/company-details",
-  submitLabel = "Save Company",
+  submitLabel = "Save",
 }) => {
   return (
     <div className="flex items-center justify-end gap-3">

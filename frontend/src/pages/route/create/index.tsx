@@ -223,7 +223,7 @@ const RouteEntryPage = () => {
             <FormActions
               saving={saving}
               secondaryLabel="Reset"
-              submitLabel="Save Route"
+              submitLabel="Save"
               onSecondary={handleReset}
             />
           </form>

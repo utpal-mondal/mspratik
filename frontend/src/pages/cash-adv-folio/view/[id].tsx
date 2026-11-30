@@ -28,8 +28,8 @@ const formatDisplayDate = (value: string) => {
 
 const FolioDetail = ({ label, value }: { label: string; value: string }) => (
   <div>
-    <h2 className="text-sm font-bold text-[#3B4957]">{label}</h2>
-    <p className="mt-1 whitespace-pre-wrap text-[14px] text-[#17222E]">{value}</p>
+    <h2 className="text-sm font-semibold text-[#5B6A7A]">{label}</h2>
+    <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-[#17222E]">{value}</p>
   </div>
 );
 
@@ -79,8 +79,8 @@ const FolioViewPage = () => {
         <title>View Folio | Pratik Transport</title>
         <meta name="description" content="View folio details" />
       </Head>
-      <main className="min-h-screen bg-[#F2F5F9] px-6 pb-8 pt-6 text-[#17222E] md:px-8">
-        <div className="mx-auto flex flex-col gap-4">
+      <main className="min-h-screen bg-[#F2F5F9] px-6 py-4 text-[#17222E] md:px-8">
+        <div className="mx-auto flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <Link
               href="/cash-adv-folio"
@@ -89,7 +89,7 @@ const FolioViewPage = () => {
               <ChevronLeft size={14} />
               Cash Adv. Folio
             </Link>
-            <h1 className="m-0 text-2xl font-semibold leading-[1.2] text-[#0F2A47]">
+            <h1 className="m-0 text-xl font-semibold leading-[1.2] text-[#0F2A47]">
               View Folio
             </h1>
           </div>
@@ -100,7 +100,7 @@ const FolioViewPage = () => {
             </div>
           ) : folio ? (
             <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-              <div className="grid gap-5 px-5 py-4 sm:grid-cols-2">
+              <div className="grid gap-3 px-4 py-3 md:grid-cols-2 lg:grid-cols-3">
                 <FolioDetail label="Folio No" value={folio.folio_no} />
                 <FolioDetail label="Folio Date" value={formatDisplayDate(folio.date)} />
                 <FolioDetail label="Branch" value={folio.branch.name} />

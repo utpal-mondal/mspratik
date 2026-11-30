@@ -26,7 +26,7 @@ const FirmFormActions: React.FC<FirmFormActionsProps> = ({
       className="flex h-10 items-center justify-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-[13px] font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Save size={15} />
-      {saving ? "Saving..." : mode === "edit" ? "Update Firm" : "Save Firm"}
+      {saving ? "Saving..." : mode === "edit" ? "Update" : "Save"}
     </button>
   </div>
 );

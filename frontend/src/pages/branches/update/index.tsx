@@ -185,7 +185,7 @@ const BranchUpdatePage = () => {
                 saving={saving}
                 busy={status === "loading" || waitingForCoordinates}
                 secondaryLabel="Cancel"
-                submitLabel="Update Branch"
+                submitLabel="Update"
                 onSecondary={() => void router.push("/branches")}
               />
             </form>

@@ -20,7 +20,7 @@ const UpdateFormActions: React.FC<UpdateFormActionsProps> = ({ saving }) => {
         className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-400 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Save size={15} />
-        {saving ? "Updating..." : "Update Broker"}
+        {saving ? "Updating..." : "Update"}
       </button>
     </div>
   );

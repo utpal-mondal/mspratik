@@ -205,7 +205,7 @@ const UpdateCompanyPage = () => {
             <FormActions
               saving={saving}
               cancelHref="/company-details"
-              submitLabel="Update Company"
+              submitLabel="Update"
             />
           </form>
         </div>

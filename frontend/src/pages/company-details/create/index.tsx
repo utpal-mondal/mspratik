@@ -154,7 +154,7 @@ const CreateCompanyPage = () => {
             <FormActions
               saving={saving}
               cancelHref="/company-details"
-              submitLabel="Save Company"
+              submitLabel="Save"
             />
           </form>
         </div>

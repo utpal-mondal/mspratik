@@ -281,7 +281,7 @@ const RouteUpdatePage = () => {
               <FormActions
                 saving={saving}
                 secondaryLabel="Cancel"
-                submitLabel="Update Route"
+                submitLabel="Update"
                 onSecondary={handleCancel}
               />
             </form>

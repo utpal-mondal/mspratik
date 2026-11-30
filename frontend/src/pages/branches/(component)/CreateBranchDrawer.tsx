@@ -188,8 +188,8 @@ const CreateBranchDrawer: React.FC<CreateBranchDrawerProps> = ({
               : status === "loading" || waitingForCoordinates
                 ? "Finding location..."
                 : branch
-                  ? "Update Branch"
-                  : "Save Branch"}
+                  ? "Update"
+                  : "Save"}
           </button>
         </div>
       </form>

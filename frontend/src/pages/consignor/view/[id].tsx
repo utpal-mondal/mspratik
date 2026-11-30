@@ -77,8 +77,8 @@ const ConsignorViewPage = () => {
         <title>View Consignor | Pratik Transport</title>
         <meta name="description" content="Consignor details" />
       </Head>
-      <main className="min-h-screen bg-[#F2F5F9] px-6 pb-8 pt-6 text-[#17222E] md:px-8">
-        <div className="mx-auto flex flex-col gap-4">
+      <main className="min-h-screen bg-[#F2F5F9] px-6 py-4 text-[#17222E] md:px-8">
+        <div className="mx-auto flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <Link
@@ -88,7 +88,7 @@ const ConsignorViewPage = () => {
                 <ChevronLeft size={14} />
                 Consignors
               </Link>
-              <h1 className="m-0 text-2xl font-semibold leading-[1.2] text-[#0F2A47]">
+              <h1 className="m-0 text-xl font-semibold leading-[1.2] text-[#0F2A47]">
                 View Consignor
               </h1>
             </div>
