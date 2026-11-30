@@ -8,6 +8,7 @@ import ViewLoadingEntryDrawer from "./ViewLoadingEntryDrawer";
 interface ViewFolioDrawerProps {
   folio: FolioData | null;
   onClose: () => void;
+  onEdit: (folio: FolioData) => void;
 }
 
 const formatINR = (value: number | null) =>
@@ -36,7 +37,11 @@ const FolioDetail = ({ label, value }: { label: string; value: string }) => (
   </div>
 );
 
-const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => {
+const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
+  folio,
+  onClose,
+  onEdit,
+}) => {
   const router = useRouter();
   const [trips, setTrips] = useState<FolioTripSummary[]>([]);
   const [loadingTrips, setLoadingTrips] = useState(false);
@@ -81,6 +86,12 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => 
     void router.push(`/loading-entry/edit/${tripId}`);
   };
 
+  const handleEditFolio = () => {
+    if (!folio) return;
+    onClose();
+    onEdit(folio);
+  };
+
   const thClass =
     "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500";
   const tdClass = "whitespace-nowrap px-3 py-2 text-[12px] text-[#17222E]";
@@ -92,6 +103,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => 
         onClose={onClose}
         title="Folio Details"
         width="w-full max-w-5xl"
+        onEdit={folio ? handleEditFolio : undefined}
       >
         <div className="space-y-3 p-3">
           {folio && (

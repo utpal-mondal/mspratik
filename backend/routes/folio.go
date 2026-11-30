@@ -25,4 +25,7 @@ func SetupFolioRoutes(api fiber.Router, db *gorm.DB) {
 	folios.Post("/", func(c *fiber.Ctx) error {
 		return handlers.CreateFolio(c, db)
 	})
+	folios.Put("/:id", func(c *fiber.Ctx) error {
+		return handlers.UpdateFolio(c, db)
+	})
 }

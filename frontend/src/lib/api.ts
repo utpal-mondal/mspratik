@@ -1160,6 +1160,47 @@ export interface BranchData {
   updated_at: string;
 }
 
+export interface GPSData {
+  id: number;
+  gps_id: string;
+  activation_date: string;
+  vendor: string;
+  status: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GPSInput {
+  gps_id: string;
+  activation_date: string;
+  vendor: string;
+}
+
+export const gpsApi = {
+  getGPSRecords: async (query = "") => {
+    const response = await api.get("/gps", {
+      params: query.trim() ? { query: query.trim() } : undefined,
+    });
+    return response.data;
+  },
+  getGPS: async (id: number) => {
+    const response = await api.get(`/gps/${id}`);
+    return response.data;
+  },
+  createGPS: async (data: GPSInput) => {
+    const response = await api.post("/gps", data);
+    return response.data;
+  },
+  updateGPS: async (id: number, data: GPSInput) => {
+    const response = await api.put(`/gps/${id}`, data);
+    return response.data;
+  },
+  deleteGPS: async (id: number) => {
+    const response = await api.delete(`/gps/${id}`);
+    return response.data;
+  },
+};
+
 export type BranchTextField =
   | "name"
   | "head"
@@ -1368,6 +1409,10 @@ export const folioApi = {
   },
   createFolio: async (data: FolioInput) => {
     const response = await api.post("/folios", data);
+    return response.data;
+  },
+  updateFolio: async (id: number, data: FolioInput) => {
+    const response = await api.put(`/folios/${id}`, data);
     return response.data;
   },
 };

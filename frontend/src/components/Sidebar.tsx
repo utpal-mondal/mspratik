@@ -18,6 +18,13 @@ import {
   Warehouse,
   BookText,
   BriefcaseBusiness,
+  Satellite,
+  GitBranch,
+  Map,
+  Fuel,
+  Users,
+  Boxes,
+  Route,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -29,7 +36,12 @@ interface MenuItem {
   name: string;
   icon: React.ReactNode;
   path: string;
-  submenu?: { name: string; path: string; adminOnly?: boolean }[];
+  submenu?: {
+    name: string;
+    path: string;
+    adminOnly?: boolean;
+    icon?: React.ReactNode;
+  }[];
   adminOnly?: boolean;
 }
 
@@ -94,20 +106,21 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
         icon: <BriefcaseBusiness size={20} />,
         path: "/vehicles",
         submenu: [
-          { name: "Firm", path: "/firm", adminOnly: true },
-          { name: "Branch", path: "/branches", adminOnly: true },
-          { name: "Loading Points", path: "/loading-points", adminOnly: true },
-          { name: "Unloading Points", path: "/unloading-points", adminOnly: true },
-          { name: "Vehicles", path: "/vehicles" },
-          { name: "Drivers", path: "/drivers" },
-          { name: "Brokers", path: "/broker" },
-          { name: "Consignors", path: "/consignor", adminOnly: true },
-          { name: "Vessals", path: "/vessal" },
-          { name: "Products", path: "/product" },
-          { name: "Pumps", path: "/pump" },
-          { name: "Clients", path: "/client" },
-          { name: "Cargos", path: "/cargo" },
-          { name: "Routes", path: "/route" },
+          { name: "Firm", path: "/firm", adminOnly: true, icon: <Building size={16} /> },
+          { name: "Branch", path: "/branches", adminOnly: true, icon: <GitBranch size={16} /> },
+          { name: "Loading Points", path: "/loading-points", adminOnly: true, icon: <MapPin size={16} /> },
+          { name: "Unloading Points", path: "/unloading-points", adminOnly: true, icon: <Map size={16} /> },
+          { name: "Vehicles", path: "/vehicles", icon: <CarFront size={16} /> },
+          { name: "GPS", path: "/gps", icon: <Satellite size={16} /> },
+          { name: "Drivers", path: "/drivers", icon: <User size={16} /> },
+          { name: "Brokers", path: "/broker", icon: <BriefcaseBusiness size={16} /> },
+          { name: "Consignors", path: "/consignor", adminOnly: true, icon: <Package size={16} /> },
+          { name: "Vessals", path: "/vessal", icon: <Ship size={16} /> },
+          { name: "Products", path: "/product", icon: <Sprout size={16} /> },
+          { name: "Pumps", path: "/pump", icon: <Fuel size={16} /> },
+          { name: "Clients", path: "/client", icon: <Users size={16} /> },
+          { name: "Cargos", path: "/cargo", icon: <Boxes size={16} /> },
+          { name: "Routes", path: "/route", icon: <Route size={16} /> },
         ],
       },
       {
@@ -322,6 +335,9 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
                               animationDelay: `${index * 50 + subIndex * 25}ms`,
                             }}
                           >
+                            {subItem.icon && (
+                              <span className="shrink-0">{subItem.icon}</span>
+                            )}
                             <span className="text-sm">{subItem.name}</span>
                             {isSubActive && (
                               <div className="ml-auto w-1 h-1 rounded-full bg-blue-600"></div>

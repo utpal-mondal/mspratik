@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { Eye, Plus, Truck } from "lucide-react";
+import { Eye, Pencil, Plus, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
 import ActionMenu from "@/components/ui/ActionMenu";
@@ -61,6 +61,7 @@ const CashAdvFolioPage = () => {
   const [branchesLoading, setBranchesLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewTarget, setViewTarget] = useState<FolioData | null>(null);
+  const [editTarget, setEditTarget] = useState<FolioData | null>(null);
   const requestId = useRef(0);
   const dateRangeEdited = useRef(false);
   const debouncedSearch = useDebounce(search, 400);
@@ -152,8 +153,11 @@ const CashAdvFolioPage = () => {
     };
   }, []);
 
-  const handleSaveFolio = async (values: FolioFormValues) => {
-    await folioApi.createFolio({
+  const handleSaveFolio = async (
+    values: FolioFormValues,
+    folioId?: number,
+  ) => {
+    const input = {
       branch_id: values.branchId,
       folio_no: values.folioNo,
       folio_number_token: values.folioNumberToken,
@@ -162,13 +166,17 @@ const CashAdvFolioPage = () => {
       date: values.date,
       remark: values.remark,
       folio_type: values.folioType,
-    });
-    toast.success("Folio created successfully");
+    };
+    if (folioId) {
+      await folioApi.updateFolio(folioId, input);
+    } else {
+      await folioApi.createFolio(input);
+    }
+    toast.success(`Folio ${folioId ? "updated" : "created"} successfully`);
     setIsModalOpen(false);
+    setEditTarget(null);
 
-    // Make sure the newly created folio is visible: if its date falls outside
-    // the active date filter, widen the range to include it. Changing the
-    // range or page re-fetches automatically via the effect.
+    // Keep the saved folio visible if its date falls outside the active filter.
     const [year, month, day] = values.date.split("-").map(Number);
     const folioDate = new Date(year, month - 1, day);
     let filtersChanged = page !== 1;
@@ -189,6 +197,12 @@ const CashAdvFolioPage = () => {
 
   const handleViewFolio = (folio: FolioData) => {
     setViewTarget(folio);
+  };
+
+  const handleEditFolio = (folio: FolioData) => {
+    setViewTarget(null);
+    setIsModalOpen(false);
+    setEditTarget(folio);
   };
 
   const thCls =
@@ -215,7 +229,10 @@ const CashAdvFolioPage = () => {
             </div>
             <button
               type="button"
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                setEditTarget(null);
+                setIsModalOpen(true);
+              }}
               disabled={branchesLoading}
               className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -288,6 +305,11 @@ const CashAdvFolioPage = () => {
                                 onClick: () => handleViewFolio(folio),
                               },
                               {
+                                label: "Edit",
+                                icon: Pencil,
+                                onClick: () => handleEditFolio(folio),
+                              },
+                              {
                                 label: "Loading Entry",
                                 icon: Truck,
                                 onClick: () => void router.push(`/loading-entry/${folio.id}`),
@@ -333,13 +355,21 @@ const CashAdvFolioPage = () => {
         </div>
       </main>
 
-      <ViewFolioDrawer folio={viewTarget} onClose={() => setViewTarget(null)} />
+      <ViewFolioDrawer
+        folio={viewTarget}
+        onClose={() => setViewTarget(null)}
+        onEdit={handleEditFolio}
+      />
 
       <CreateFolioModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={isModalOpen || editTarget !== null}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditTarget(null);
+        }}
         onSave={handleSaveFolio}
         branches={branches}
+        folio={editTarget}
       />
     </>
   );

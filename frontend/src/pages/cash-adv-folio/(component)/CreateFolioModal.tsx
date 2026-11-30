@@ -5,7 +5,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { SearchableDropdown } from "@/components/ui/SearchableDropdown";
 import CustomDatePicker from "@/components/ui/DatePicker";
-import { folioApi, type FolioBranch } from "@/lib/api";
+import { folioApi, type FolioBranch, type FolioData } from "@/lib/api";
 
 interface Option {
   value: string;
@@ -26,8 +26,9 @@ export interface FolioFormValues {
 interface CreateFolioModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (values: FolioFormValues) => Promise<void>;
+  onSave: (values: FolioFormValues, folioId?: number) => Promise<void>;
   branches: FolioBranch[];
+  folio: FolioData | null;
 }
 
 const FOLIO_TYPE_OPTIONS: Option[] = [
@@ -40,6 +41,12 @@ const localDateValue = (date: Date) => {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+};
+
+const parseLocalDate = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return Number.isNaN(date.getTime()) ? new Date() : date;
 };
 
 const createFolioNumber = (date: string, number: string) =>
@@ -66,6 +73,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
   onClose,
   onSave,
   branches,
+  folio,
 }) => {
   const [mounted, setMounted] = useState(false);
   const [values, setValues] = useState<FolioFormValues>(initialValues);
@@ -114,6 +122,28 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    if (folio) {
+      const currentDate = parseLocalDate(folio.date);
+      setValues({
+        branchId: folio.branch_id,
+        folioNo: folio.folio_no,
+        folioNumberToken: "",
+        amount: folio.amount == null ? "" : String(folio.amount),
+        bankPayment:
+          folio.bank_payment == null ? "" : String(folio.bank_payment),
+        date: localDateValue(currentDate),
+        remark: folio.remark || "",
+        folioType: folio.folio_type,
+      });
+      setDate(currentDate);
+      setFolioNumber(folio.folio_no.match(/-([0-9]{6})$/)?.[1] || "");
+      setLoadingFolioNo(false);
+      setFieldErrors({});
+      return () => {
+        reservationRequestId.current += 1;
+      };
+    }
+
     const now = new Date();
     const dateValue = localDateValue(now);
     setValues({ ...initialValues(), date: dateValue });
@@ -123,7 +153,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
     return () => {
       reservationRequestId.current += 1;
     };
-  }, [isOpen, reserveRandomNumber]);
+  }, [folio, isOpen, reserveRandomNumber]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -171,10 +201,13 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
 
     try {
       setSaving(true);
-      await onSave({
-        ...values,
-        folioNo: createFolioNumber(values.date, folioNumber),
-      });
+      await onSave(
+        {
+          ...values,
+          folioNo: createFolioNumber(values.date, folioNumber),
+        },
+        folio?.id,
+      );
     } catch (error) {
       if (axios.isAxiosError<{ errors?: Record<string, string>; message?: string }>(error)) {
         const responseErrors = error.response?.data?.errors;
@@ -185,16 +218,16 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
           }));
         }
         if (!error.response || error.response.status >= 500) {
-          console.error("Error creating folio:", error);
+          console.error(`Error ${folio ? "updating" : "creating"} folio:`, error);
         }
         toast.error(
           responseErrors?.folio_no ||
             error.response?.data?.message ||
-            "Failed to create folio",
+            `Failed to ${folio ? "update" : "create"} folio`,
         );
       } else {
-        console.error("Error creating folio:", error);
-        toast.error("Failed to create folio");
+        console.error(`Error ${folio ? "updating" : "creating"} folio:`, error);
+        toast.error(`Failed to ${folio ? "update" : "create"} folio`);
       }
     } finally {
       setSaving(false);
@@ -212,7 +245,9 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-4xl rounded-md bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#D5DDE6] px-4 py-3">
-          <h3 className="text-base font-semibold text-[#0F2A47]">Create Folio</h3>
+          <h3 className="text-base font-semibold text-[#0F2A47]">
+            {folio ? "Edit Folio" : "Create Folio"}
+          </h3>
           <button
             type="button"
             onClick={onClose}
@@ -288,9 +323,9 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                       date: "",
                       folioNo: "",
                     }));
-                    if (selected) {
+                    if (selected && !folio) {
                       void reserveRandomNumber(dateValue);
-                    } else {
+                    } else if (!selected && !folio) {
                       reservationRequestId.current += 1;
                       setLoadingFolioNo(false);
                       setFolioNumber("");
@@ -402,7 +437,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             disabled={!canSave}
             className="h-9 rounded bg-[#2563EB] px-4 text-sm font-medium text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? "Saving..." : "Save"}
+            {saving ? "Saving..." : folio ? "Update" : "Save"}
           </button>
         </div>
       </div>

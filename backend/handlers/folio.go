@@ -436,3 +436,113 @@ func CreateFolio(c *fiber.Ctx, db *gorm.DB) error {
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"status": "success", "data": folio})
 }
+
+func UpdateFolio(c *fiber.Ctx, db *gorm.DB) error {
+	folioID, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil || folioID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid folio id",
+		})
+	}
+
+	var folio models.Folio
+	if err := db.First(&folio, folioID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status": "fail", "message": "Folio not found",
+			})
+		}
+		log.Printf("Failed to load folio %d for update: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to load folio",
+		})
+	}
+
+	var req folioRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid request body",
+		})
+	}
+	folioDate, fieldErrors := validateFolioRequest(&req)
+	amount, err := parseOptionalFolioAmount(req.Amount)
+	if err != nil {
+		fieldErrors["amount"] = err.Error()
+	}
+	bankPayment, err := parseOptionalFolioAmount(req.BankPayment)
+	if err != nil {
+		fieldErrors["bank_payment"] = err.Error()
+	}
+	if len(fieldErrors) > 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "errors": fieldErrors,
+		})
+	}
+
+	var branch models.Branch
+	if err := db.First(&branch, req.BranchID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"status": "fail", "errors": fiber.Map{"branch_id": "Selected branch was not found"},
+			})
+		}
+		log.Printf("Failed to validate folio branch %d: %v", req.BranchID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to validate selected branch",
+		})
+	}
+
+	err = db.Transaction(func(tx *gorm.DB) error {
+		var existingCount int64
+		if err := tx.Model(&models.Folio{}).
+			Where("date = ? AND folio_no = ? AND id <> ?", folioDate, req.FolioNo, folioID).
+			Count(&existingCount).Error; err != nil {
+			return err
+		}
+		if existingCount > 0 {
+			return errFolioNumberConflict
+		}
+
+		var reservationCount int64
+		if err := tx.Model(&models.FolioNumberReservation{}).
+			Where("date = ? AND folio_no = ? AND expires_at > ?", folioDate, req.FolioNo, time.Now()).
+			Count(&reservationCount).Error; err != nil {
+			return err
+		}
+		if reservationCount > 0 {
+			return errFolioNumberConflict
+		}
+
+		return tx.Model(&folio).Updates(map[string]interface{}{
+			"branch_id":    req.BranchID,
+			"folio_no":     req.FolioNo,
+			"amount":       amount,
+			"bank_payment": bankPayment,
+			"date":         folioDate,
+			"remark":       strings.TrimSpace(req.Remark),
+			"folio_type":   req.FolioType,
+		}).Error
+	})
+	if err != nil {
+		if errors.Is(err, errFolioNumberConflict) || isDuplicateKeyError(err) {
+			return c.Status(fiber.StatusConflict).JSON(fiber.Map{
+				"status": "fail",
+				"errors": fiber.Map{"folio_no": "This folio number is already used or reserved; choose another number"},
+			})
+		}
+		log.Printf("Failed to update folio %d: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to update folio",
+		})
+	}
+
+	if err := db.Model(&models.Folio{}).
+		Select("folio.*, (SELECT COUNT(*) FROM trip WHERE trip.folio_id = folio.id) AS no_of_trips").
+		Preload("Branch").First(&folio, folioID).Error; err != nil {
+		log.Printf("Failed to reload updated folio %d: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to load updated folio",
+		})
+	}
+	return c.JSON(fiber.Map{"status": "success", "data": folio})
+}
