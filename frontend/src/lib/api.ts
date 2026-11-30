@@ -1251,6 +1251,18 @@ export interface FolioBranch {
   phone_number?: string;
 }
 
+export interface FolioTripSummary {
+  id: number;
+  gr_challan_no: string;
+  date: string;
+  invoice_no: string;
+  product_name: string;
+  loading_point_name: string;
+  unloading_point_name: string;
+  vehicle_number: string;
+  vehicle_rc_no: string;
+}
+
 export interface FolioData {
   id: number;
   branch_id: number;
@@ -1316,6 +1328,13 @@ export interface TripInput {
   session: string;
 }
 
+export interface TripData extends TripInput {
+  id: number;
+  folio_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export const folioApi = {
   getBranches: async () => {
     const response = await api.get("/folios/branches");
@@ -1354,12 +1373,24 @@ export const folioApi = {
 };
 
 export const tripApi = {
+  getFolioTrips: async (folioId: number) => {
+    const response = await api.get(`/folios/${folioId}/trips`);
+    return response.data;
+  },
   getLookups: async () => {
     const response = await api.get("/trips/lookups");
     return response.data;
   },
+  getTrip: async (tripId: number) => {
+    const response = await api.get(`/trips/${tripId}`);
+    return response.data;
+  },
   createTrip: async (folioId: number, data: TripInput) => {
     const response = await api.post(`/folios/${folioId}/trips`, data);
+    return response.data;
+  },
+  updateTrip: async (tripId: number, data: TripInput) => {
+    const response = await api.put(`/trips/${tripId}`, data);
     return response.data;
   },
 };

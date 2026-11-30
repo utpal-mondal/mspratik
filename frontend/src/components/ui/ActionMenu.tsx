@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MoreHorizontal, Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -23,12 +24,14 @@ interface ActionsMenuProps {
   items: ActionMenuItem[];
   onAction?: (item: ActionMenuItem) => void;
   buttonLabel?: string;
+  portal?: boolean;
 }
 
 export default function ActionsMenu({
   items,
   onAction,
   buttonLabel = "Actions",
+  portal = false,
 }: ActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
@@ -97,6 +100,98 @@ export default function ActionsMenu({
     if (!item.keepOpen) setOpen(false);
   };
 
+  const menuContent = open && pos && (
+    <>
+      <div
+        className={`fixed inset-0 ${portal ? "z-[55]" : "z-40"}`}
+        onClick={() => setOpen(false)}
+      />
+      <div
+        className={`
+          fixed ${portal ? "z-[60]" : "z-50"}
+          min-w-[11rem] max-w-[14rem]
+          max-h-[calc(100vh-2rem)]
+          overflow-y-auto overflow-x-hidden
+          rounded-md
+          border border-slate-200/80
+          bg-white
+          py-1
+          shadow-lg
+        `}
+        style={{
+          top: pos.top,
+          left: pos.left,
+        }}
+      >
+        {items.map((item) => {
+          const Icon = item.loading ? Loader2 : item.icon;
+          const isDanger = item.danger || item.variant === "danger";
+
+          return (
+            <div key={item.label}>
+              {item.separator && (
+                <div className="my-1 h-px bg-slate-100" />
+              )}
+              {item.href ? (
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={`
+                    flex w-full items-center gap-2
+                    px-3 py-1.5
+                    text-left text-[12px] no-underline
+                    transition-colors
+                    ${
+                      isDanger
+                        ? "text-red-600 hover:bg-red-100 hover:underline"
+                        : "text-slate-700 hover:bg-slate-200 hover:underline"
+                    }
+                  `}
+                >
+                  <Icon
+                    size={16}
+                    className={
+                      isDanger
+                        ? "shrink-0 text-red-500"
+                        : "shrink-0 text-slate-500"
+                    }
+                  />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={item.disabled || item.loading}
+                  onClick={() => handleItemClick(item)}
+                  className={`
+                    flex w-full items-center gap-2
+                    px-3 py-1.5
+                    text-left text-[12px]
+                    transition-colors
+                    disabled:opacity-60 disabled:cursor-not-allowed
+                    ${
+                      isDanger
+                        ? "text-red-600 hover:bg-red-100 hover:underline"
+                        : "text-slate-700 hover:bg-slate-200 hover:underline"
+                    }
+                  `}
+                >
+                  <Icon
+                    size={16}
+                    className={`shrink-0 ${
+                      isDanger ? "text-red-500" : "text-slate-500"
+                    } ${item.loading ? "animate-spin" : ""}`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+
   return (
     <div className="relative inline-block">
       {/* Trigger */}
@@ -118,100 +213,10 @@ export default function ActionsMenu({
         <MoreHorizontal size={16} />
       </button>
 
-      {open && pos && (
-        <>
-          {/* Overlay */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-          />
-
-          {/* Menu */}
-          <div
-            className="
-              fixed z-50
-              min-w-[11rem] max-w-[14rem]
-              max-h-[calc(100vh-2rem)]
-              overflow-y-auto overflow-x-hidden
-              rounded-md
-              border border-slate-200/80
-              bg-white
-              py-1
-              shadow-lg
-            "
-            style={{
-              top: pos.top,
-              left: pos.left,
-            }}
-          >
-            {items.map((item) => {
-              const Icon = item.loading ? Loader2 : item.icon;
-              const isDanger = item.danger || item.variant === "danger";
-
-              return (
-                <div key={item.label}>
-                  {item.separator && (
-                    <div className="my-1 h-px bg-slate-100" />
-                  )}
-                  {item.href ? (
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className={`
-                        flex w-full items-center gap-2
-                        px-3 py-1.5
-                        text-left text-[12px] no-underline
-                        transition-colors
-                        ${
-                          isDanger
-                            ? "text-red-600 hover:bg-red-100 hover:underline"
-                            : "text-slate-700 hover:bg-slate-200 hover:underline"
-                        }
-                      `}
-                    >
-                      <Icon
-                        size={16}
-                        className={
-                          isDanger
-                            ? "shrink-0 text-red-500"
-                            : "shrink-0 text-slate-500"
-                        }
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={item.disabled || item.loading}
-                      onClick={() => handleItemClick(item)}
-                      className={`
-                        flex w-full items-center gap-2
-                        px-3 py-1.5
-                        text-left text-[12px]
-                        transition-colors
-                        disabled:opacity-60 disabled:cursor-not-allowed
-                        ${
-                          isDanger
-                            ? "text-red-600 hover:bg-red-100 hover:underline"
-                            : "text-slate-700 hover:bg-slate-200 hover:underline"
-                        }
-                      `}
-                    >
-                      <Icon
-                        size={16}
-                        className={`shrink-0 ${
-                          isDanger ? "text-red-500" : "text-slate-500"
-                        } ${item.loading ? "animate-spin" : ""}`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+      {menuContent &&
+        (portal && typeof document !== "undefined"
+          ? createPortal(menuContent, document.body)
+          : menuContent)}
     </div>
   );
 }

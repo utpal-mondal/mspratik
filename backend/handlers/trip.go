@@ -66,6 +66,18 @@ type tripVehicleOption struct {
 	RCNumber       string `json:"rc_number"`
 }
 
+type folioTripSummary struct {
+	ID                 uint      `json:"id"`
+	GRChallanNo        string    `json:"gr_challan_no"`
+	Date               time.Time `json:"date"`
+	InvoiceNo          string    `json:"invoice_no"`
+	ProductName        string    `json:"product_name"`
+	LoadingPointName   string    `json:"loading_point_name"`
+	UnloadingPointName string    `json:"unloading_point_name"`
+	VehicleNumber      string    `json:"vehicle_number"`
+	VehicleRCNo        string    `json:"vehicle_rc_no"`
+}
+
 func validateTripRequest(req *tripRequest) (time.Time, map[string]string) {
 	fieldErrors := make(map[string]string)
 	req.GRChallanNo = strings.TrimSpace(req.GRChallanNo)
@@ -286,6 +298,53 @@ func tripLookupError(c *fiber.Ctx, label string, err error) error {
 	})
 }
 
+func GetFolioTrips(c *fiber.Ctx, db *gorm.DB) error {
+	folioID, err := strconv.ParseUint(c.Params("folioId"), 10, 64)
+	if err != nil || folioID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid folio id",
+		})
+	}
+
+	var folio models.Folio
+	if err := db.Select("id").First(&folio, folioID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status": "fail", "message": "Folio not found",
+			})
+		}
+		log.Printf("Failed to validate folio %d for trips: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to load folio trips",
+		})
+	}
+
+	trips := make([]folioTripSummary, 0)
+	if err := db.Table("trip").
+		Select(`
+			trip.id, trip.gr_challan_no, trip.date, trip.invoice_no,
+			COALESCE(products.name, '') AS product_name,
+			COALESCE(loading_point.name, '') AS loading_point_name,
+			COALESCE(unloading_point.name, '') AS unloading_point_name,
+			COALESCE(vehicles.vehicle_number, '') AS vehicle_number,
+			COALESCE(trip.vehicle_rc_no, '') AS vehicle_rc_no
+		`).
+		Joins("LEFT JOIN products ON products.id = trip.product_id").
+		Joins("LEFT JOIN loading_point ON loading_point.id = trip.loading_point_id").
+		Joins("LEFT JOIN unloading_point ON unloading_point.id = trip.unloading_point_id").
+		Joins("LEFT JOIN vehicles ON vehicles.id = trip.vehicle_id").
+		Where("trip.folio_id = ?", folioID).
+		Order("trip.date DESC, trip.id DESC").
+		Scan(&trips).Error; err != nil {
+		log.Printf("Failed to fetch trips for folio %d: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to fetch folio trips",
+		})
+	}
+
+	return c.JSON(fiber.Map{"status": "success", "data": trips})
+}
+
 func CreateTrip(c *fiber.Ctx, db *gorm.DB) error {
 	folioID, err := strconv.ParseUint(c.Params("folioId"), 10, 64)
 	if err != nil || folioID == 0 {
@@ -312,26 +371,7 @@ func CreateTrip(c *fiber.Ctx, db *gorm.DB) error {
 		return err
 	}
 
-	session := req.Session
-	if session == "" {
-		session = sessionForDate(tripDate)
-	}
-	trip := models.Trip{
-		FolioID: folio.ID, GRChallanNo: req.GRChallanNo, Date: tripDate, InvoiceNo: req.InvoiceNo,
-		BillingWeighmentClient: req.BillingWeighmentClient, BillingWeighmentBroker: req.BillingWeighmentBroker,
-		WeightPort: req.WeightPort, WeightGRN: req.WeightGRN, WeightOther: req.WeightOther,
-		ProductID: req.ProductID, LoadingPointID: req.LoadingPointID, UnloadingPointID: req.UnloadingPointID,
-		ProductConditionOnLoading: req.ProductConditionOnLoading, VessalID: req.VessalID, FirmID: req.FirmID,
-		Session: session, VehicleID: req.VehicleID,
-		VehicleRCNo: req.VehicleRCNo, Wheel: req.Wheel, VehicleType: req.VehicleType,
-		BrokerID: req.BrokerID, UpperLimitCondition: strings.TrimSpace(req.UpperLimitCondition),
-		BrokerPaymentType: req.BrokerPaymentType, BrokerPrice: req.BrokerPrice, FuelQty: req.FuelQty,
-		FuelPrice: req.FuelPrice, FuelAdvance: req.FuelAdvance, PumpID: req.PumpID,
-		CashAdvance: req.CashAdvance, AdvanceFromClient: req.AdvanceFromClient,
-		TransportingCharges: req.TransportingCharges, TotalAdvance: req.TotalAdvance,
-		ClientID: req.ClientID, ClientPrice: req.ClientPrice, ClientPaymentType: req.ClientPaymentType,
-		ClientAdvance: req.ClientAdvance, ConsignorID: req.ConsignorID,
-	}
+	trip := tripFromRequest(&req, tripDate, folio.ID)
 	if err := db.Create(&trip).Error; err != nil {
 		log.Printf("Failed to create trip for folio %d: %v", folio.ID, err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -342,6 +382,102 @@ func CreateTrip(c *fiber.Ctx, db *gorm.DB) error {
 		"status": "success",
 		"data":   fiber.Map{"id": trip.ID, "folio_id": trip.FolioID, "session": trip.Session},
 	})
+}
+
+func GetTrip(c *fiber.Ctx, db *gorm.DB) error {
+	tripID, err := strconv.ParseUint(c.Params("tripId"), 10, 64)
+	if err != nil || tripID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid trip id",
+		})
+	}
+
+	var trip models.Trip
+	if err := db.First(&trip, tripID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status": "fail", "message": "Loading entry not found",
+			})
+		}
+		log.Printf("Failed to fetch loading entry %d: %v", tripID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to fetch loading entry",
+		})
+	}
+	return c.JSON(fiber.Map{"status": "success", "data": trip})
+}
+
+func UpdateTrip(c *fiber.Ctx, db *gorm.DB) error {
+	tripID, err := strconv.ParseUint(c.Params("tripId"), 10, 64)
+	if err != nil || tripID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid trip id",
+		})
+	}
+
+	var existingTrip models.Trip
+	if err := db.First(&existingTrip, tripID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status": "fail", "message": "Loading entry not found",
+			})
+		}
+		log.Printf("Failed to load entry %d for update: %v", tripID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to load loading entry",
+		})
+	}
+
+	var req tripRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid request body",
+		})
+	}
+	tripDate, fieldErrors := validateTripRequest(&req)
+	if len(fieldErrors) > 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "errors": fieldErrors,
+		})
+	}
+	if err := validateTripReferences(c, db, &req); err != nil {
+		return err
+	}
+
+	trip := tripFromRequest(&req, tripDate, existingTrip.FolioID)
+	trip.ID = existingTrip.ID
+	trip.CreatedAt = existingTrip.CreatedAt
+	trip.UpdatedAt = time.Now()
+	if err := db.Save(&trip).Error; err != nil {
+		log.Printf("Failed to update loading entry %d: %v", tripID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to update loading entry",
+		})
+	}
+	return c.JSON(fiber.Map{"status": "success", "data": trip})
+}
+
+func tripFromRequest(req *tripRequest, tripDate time.Time, folioID uint) models.Trip {
+	session := req.Session
+	if session == "" {
+		session = sessionForDate(tripDate)
+	}
+	return models.Trip{
+		FolioID: folioID, GRChallanNo: req.GRChallanNo, Date: tripDate, InvoiceNo: req.InvoiceNo,
+		BillingWeighmentClient: req.BillingWeighmentClient, BillingWeighmentBroker: req.BillingWeighmentBroker,
+		WeightPort: req.WeightPort, WeightGRN: req.WeightGRN, WeightOther: req.WeightOther,
+		ProductID: req.ProductID, LoadingPointID: req.LoadingPointID, UnloadingPointID: req.UnloadingPointID,
+		ProductConditionOnLoading: req.ProductConditionOnLoading, VessalID: req.VessalID, FirmID: req.FirmID,
+		Session: session, VehicleID: req.VehicleID, VehicleRCNo: req.VehicleRCNo,
+		Wheel: req.Wheel, VehicleType: req.VehicleType, BrokerID: req.BrokerID,
+		UpperLimitCondition: strings.TrimSpace(req.UpperLimitCondition),
+		BrokerPaymentType:   req.BrokerPaymentType, BrokerPrice: req.BrokerPrice, FuelQty: req.FuelQty,
+		FuelPrice: req.FuelPrice, FuelAdvance: req.FuelAdvance, PumpID: req.PumpID,
+		CashAdvance: req.CashAdvance, AdvanceFromClient: req.AdvanceFromClient,
+		TransportingCharges: req.TransportingCharges, TotalAdvance: req.TotalAdvance,
+		ClientID: req.ClientID, ClientPrice: req.ClientPrice, ClientPaymentType: req.ClientPaymentType,
+		ClientAdvance: req.ClientAdvance, ConsignorID: req.ConsignorID,
+	}
 }
 
 func validateTripReferences(c *fiber.Ctx, db *gorm.DB, req *tripRequest) error {

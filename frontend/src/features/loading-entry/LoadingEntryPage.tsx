@@ -5,7 +5,13 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import { ChevronLeft } from "lucide-react";
 import { toast } from "react-toastify";
-import { folioApi, tripApi, type FolioData, type TripInput } from "@/lib/api";
+import {
+  folioApi,
+  tripApi,
+  type FolioData,
+  type TripData,
+  type TripInput,
+} from "@/lib/api";
 import BrokerDetails from "./components/BrokerDetails";
 import ClientDetails from "./components/ClientDetails";
 import FolioDetails from "./components/FolioDetails";
@@ -46,7 +52,47 @@ const getTodayDate = () => {
   return `${year}-${month}-${day}`;
 };
 
-const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
+const toFormNumber = (value: number | null) => (value == null ? "" : String(value));
+
+const toTripFormValues = (trip: TripData): TripFormValues => ({
+  grChallanNo: trip.gr_challan_no || "",
+  date: trip.date.slice(0, 10),
+  invoiceNo: trip.invoice_no || "",
+  billingWeighmentClient: trip.billing_weighment_client || "",
+  billingWeighmentBroker: trip.billing_weighment_broker || "",
+  weightPort: toFormNumber(trip.weight_port),
+  weightGrn: toFormNumber(trip.weight_grn),
+  weightOther: toFormNumber(trip.weight_other),
+  productId: String(trip.product_id || ""),
+  loadingPointId: String(trip.loading_point_id || ""),
+  unloadingPointId: String(trip.unloading_point_id || ""),
+  productConditionOnLoading: trip.product_condition_on_loading || "",
+  vessalId: trip.vessal_id == null ? "" : String(trip.vessal_id),
+  firmId: String(trip.firm_id || ""),
+  vehicleId: trip.vehicle_id == null ? "" : String(trip.vehicle_id),
+  vehicleRcNo: trip.vehicle_rc_no || "",
+  wheel: trip.wheel == null ? "" : String(trip.wheel),
+  vehicleType: trip.vehicle_type || "",
+  brokerId: String(trip.broker_id || ""),
+  upperLimitCondition: trip.upper_limit_condition || "",
+  brokerPaymentType: trip.broker_payment_type || "Normal",
+  brokerPrice: toFormNumber(trip.broker_price),
+  fuelQty: toFormNumber(trip.fuel_qty),
+  fuelPrice: toFormNumber(trip.fuel_price),
+  fuelAdvance: toFormNumber(trip.fuel_advance),
+  pumpId: trip.pump_id == null ? "" : String(trip.pump_id),
+  cashAdvance: toFormNumber(trip.cash_advance),
+  advanceFromClient: toFormNumber(trip.advance_from_client),
+  transportingCharges: toFormNumber(trip.transporting_charges),
+  clientId: String(trip.client_id || ""),
+  clientPrice: toFormNumber(trip.client_price),
+  clientPaymentType: trip.client_payment_type || "Normal",
+  clientAdvance: toFormNumber(trip.client_advance),
+  consignorId: String(trip.consignor_id || ""),
+  session: trip.session || sessionForDate(trip.date.slice(0, 10)),
+});
+
+const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: number }) => {
   const router = useRouter();
   const [folio, setFolio] = useState<FolioData | null>(null);
   const [lookups, setLookups] = useState<TripLookups>(emptyLookups);
@@ -60,26 +106,42 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
     const loadPageData = async () => {
       try {
         setLoading(true);
-        const [folioResponse, lookupsResponse] = await Promise.all([
-          folioApi.getFolio(folioId),
-          tripApi.getLookups(),
-        ]);
-        const folioData = folioResponse?.data as FolioData | undefined;
+        const lookupsResponse = await tripApi.getLookups();
         const lookupData = lookupsResponse?.data as TripLookups | undefined;
-        if (!folioData) throw new Error("Folio details were not returned");
         if (!lookupData || !Array.isArray(lookupData.products)) {
           throw new Error("Loading entry options were not returned");
         }
+
+        let folioData: FolioData | undefined;
+        let tripData: TripData | undefined;
+        if (tripId) {
+          const tripResponse = await tripApi.getTrip(tripId);
+          tripData = tripResponse?.data as TripData | undefined;
+          if (!tripData) throw new Error("Loading entry details were not returned");
+          const folioResponse = await folioApi.getFolio(tripData.folio_id);
+          folioData = folioResponse?.data as FolioData | undefined;
+        } else if (folioId) {
+          const folioResponse = await folioApi.getFolio(folioId);
+          folioData = folioResponse?.data as FolioData | undefined;
+        } else {
+          throw new Error("A folio or loading entry is required");
+        }
+        if (!folioData) throw new Error("Folio details were not returned");
+
         if (active) {
           setFolio(folioData);
           const sessions = Array.isArray(lookupData.sessions) ? lookupData.sessions : [];
           setLookups({ ...lookupData, sessions });
-          const today = getTodayDate();
-          const todaySession = sessionForDate(today);
-          const defaultSession = sessions.includes(todaySession)
-            ? todaySession
-            : lookupData.current_session || sessions[0] || todaySession;
-          setValues(initialTripForm(today, defaultSession));
+          if (tripData) {
+            setValues(toTripFormValues(tripData));
+          } else {
+            const today = getTodayDate();
+            const todaySession = sessionForDate(today);
+            const defaultSession = sessions.includes(todaySession)
+              ? todaySession
+              : lookupData.current_session || sessions[0] || todaySession;
+            setValues(initialTripForm(today, defaultSession));
+          }
         }
       } catch (error) {
         console.error("Error loading entry page data:", error);
@@ -93,7 +155,7 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
     return () => {
       active = false;
     };
-  }, [folioId]);
+  }, [folioId, tripId]);
 
   const set = <K extends keyof TripFormValues>(key: K, value: TripFormValues[K]) => {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -168,8 +230,15 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
 
     try {
       setSaving(true);
-      await tripApi.createTrip(folioId, trip);
-      toast.success("Loading entry saved successfully");
+      if (tripId) {
+        await tripApi.updateTrip(tripId, trip);
+        toast.success("Loading entry updated successfully");
+      } else if (folioId) {
+        await tripApi.createTrip(folioId, trip);
+        toast.success("Loading entry saved successfully");
+      } else {
+        throw new Error("A folio is required to save this loading entry");
+      }
       await router.push("/cash-adv-folio");
     } catch (error) {
       if (axios.isAxiosError<{ errors?: Record<string, string>; message?: string }>(error)) {
@@ -199,8 +268,8 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
   return (
     <>
       <Head>
-        <title>Loading Entry | Pratik Transport</title>
-        <meta name="description" content="Create a loading entry for a folio" />
+        <title>{tripId ? "Edit Loading Entry" : "Loading Entry"} | Pratik Transport</title>
+        <meta name="description" content="Manage a loading entry for a folio" />
       </Head>
       <main className="min-h-screen bg-[#F2F5F9] px-4 pb-8 pt-6 text-[#17222E] md:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4">
@@ -214,7 +283,7 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
                 Cash Adv. Folio
               </Link>
               <h1 className="m-0 text-2xl font-semibold leading-[1.2] text-[#0F2A47]">
-                Loading Entry
+                {tripId ? "Edit Loading Entry" : "Loading Entry"}
               </h1>
             </div>
           </div>
@@ -261,7 +330,7 @@ const LoadingEntryPage = ({ folioId }: { folioId: number }) => {
                   disabled={saving}
                   className="h-10 rounded bg-[#2563EB] px-5 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Submit"}
+                  {saving ? (tripId ? "Updating..." : "Saving...") : tripId ? "Update" : "Submit"}
                 </button>
               </div>
             </>
