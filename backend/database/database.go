@@ -42,6 +42,9 @@ func Init() (*gorm.DB, error) {
 	if err := DB.AutoMigrate(&models.DriverDocument{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate driver documents table: %w", err)
 	}
+	if err := DB.AutoMigrate(&models.FolioNumberReservation{}); err != nil {
+		return nil, fmt.Errorf("failed to migrate folio number reservations table: %w", err)
+	}
 
 	// Auto migrate models
 	// if err := runMigrations(); err != nil {

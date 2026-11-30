@@ -1269,6 +1269,7 @@ export interface FolioData {
 export interface FolioInput {
   branch_id: number;
   folio_no: string;
+  folio_number_token: string;
   amount: string;
   bank_payment: string;
   date: string;
@@ -1342,8 +1343,8 @@ export const folioApi = {
     const response = await api.get(`/folios/${id}`);
     return response.data;
   },
-  getNextFolioNumber: async () => {
-    const response = await api.get("/folios/next-number");
+  getNextFolioNumber: async (date: string) => {
+    const response = await api.get("/folios/next-number", { params: { date } });
     return response.data;
   },
   createFolio: async (data: FolioInput) => {

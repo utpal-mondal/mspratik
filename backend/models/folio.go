@@ -22,3 +22,16 @@ type Folio struct {
 func (Folio) TableName() string {
 	return "folio"
 }
+
+type FolioNumberReservation struct {
+	ID        uint      `gorm:"primaryKey"`
+	Date      time.Time `gorm:"type:date;not null;uniqueIndex:uq_folio_number_reservation_date_no,priority:1"`
+	FolioNo   string    `gorm:"type:varchar(32);not null;uniqueIndex:uq_folio_number_reservation_date_no,priority:2"`
+	Token     string    `gorm:"type:char(64);not null;uniqueIndex"`
+	ExpiresAt time.Time `gorm:"type:datetime(3);not null;index"`
+	CreatedAt time.Time
+}
+
+func (FolioNumberReservation) TableName() string {
+	return "folio_number_reservation"
+}

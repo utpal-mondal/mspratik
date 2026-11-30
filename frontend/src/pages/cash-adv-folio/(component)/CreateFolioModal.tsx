@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import axios from "axios";
@@ -15,6 +15,7 @@ interface Option {
 export interface FolioFormValues {
   branchId: number;
   folioNo: string;
+  folioNumberToken: string;
   amount: string;
   bankPayment: string;
   date: string;
@@ -41,9 +42,13 @@ const localDateValue = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
+const createFolioNumber = (date: string, number: string) =>
+  `FOL-${date.replace(/-/g, "")}-${number}`;
+
 const initialValues = (): FolioFormValues => ({
   branchId: 0,
   folioNo: "",
+  folioNumberToken: "",
   amount: "",
   bankPayment: "",
   date: localDateValue(new Date()),
@@ -65,41 +70,60 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
   const [mounted, setMounted] = useState(false);
   const [values, setValues] = useState<FolioFormValues>(initialValues);
   const [date, setDate] = useState<Date | null>(() => new Date());
+  const [folioNumber, setFolioNumber] = useState("");
   const [loadingFolioNo, setLoadingFolioNo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const reservationRequestId = useRef(0);
+
+  const reserveRandomNumber = useCallback(async (dateValue: string) => {
+    const requestId = ++reservationRequestId.current;
+    setLoadingFolioNo(true);
+    setFolioNumber("");
+    setValues((previous) => ({ ...previous, folioNumberToken: "" }));
+
+    try {
+      const response = await folioApi.getNextFolioNumber(dateValue);
+      const folioNo = response?.data?.folio_no;
+      const token = response?.data?.reservation_token;
+      const expectedDate = dateValue.replace(/-/g, "");
+      if (
+        typeof folioNo !== "string" ||
+        folioNo !== `FOL-${expectedDate}-${folioNo.slice(-6)}` ||
+        !/^FOL-[0-9]{8}-[1-9][0-9]{5}$/.test(folioNo) ||
+        typeof token !== "string" ||
+        !/^[a-f0-9]{64}$/i.test(token)
+      ) {
+        throw new Error("A valid reserved folio number was not returned");
+      }
+      if (requestId === reservationRequestId.current) {
+        setFolioNumber(folioNo.slice(-6));
+        setValues((previous) => ({ ...previous, folioNumberToken: token }));
+      }
+    } catch (error) {
+      if (requestId === reservationRequestId.current) {
+        console.error("Error reserving random folio number:", error);
+        toast.error("Failed to reserve folio number. Enter one manually.");
+      }
+    } finally {
+      if (requestId === reservationRequestId.current) setLoadingFolioNo(false);
+    }
+  }, []);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!isOpen) return;
-    let active = true;
-    setValues(initialValues());
-    setDate(new Date());
+    const now = new Date();
+    const dateValue = localDateValue(now);
+    setValues({ ...initialValues(), date: dateValue });
+    setDate(now);
     setFieldErrors({});
-    setLoadingFolioNo(true);
-
-    const fetchNextNumber = async () => {
-      try {
-        const response = await folioApi.getNextFolioNumber();
-        const folioNo = response?.data?.folio_no;
-        if (typeof folioNo !== "string" || folioNo === "") {
-          throw new Error("Folio number was not returned");
-        }
-        if (active) setValues((previous) => ({ ...previous, folioNo }));
-      } catch (error) {
-        console.error("Error generating folio number:", error);
-        if (active) toast.error("Failed to generate folio number");
-      } finally {
-        if (active) setLoadingFolioNo(false);
-      }
-    };
-
-    void fetchNextNumber();
+    void reserveRandomNumber(dateValue);
     return () => {
-      active = false;
+      reservationRequestId.current += 1;
     };
-  }, [isOpen]);
+  }, [isOpen, reserveRandomNumber]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -134,8 +158,8 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
   const handleSave = async () => {
     const errors: Record<string, string> = {};
     if (!values.branchId) errors.branchId = "Branch is required";
-    if (!/^[0-9]{1,6}$/.test(values.folioNo)) {
-      errors.folioNo = "Enter a folio number with up to 6 digits";
+    if (!/^[1-9][0-9]{5}$/.test(folioNumber)) {
+      errors.folioNo = "Enter a 6-digit number that does not start with zero";
     }
     if (!values.date) errors.date = "Date is required";
     if (!values.folioType) errors.folioType = "Folio type is required";
@@ -147,7 +171,10 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
 
     try {
       setSaving(true);
-      await onSave(values);
+      await onSave({
+        ...values,
+        folioNo: createFolioNumber(values.date, folioNumber),
+      });
     } catch (error) {
       if (axios.isAxiosError<{ errors?: Record<string, string>; message?: string }>(error)) {
         const responseErrors = error.response?.data?.errors;
@@ -178,12 +205,12 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
     !saving &&
     !loadingFolioNo &&
     values.branchId > 0 &&
-    /^[0-9]{1,6}$/.test(values.folioNo) &&
+    /^[1-9][0-9]{5}$/.test(folioNumber) &&
     values.date !== "";
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-xl rounded-md bg-white shadow-2xl">
+      <div className="w-full max-w-4xl rounded-md bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#D5DDE6] px-4 py-3">
           <h3 className="text-base font-semibold text-[#0F2A47]">Create Folio</h3>
           <button
@@ -196,8 +223,8 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
-          <div>
+        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+          <div className="min-w-0">
             <label className={labelClass}>Branch <span className="text-red-500">*</span></label>
             <SearchableDropdown
               options={branchOptions}
@@ -234,41 +261,92 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Folio No <span className="text-red-500">*</span></label>
-            <input
-              type="text"
-              required
-              inputMode="numeric"
-              disabled={loadingFolioNo}
-              value={loadingFolioNo ? "Generating..." : values.folioNo}
-              onChange={(event) => {
-                const folioNo = event.target.value;
-                if (!/^[0-9]*$/.test(folioNo)) {
-                  setFieldErrors((previous) => ({
-                    ...previous,
-                    folioNo: "Folio number must contain digits only",
-                  }));
-                  return;
-                }
-                if (folioNo.length > 6) {
-                  setFieldErrors((previous) => ({
-                    ...previous,
-                    folioNo: "Folio number must be six digits or fewer",
-                  }));
-                  return;
-                }
-                set("folioNo", folioNo);
-                setFieldErrors((previous) => ({ ...previous, folioNo: "" }));
-              }}
-              placeholder="Enter up to 6 digits"
-              className={inputClass}
-            />
+            <div className="flex min-w-0 flex-nowrap items-center gap-2">
+              <input
+                type="text"
+                value="FOL"
+                disabled
+                aria-label="Folio number prefix"
+                className={`${inputClass} !w-16 shrink-0 cursor-not-allowed bg-[#F1F4F8] text-center font-semibold`}
+              />
+              <div className="min-w-0 flex-1">
+                <CustomDatePicker
+                  value={date}
+                  onChange={(selected) => {
+                    const dateValue = selected ? localDateValue(selected) : "";
+                    setDate(selected);
+                    setValues((previous) => ({
+                      ...previous,
+                      date: dateValue,
+                      folioNumberToken: "",
+                    }));
+                    setFieldErrors((previous) => ({
+                      ...previous,
+                      date: "",
+                      folioNo: "",
+                    }));
+                    if (selected) {
+                      void reserveRandomNumber(dateValue);
+                    } else {
+                      reservationRequestId.current += 1;
+                      setLoadingFolioNo(false);
+                      setFolioNumber("");
+                    }
+                  }}
+                  placeholder="DD/MM/YYYY"
+                  className="!h-9 !w-full !px-3 !py-0 !text-[13px] !border-[#C5CFDB]"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                inputMode="numeric"
+                maxLength={6}
+                disabled={loadingFolioNo}
+                value={loadingFolioNo ? "Generating..." : folioNumber}
+                onChange={(event) => {
+                  const number = event.target.value;
+                  if (!/^[0-9]*$/.test(number) || number.length > 6) return;
+                  setFolioNumber(number);
+                  setValues((previous) => ({ ...previous, folioNumberToken: "" }));
+                  setFieldErrors((previous) => ({ ...previous, folioNo: "" }));
+                }}
+                placeholder="125673"
+                aria-label="Folio number"
+                className={`${inputClass} !w-32 shrink-0`}
+              />
+            </div>
             {fieldErrors.folioNo && (
               <span className="mt-1 block text-xs text-red-600">{fieldErrors.folioNo}</span>
             )}
+            {fieldErrors.date && (
+              <span className="mt-1 block text-xs text-red-600">{fieldErrors.date}</span>
+            )}
           </div>
-
+          <div>
+            <label className={labelClass}>Folio Type <span className="text-red-500">*</span></label>
+            <SearchableDropdown
+              options={FOLIO_TYPE_OPTIONS}
+              value={selectedFolioType}
+              onChange={(option) => {
+                if (option?.value === "Normal" || option?.value === "Other") {
+                  set("folioType", option.value);
+                }
+                setFieldErrors((previous) => ({ ...previous, folioType: "" }));
+              }}
+              placeholder="Select type"
+              searchPlaceholder="Search type..."
+              labelKey="value"
+              displayKey="label"
+              className="w-full"
+              buttonClassName={dropdownButtonClass}
+            />
+            {fieldErrors.folioType && (
+              <span className="mt-1 block text-xs text-red-600">{fieldErrors.folioType}</span>
+            )}
+          </div>
           <div>
             <label className={labelClass}>Amount</label>
             <input
@@ -296,46 +374,6 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
           </div>
 
           <div>
-            <label className={labelClass}>Date <span className="text-red-500">*</span></label>
-            <CustomDatePicker
-              value={date}
-              onChange={(selected) => {
-                setDate(selected);
-                set("date", selected ? localDateValue(selected) : "");
-                setFieldErrors((previous) => ({ ...previous, date: "" }));
-              }}
-              placeholder="DD/MM/YYYY"
-              className="!h-9 !w-full !px-3 !py-0 !text-[13px] !border-[#C5CFDB]"
-            />
-            {fieldErrors.date && (
-              <span className="mt-1 block text-xs text-red-600">{fieldErrors.date}</span>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Folio Type <span className="text-red-500">*</span></label>
-            <SearchableDropdown
-              options={FOLIO_TYPE_OPTIONS}
-              value={selectedFolioType}
-              onChange={(option) => {
-                if (option?.value === "Normal" || option?.value === "Other") {
-                  set("folioType", option.value);
-                }
-                setFieldErrors((previous) => ({ ...previous, folioType: "" }));
-              }}
-              placeholder="Select type"
-              searchPlaceholder="Search type..."
-              labelKey="value"
-              displayKey="label"
-              className="w-full"
-              buttonClassName={dropdownButtonClass}
-            />
-            {fieldErrors.folioType && (
-              <span className="mt-1 block text-xs text-red-600">{fieldErrors.folioType}</span>
-            )}
-          </div>
-
-          <div className="md:col-span-2">
             <label className={labelClass}>Remark</label>
             <input
               type="text"

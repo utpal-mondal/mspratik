@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
 	"math"
+	"math/big"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -15,16 +19,25 @@ import (
 	"github.com/go-sql-driver/mysql"
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+var folioNumberPattern = regexp.MustCompile(`^FOL-[0-9]{8}-[1-9][0-9]{5}$`)
+
+var (
+	errFolioNumberConflict           = errors.New("folio number is already reserved or exists")
+	folioNumberReservationTimeToLive = 30 * time.Minute
 )
 
 type folioRequest struct {
-	BranchID    uint   `json:"branch_id"`
-	FolioNo     string `json:"folio_no"`
-	Amount      string `json:"amount"`
-	BankPayment string `json:"bank_payment"`
-	Date        string `json:"date"`
-	Remark      string `json:"remark"`
-	FolioType   string `json:"folio_type"`
+	BranchID         uint   `json:"branch_id"`
+	FolioNo          string `json:"folio_no"`
+	ReservationToken string `json:"folio_number_token"`
+	Amount           string `json:"amount"`
+	BankPayment      string `json:"bank_payment"`
+	Date             string `json:"date"`
+	Remark           string `json:"remark"`
+	FolioType        string `json:"folio_type"`
 }
 
 func GetFolioBranches(c *fiber.Ctx, db *gorm.DB) error {
@@ -38,32 +51,81 @@ func GetFolioBranches(c *fiber.Ctx, db *gorm.DB) error {
 	return c.JSON(fiber.Map{"status": "success", "data": branches})
 }
 
-func fiscalYearStart(now time.Time) time.Time {
-	startYear := now.Year()
-	if now.Month() < time.April {
-		startYear--
-	}
-	return time.Date(startYear, time.April, 1, 0, 0, 0, 0, now.Location())
-}
-
-func formatFolioNumber(sequence uint64) (string, error) {
-	if sequence == 0 || sequence > 99999 {
-		return "", errors.New("folio number sequence exceeded five digits")
-	}
-	return fmt.Sprintf("%05d", sequence), nil
-}
-
-func nextFolioNumber(db *gorm.DB, now time.Time) (string, error) {
-	startDate := fiscalYearStart(now)
-	endDate := startDate.AddDate(1, 0, 0)
-	var lastNumber uint64
-	if err := db.Model(&models.Folio{}).
-		Select("COALESCE(MAX(CAST(folio_no AS UNSIGNED)), 0)").
-		Where("date >= ? AND date < ? AND folio_no REGEXP '^[0-9]+$' AND CAST(folio_no AS UNSIGNED) <= 99999", startDate, endDate).
-		Scan(&lastNumber).Error; err != nil {
+func generateRandomFolioNumber() (string, error) {
+	value, err := rand.Int(rand.Reader, big.NewInt(900000))
+	if err != nil {
 		return "", err
 	}
-	return formatFolioNumber(lastNumber + 1)
+	return fmt.Sprintf("%06d", value.Int64()+100000), nil
+}
+
+func generateFolioNumberReservationToken() (string, error) {
+	randomBytes := make([]byte, 32)
+	if _, err := rand.Read(randomBytes); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(randomBytes), nil
+}
+
+func isDuplicateKeyError(err error) bool {
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return true
+	}
+	var mysqlError *mysql.MySQLError
+	return errors.As(err, &mysqlError) && mysqlError.Number == 1062
+}
+
+func reserveRandomFolioNumber(db *gorm.DB, folioDate time.Time) (string, string, error) {
+	now := time.Now()
+	if err := db.Where("expires_at <= ?", now).
+		Delete(&models.FolioNumberReservation{}).Error; err != nil {
+		return "", "", err
+	}
+
+	for attempt := 0; attempt < 20; attempt++ {
+		number, err := generateRandomFolioNumber()
+		if err != nil {
+			return "", "", err
+		}
+		folioNo := fmt.Sprintf("FOL-%s-%s", folioDate.Format("20060102"), number)
+		token, err := generateFolioNumberReservationToken()
+		if err != nil {
+			return "", "", err
+		}
+
+		err = db.Transaction(func(tx *gorm.DB) error {
+			reservation := models.FolioNumberReservation{
+				Date:      folioDate,
+				FolioNo:   folioNo,
+				Token:     token,
+				ExpiresAt: now.Add(folioNumberReservationTimeToLive),
+				CreatedAt: now,
+			}
+			if err := tx.Create(&reservation).Error; err != nil {
+				return err
+			}
+
+			var existingCount int64
+			if err := tx.Model(&models.Folio{}).
+				Where("date = ? AND folio_no = ?", folioDate, folioNo).
+				Count(&existingCount).Error; err != nil {
+				return err
+			}
+			if existingCount > 0 {
+				return errFolioNumberConflict
+			}
+			return nil
+		})
+		if err == nil {
+			return folioNo, token, nil
+		}
+		if errors.Is(err, errFolioNumberConflict) || isDuplicateKeyError(err) {
+			continue
+		}
+		return "", "", err
+	}
+
+	return "", "", errors.New("could not reserve a unique folio number after retries")
 }
 
 func parseOptionalFolioAmount(value string) (*float64, error) {
@@ -84,22 +146,20 @@ func validateFolioRequest(req *folioRequest) (time.Time, map[string]string) {
 		fieldErrors["branch_id"] = "Branch is required"
 	}
 
+	req.FolioNo = strings.TrimSpace(req.FolioNo)
+	req.ReservationToken = strings.TrimSpace(req.ReservationToken)
 	if req.FolioNo == "" {
 		fieldErrors["folio_no"] = "Folio number is required"
-	} else if len(req.FolioNo) > 6 {
-		fieldErrors["folio_no"] = "Folio number must be six digits or fewer"
-	} else {
-		for _, digit := range req.FolioNo {
-			if digit < '0' || digit > '9' {
-				fieldErrors["folio_no"] = "Folio number must contain digits only"
-				break
-			}
-		}
+	} else if !folioNumberPattern.MatchString(req.FolioNo) {
+		fieldErrors["folio_no"] = "Folio number must use FOL-YYYYMMDD- followed by a 6-digit number"
 	}
 
 	folioDate, err := time.Parse("2006-01-02", strings.TrimSpace(req.Date))
 	if err != nil {
 		fieldErrors["date"] = "A valid date is required"
+	} else if folioNumberPattern.MatchString(req.FolioNo) &&
+		req.FolioNo[4:12] != folioDate.Format("20060102") {
+		fieldErrors["folio_no"] = "Folio number date must match the selected date"
 	}
 
 	req.FolioType = strings.TrimSpace(req.FolioType)
@@ -229,16 +289,29 @@ func GetFolio(c *fiber.Ctx, db *gorm.DB) error {
 }
 
 func GetNextFolioNumber(c *fiber.Ctx, db *gorm.DB) error {
-	folioNo, err := nextFolioNumber(db, time.Now())
+	dateValue := strings.TrimSpace(c.Query("date"))
+	if dateValue == "" {
+		dateValue = time.Now().Format("2006-01-02")
+	}
+	folioDate, err := time.Parse("2006-01-02", dateValue)
 	if err != nil {
-		log.Printf("Failed to reserve folio number: %v", err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "errors": fiber.Map{"date": "A valid date is required"},
+		})
+	}
+
+	folioNo, reservationToken, err := reserveRandomFolioNumber(db, folioDate)
+	if err != nil {
+		log.Printf("Failed to reserve random folio number: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status": "fail", "message": "Failed to generate folio number",
+			"status": "fail", "message": "Failed to reserve folio number",
 		})
 	}
 	return c.JSON(fiber.Map{
 		"status": "success",
-		"data":   fiber.Map{"folio_no": folioNo},
+		"data": fiber.Map{
+			"folio_no": folioNo, "reservation_token": reservationToken,
+		},
 	})
 }
 
@@ -275,21 +348,6 @@ func CreateFolio(c *fiber.Ctx, db *gorm.DB) error {
 		})
 	}
 
-	var existingCount int64
-	if err := db.Model(&models.Folio{}).
-		Where("date = ? AND folio_no = ?", folioDate, req.FolioNo).
-		Count(&existingCount).Error; err != nil {
-		log.Printf("Failed to check folio number %q on %s: %v", req.FolioNo, folioDate.Format("2006-01-02"), err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status": "fail", "message": "Failed to validate folio number",
-		})
-	}
-	if existingCount > 0 {
-		return c.Status(fiber.StatusConflict).JSON(fiber.Map{
-			"status": "fail", "errors": fiber.Map{"folio_no": "This folio number already exists for the selected date"},
-		})
-	}
-
 	folio := models.Folio{
 		BranchID:    req.BranchID,
 		FolioNo:     req.FolioNo,
@@ -299,11 +357,70 @@ func CreateFolio(c *fiber.Ctx, db *gorm.DB) error {
 		Remark:      strings.TrimSpace(req.Remark),
 		FolioType:   req.FolioType,
 	}
-	if err := db.Create(&folio).Error; err != nil {
-		var mysqlError *mysql.MySQLError
-		if errors.As(err, &mysqlError) && mysqlError.Number == 1062 {
+	err = db.Transaction(func(tx *gorm.DB) error {
+		var reservation models.FolioNumberReservation
+		now := time.Now()
+		reservationIsValid := false
+		if req.ReservationToken != "" {
+			err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+				Where("token = ?", req.ReservationToken).
+				First(&reservation).Error
+			if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+			reservationIsValid = err == nil &&
+				reservation.Date.Format("2006-01-02") == folioDate.Format("2006-01-02") &&
+				reservation.FolioNo == req.FolioNo &&
+				reservation.ExpiresAt.After(now)
+		}
+		if !reservationIsValid {
+			if err := tx.Where(
+				"date = ? AND folio_no = ? AND expires_at <= ?",
+				folioDate, req.FolioNo, now,
+			).Delete(&models.FolioNumberReservation{}).Error; err != nil {
+				return err
+			}
+			token, err := generateFolioNumberReservationToken()
+			if err != nil {
+				return err
+			}
+			reservation = models.FolioNumberReservation{
+				Date:      folioDate,
+				FolioNo:   req.FolioNo,
+				Token:     token,
+				ExpiresAt: now.Add(folioNumberReservationTimeToLive),
+				CreatedAt: now,
+			}
+			if err := tx.Create(&reservation).Error; err != nil {
+				if isDuplicateKeyError(err) {
+					return errFolioNumberConflict
+				}
+				return err
+			}
+		}
+
+		var existingCount int64
+		if err := tx.Model(&models.Folio{}).
+			Where("date = ? AND folio_no = ?", folioDate, req.FolioNo).
+			Count(&existingCount).Error; err != nil {
+			return err
+		}
+		if existingCount > 0 {
+			return errFolioNumberConflict
+		}
+		if err := tx.Create(&folio).Error; err != nil {
+			if isDuplicateKeyError(err) {
+				return errFolioNumberConflict
+			}
+			return err
+		}
+		return tx.Delete(&reservation).Error
+	})
+	if err != nil {
+		if errors.Is(err, errFolioNumberConflict) || isDuplicateKeyError(err) {
 			return c.Status(fiber.StatusConflict).JSON(fiber.Map{
-				"status": "fail", "errors": fiber.Map{"folio_no": "This folio number already exists for the selected date"},
+				"status": "fail",
+				"errors": fiber.Map{"folio_no": "This folio number is already used or reserved; choose another number"},
 			})
 		}
 		log.Printf("Failed to create folio: %v", err)

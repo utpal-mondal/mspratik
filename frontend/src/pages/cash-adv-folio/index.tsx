@@ -154,6 +154,7 @@ const CashAdvFolioPage = () => {
     await folioApi.createFolio({
       branch_id: values.branchId,
       folio_no: values.folioNo,
+      folio_number_token: values.folioNumberToken,
       amount: values.amount,
       bank_payment: values.bankPayment,
       date: values.date,

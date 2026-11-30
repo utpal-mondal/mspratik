@@ -2,42 +2,21 @@ package handlers
 
 import (
 	"testing"
-	"time"
 )
 
-func TestFolioFiscalYearStartUsesApril(t *testing.T) {
-	tests := []struct {
-		date string
-		want string
-	}{
-		{date: "2026-03-31", want: "2025-04-01"},
-		{date: "2026-04-01", want: "2026-04-01"},
-		{date: "2026-11-27", want: "2026-04-01"},
-	}
-	for _, test := range tests {
-		date, err := time.Parse("2006-01-02", test.date)
+func TestGenerateRandomFolioNumberReturnsSixDigitsWithoutLeadingZero(t *testing.T) {
+	for i := 0; i < 100; i++ {
+		number, err := generateRandomFolioNumber()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := fiscalYearStart(date).Format("2006-01-02"); got != test.want {
-			t.Errorf("fiscalYearStart(%s) = %q, want %q", test.date, got, test.want)
+		if len(number) != 6 || number[0] == '0' {
+			t.Fatalf("generated folio number %q should be six digits without a leading zero", number)
 		}
-	}
-}
-
-func TestFormatFolioNumberLimitsGeneratedNumbersToFiveDigits(t *testing.T) {
-	for sequence, want := range map[uint64]string{
-		1:     "00001",
-		99999: "99999",
-	} {
-		got, err := formatFolioNumber(sequence)
-		if err != nil || got != want {
-			t.Errorf("formatFolioNumber(%d) = %q, %v; want %q", sequence, got, err, want)
-		}
-	}
-	for _, sequence := range []uint64{0, 100000} {
-		if _, err := formatFolioNumber(sequence); err == nil {
-			t.Errorf("expected sequence %d to be rejected", sequence)
+		for _, digit := range number {
+			if digit < '0' || digit > '9' {
+				t.Fatalf("generated folio number %q contains a non-digit", number)
+			}
 		}
 	}
 }
@@ -57,7 +36,7 @@ func TestValidateFolioRequestRequiresBranchFolioDateAndType(t *testing.T) {
 func TestValidateFolioRequestAcceptsRequiredFields(t *testing.T) {
 	req := folioRequest{
 		BranchID:  2,
-		FolioNo:   "001",
+		FolioNo:   "FOL-20261127-125673",
 		Date:      "2026-11-27",
 		FolioType: "Normal",
 	}
@@ -65,13 +44,13 @@ func TestValidateFolioRequestAcceptsRequiredFields(t *testing.T) {
 	if len(errors) != 0 {
 		t.Fatalf("expected valid folio details, got errors: %v", errors)
 	}
-	if req.FolioNo != "001" || date.Format("2006-01-02") != req.Date {
+	if req.FolioNo != "FOL-20261127-125673" || date.Format("2006-01-02") != req.Date {
 		t.Fatal("expected folio number and date to be preserved")
 	}
 }
 
-func TestValidateFolioRequestAcceptsOnlyUpToSixDigits(t *testing.T) {
-	for _, folioNo := range []string{"1", "123456"} {
+func TestValidateFolioRequestRequiresDateBasedFolioNumber(t *testing.T) {
+	for _, folioNo := range []string{"FOL-20261127-100000", "FOL-20261127-999999"} {
 		req := folioRequest{
 			BranchID:  1,
 			FolioNo:   folioNo,
@@ -84,7 +63,10 @@ func TestValidateFolioRequestAcceptsOnlyUpToSixDigits(t *testing.T) {
 		}
 	}
 
-	for _, folioNo := range []string{"1234567", "12a", "1.2", " 123"} {
+	for _, folioNo := range []string{
+		"123456", "FOL-20261127-000007", "FOL-20261127-12345",
+		"FOL-20261127-1234567", "FOL-20261128123456", "FOL-20261128-123456",
+	} {
 		req := folioRequest{
 			BranchID:  1,
 			FolioNo:   folioNo,
