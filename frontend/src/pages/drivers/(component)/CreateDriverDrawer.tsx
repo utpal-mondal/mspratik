@@ -168,7 +168,7 @@ const CreateDriverDrawer: React.FC<CreateDriverDrawerProps> = ({
   };
 
   return (
-    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Driver">
+    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Driver" width="w-full max-w-md">
       <form onSubmit={handleSubmit} className="p-2 space-y-2">
         <DriverInfoSection {...sectionProps} />
         <FormActions saving={saving} onReset={handleReset} />

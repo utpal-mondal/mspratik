@@ -108,7 +108,7 @@ const EditVessalDrawer: React.FC<EditVessalDrawerProps> = ({
     }`;
 
   return (
-    <RightDrawer isOpen={!!vessal} onClose={onClose} title="Edit Vessal">
+    <RightDrawer isOpen={!!vessal} onClose={onClose} title="Edit Vessal" width="w-full max-w-md">
       <form onSubmit={handleSubmit} className="p-2 space-y-2">
         <VessalInfoSection
           formData={formData}

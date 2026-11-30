@@ -110,7 +110,7 @@ const CreateProductDrawer: React.FC<CreateProductDrawerProps> = ({
     }`;
 
   return (
-    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Product">
+    <RightDrawer isOpen={isOpen} onClose={onClose} title="Add Product" width="w-full max-w-md">
       <form onSubmit={handleSubmit} className="p-2 space-y-2">
         <ProductInfoSection
           formData={formData}

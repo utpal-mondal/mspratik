@@ -7,7 +7,7 @@ interface FirmTableProps {
   loading: boolean;
   page: number;
   limit: number;
-  onView: (firmId: number) => void;
+  onView: (firm: FirmRecord) => void;
   onEdit: (firmId: number) => void;
   onDelete: (firm: FirmRecord) => void;
 }
@@ -35,7 +35,7 @@ const FirmTable: React.FC<FirmTableProps> = ({
   onDelete,
 }) => {
   const actions = (firm: FirmRecord): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(firm.id) },
+    { label: "View", icon: Eye, onClick: () => onView(firm) },
     { label: "Edit", icon: Pencil, onClick: () => onEdit(firm.id) },
     {
       label: "Delete",
@@ -50,6 +50,7 @@ const FirmTable: React.FC<FirmTableProps> = ({
       <table className="w-full min-w-[900px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
+            <th scope="col" className={`${thBase} pr-6`}>Action</th>
             <th scope="col" className={`${thBase} w-14 pl-6`}>Sl</th>
             <th scope="col" className={thBase}>Firm Name</th>
             <th scope="col" className={thBase}>PAN No</th>
@@ -57,7 +58,7 @@ const FirmTable: React.FC<FirmTableProps> = ({
             <th scope="col" className={thBase}>TAN No</th>
             <th scope="col" className={thBase}>Cash In Hand</th>
             <th scope="col" className={thBase}>Starting Session</th>
-            <th scope="col" className={`${thBase} pr-6`}>Action</th>
+          
           </tr>
         </thead>
         <tbody>
@@ -82,13 +83,16 @@ const FirmTable: React.FC<FirmTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
+                  <td className={`${tdBase} pr-6`}>
+                  <ActionMenu items={actions(firm)} buttonLabel="Firm actions" />
+                </td>
                 <td className={`${tdBase} pl-6 text-[#7B8896]`}>
                   {(page - 1) * limit + index + 1}
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <button
                     type="button"
-                    onClick={() => onView(firm.id)}
+                    onClick={() => onView(firm)}
                     className="cursor-pointer capitalize hover:underline"
                   >
                     {firm.name}
@@ -99,9 +103,6 @@ const FirmTable: React.FC<FirmTableProps> = ({
                 <td className={tdBase}>{firm.tan_no}</td>
                 <td className={tdBase}>{formatCash(firm.cash_in_hand)}</td>
                 <td className={tdBase}>{firm.starting_session || "-"}</td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(firm)} buttonLabel="Firm actions" />
-                </td>
               </tr>
             ))
           )}

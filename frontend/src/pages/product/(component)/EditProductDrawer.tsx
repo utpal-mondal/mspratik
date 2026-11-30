@@ -108,7 +108,7 @@ const EditProductDrawer: React.FC<EditProductDrawerProps> = ({
     }`;
 
   return (
-    <RightDrawer isOpen={!!product} onClose={onClose} title="Edit Product">
+    <RightDrawer isOpen={!!product} onClose={onClose} title="Edit Product" width="w-full max-w-md">
       <form onSubmit={handleSubmit} className="p-2 space-y-2">
         <ProductInfoSection
           formData={formData}
