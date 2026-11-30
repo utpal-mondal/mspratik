@@ -188,7 +188,7 @@ func GetDriverDocuments(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var documents []models.DriverDocument
-	if err := db.Where("driver_id = ?", driverID).Order("id DESC").Find(&documents).Error; err != nil {
+	if err := db.Where("driver_id = ?", driverID).Order("created_at DESC").Order("id DESC").Find(&documents).Error; err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch driver documents")
 	}
 	return c.JSON(fiber.Map{"status": "success", "data": documents})

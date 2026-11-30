@@ -3,6 +3,25 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
 
+let openDrawerCount = 0;
+let originalBodyOverflow = "";
+
+const lockBodyScroll = () => {
+  if (openDrawerCount === 0) {
+    originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  openDrawerCount += 1;
+
+  return () => {
+    openDrawerCount -= 1;
+    if (openDrawerCount === 0) {
+      document.body.style.overflow = originalBodyOverflow;
+      originalBodyOverflow = "";
+    }
+  };
+};
+
 type RightDrawerProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -35,13 +54,11 @@ export default function RightDrawer({
     };
 
     document.addEventListener("keydown", handleKeyDown);
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockBodyScroll = lockBodyScroll();
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
+      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 

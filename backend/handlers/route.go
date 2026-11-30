@@ -257,7 +257,7 @@ func GetRoutes(c *fiber.Ctx, db *gorm.DB) error {
 	if err := query.
 		Preload("ViaPoints", func(db *gorm.DB) *gorm.DB { return db.Order("position ASC") }).
 		Select("id", "route_name", "start_name", "start_lat", "start_long", "end_name", "end_lat", "end_long").
-		Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&routes).Error; err != nil {
+		Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&routes).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch routes"})
 	}
 	totalPages := int((total + int64(limit) - 1) / int64(limit))

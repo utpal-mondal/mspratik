@@ -46,7 +46,7 @@ func GetRoles(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var roles []models.Role
-	query := db.Preload("Permissions").Order("id")
+	query := db.Preload("Permissions").Order("created_at DESC").Order("id DESC")
 	if authUser.CompanyID != nil {
 		query = query.Where("company_id = ?", *authUser.CompanyID)
 	}
@@ -281,7 +281,7 @@ func GetSettingsUsers(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var users []models.User
-	if err := query.Order("id").Offset((page - 1) * limit).Limit(limit).Find(&users).Error; err != nil {
+	if err := query.Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&users).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch users"})
 	}
 

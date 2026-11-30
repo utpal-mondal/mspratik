@@ -163,7 +163,7 @@ func GetClients(c *fiber.Ctx, db *gorm.DB) error {
 
 	var clients []models.Client
 	if err := query.Select("id", "client_name", "contact_no", "email_id", "contact_person").
-		Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&clients).Error; err != nil {
+		Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&clients).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch clients"})
 	}
 

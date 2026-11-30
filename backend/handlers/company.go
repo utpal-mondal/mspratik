@@ -68,7 +68,7 @@ func GetCompanies(c *fiber.Ctx, db *gorm.DB) error {
 
 	var companies []models.Company
 	if err := query.Select("id", "name", "email", "phone_number", "vat_number", "city", "country", "contact_name").
-		Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&companies).Error; err != nil {
+		Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&companies).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch companies"})
 	}
 

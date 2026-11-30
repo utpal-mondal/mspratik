@@ -123,7 +123,7 @@ func GetVessals(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var vessals []models.Vessal
-	if err := query.Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&vessals).Error; err != nil {
+	if err := query.Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&vessals).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch vessals"})
 	}
 

@@ -120,7 +120,7 @@ func GetCargos(c *fiber.Ctx, db *gorm.DB) error {
 
 	var cargos []models.Cargo
 	if err := query.Select("id", "cargo_name", "status").
-		Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&cargos).Error; err != nil {
+		Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&cargos).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch cargos"})
 	}
 

@@ -102,6 +102,10 @@ const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: numb
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [folioId, tripId]);
+
+  useEffect(() => {
     let active = true;
     const loadPageData = async () => {
       try {

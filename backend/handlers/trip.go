@@ -334,7 +334,7 @@ func GetFolioTrips(c *fiber.Ctx, db *gorm.DB) error {
 		Joins("LEFT JOIN unloading_point ON unloading_point.id = trip.unloading_point_id").
 		Joins("LEFT JOIN vehicles ON vehicles.id = trip.vehicle_id").
 		Where("trip.folio_id = ?", folioID).
-		Order("trip.date DESC, trip.id DESC").
+		Order("trip.created_at DESC, trip.id DESC").
 		Scan(&trips).Error; err != nil {
 		log.Printf("Failed to fetch trips for folio %d: %v", folioID, err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

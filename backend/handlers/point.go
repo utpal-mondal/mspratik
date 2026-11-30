@@ -90,7 +90,7 @@ func getPoints(c *fiber.Ctx, db *gorm.DB, config pointConfig) error {
 		)
 	}
 	points := config.newList()
-	if err := query.Order("id DESC").Find(points).Error; err != nil {
+	if err := query.Order("created_at DESC").Order("id DESC").Find(points).Error; err != nil {
 		log.Printf("Failed to fetch %s: %v", config.name, err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"status": "fail", "message": "Failed to fetch " + config.name + "s",

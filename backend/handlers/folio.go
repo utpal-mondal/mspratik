@@ -238,7 +238,7 @@ func GetFolios(c *fiber.Ctx, db *gorm.DB) error {
 
 	var folios []models.Folio
 	if err := query.Select("folio.*, (SELECT COUNT(*) FROM trip WHERE trip.folio_id = folio.id) AS no_of_trips").
-		Order("folio.date DESC").Order("folio.id DESC").
+		Order("folio.created_at DESC").Order("folio.id DESC").
 		Offset((page - 1) * limit).Limit(limit).Find(&folios).Error; err != nil {
 		log.Printf("Failed to fetch folios: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

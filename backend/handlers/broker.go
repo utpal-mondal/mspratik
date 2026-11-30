@@ -275,7 +275,7 @@ func GetBrokers(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var brokers []models.Broker
-	if err := query.Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&brokers).Error; err != nil {
+	if err := query.Order("created_at DESC").Order("id DESC").Offset((page - 1) * limit).Limit(limit).Find(&brokers).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to fetch brokers"})
 	}
 
