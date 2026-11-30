@@ -137,7 +137,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => 
                       <th className={thClass}>Date</th>
                       <th className={thClass}>Invoice No</th>
                       <th className={thClass}>Product</th>
-                      <th className={thClass}>Vehicle / RC No</th>
+                      <th className={thClass}>Vehicle No</th>
                       <th className={thClass}>Loading Point</th>
                       <th className={thClass}>Unloading Point</th>
                       <th className={`${thClass} text-center`}>Action</th>
