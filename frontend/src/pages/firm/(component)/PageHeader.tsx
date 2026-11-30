@@ -24,7 +24,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAdd }) => (
       className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
     >
       <Plus size={15} />
-      Add Firm
+      Add
     </button>
   </div>
 );

@@ -7,7 +7,7 @@ const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/ap
   ""
 );
 
-interface VehicleDetailsSectionProps {
+interface VehicleViewDetailsSectionProps {
   vehicle: VehicleRecord;
 }
 
@@ -44,7 +44,7 @@ const DetailField = ({ label, value }: { label: string; value: React.ReactNode }
   </div>
 );
 
-const VehicleDetailsSection: React.FC<VehicleDetailsSectionProps> = ({ vehicle }) => {
+const VehicleViewDetailsSection: React.FC<VehicleViewDetailsSectionProps> = ({ vehicle }) => {
   return (
     <>
       <div className="bg-white">
@@ -199,4 +199,4 @@ const VehicleDetailsSection: React.FC<VehicleDetailsSectionProps> = ({ vehicle }
   );
 };
 
-export default VehicleDetailsSection;
+export default VehicleViewDetailsSection;

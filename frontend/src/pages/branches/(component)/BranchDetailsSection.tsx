@@ -2,7 +2,7 @@ import type { BranchData } from "@/lib/api";
 
 const BranchDetailsSection: React.FC<{ branch: BranchData }> = ({ branch }) => (
   <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-    <div className="grid gap-3 px-4 py-3 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-2 px-3 py-2.5 sm:grid-cols-3">
       <div>
         <h2 className="text-sm font-semibold text-[#5B6A7A]">Branch Name</h2>
         <p className="mt-0.5 text-[13px] text-[#17222E]">{branch.name}</p>
@@ -11,10 +11,12 @@ const BranchDetailsSection: React.FC<{ branch: BranchData }> = ({ branch }) => (
         <h2 className="text-sm font-semibold text-[#5B6A7A]">Head</h2>
         <p className="mt-0.5 text-[13px] text-[#17222E]">{branch.head}</p>
       </div>
-      <div className="md:col-span-2">
+      <div>
         <h2 className="text-sm font-semibold text-[#5B6A7A]">Address</h2>
         <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-[#17222E]">{branch.address}</p>
       </div>
+    </div>
+    <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2 lg:grid-cols-3">
       <div>
         <h2 className="text-sm font-semibold text-[#5B6A7A]">Phone Number</h2>
         <p className="mt-0.5 text-[13px] text-[#17222E]">{branch.phone_number || "-"}</p>

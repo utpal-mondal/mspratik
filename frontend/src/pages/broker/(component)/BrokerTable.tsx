@@ -1,13 +1,11 @@
 import { Briefcase, Eye, Pencil, Trash2 } from "lucide-react";
 import ActionMenu, { ActionMenuItem } from "@/components/ui/ActionMenu";
 import { BrokerRecord } from "@/types/brokers/types";
-import { useRouter } from "next/navigation";
 
 interface BrokerTableProps {
   brokers: BrokerRecord[];
   loading: boolean;
-  page: number;
-  limit: number;
+  onView: (broker: BrokerRecord) => void;
   onDelete: (broker: BrokerRecord) => void;
 }
 
@@ -29,16 +27,14 @@ const tdBase =
 const BrokerTable: React.FC<BrokerTableProps> = ({
   brokers,
   loading,
-  page,
-  limit,
+  onView,
   onDelete,
 }) => {
-  const router = useRouter();
   const actions = (broker: BrokerRecord): ActionMenuItem[] => [
     {
       label: "View",
       icon: Eye,
-      href: `/broker/view/${broker.id}`,
+      onClick: () => onView(broker),
     },
     {
       label: "Edit",
@@ -58,8 +54,8 @@ const BrokerTable: React.FC<BrokerTableProps> = ({
       <table className="w-full min-w-[860px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              Sl
+            <th scope="col" className={`${thBase} pr-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Name
@@ -76,21 +72,18 @@ const BrokerTable: React.FC<BrokerTableProps> = ({
             <th scope="col" className={thBase}>
               Previous Due
             </th>
-            <th scope="col" className={`${thBase} pr-6`}>
-              Action
-            </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={7} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={6} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading brokers...
               </td>
             </tr>
           ) : brokers.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-6 py-12 text-center">
+              <td colSpan={6} className="px-6 py-12 text-center">
                 <Briefcase className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No brokers found</p>
               </td>
@@ -103,13 +96,13 @@ const BrokerTable: React.FC<BrokerTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {(page - 1) * limit + index + 1}
+                <td className={`${tdBase} pr-6`}>
+                  <ActionMenu items={actions(broker)} buttonLabel="Broker actions" />
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <span
                     className="capitalize cursor-pointer hover:underline"
-                    onClick={() => router.push(`/broker/view/${broker.id}`)}
+                    onClick={() => onView(broker)}
                   >
                     {broker.broker_name}
                   </span>
@@ -121,9 +114,6 @@ const BrokerTable: React.FC<BrokerTableProps> = ({
                 </td>
                 <td className={`${tdBase} !text-blue-600`}>
                   {formatAmount(broker.previous_due)}
-                </td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(broker)} buttonLabel="Broker actions" />
                 </td>
               </tr>
             ))

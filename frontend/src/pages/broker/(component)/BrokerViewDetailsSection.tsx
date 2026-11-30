@@ -3,7 +3,7 @@ import { Briefcase, FileText, Landmark, Settings2, Calendar } from "lucide-react
 import { BrokerRecord } from "@/types/brokers/types";
 import apiService from "@/services/api";
 
-interface BrokerDetailsSectionProps {
+interface BrokerViewDetailsSectionProps {
   broker: BrokerRecord;
 }
 
@@ -39,7 +39,7 @@ const DetailField = ({ label, value }: { label: string; value: React.ReactNode }
   </div>
 );
 
-const BrokerDetailsSection: React.FC<BrokerDetailsSectionProps> = ({ broker }) => {
+const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ broker }) => {
   const [bankName, setBankName] = useState<string>("");
 
   useEffect(() => {
@@ -198,4 +198,4 @@ const BrokerDetailsSection: React.FC<BrokerDetailsSectionProps> = ({ broker }) =
   );
 };
 
-export default BrokerDetailsSection;
+export default BrokerViewDetailsSection;

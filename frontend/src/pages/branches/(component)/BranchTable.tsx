@@ -5,8 +5,7 @@ import type { BranchData } from "@/lib/api";
 interface BranchTableProps {
   branches: BranchData[];
   loading: boolean;
-  serialOffset: number;
-  onView: (branchId: number) => void;
+  onView: (branch: BranchData) => void;
   onEdit: (branch: BranchData) => void;
   onDelete: (branch: BranchData) => void;
 }
@@ -19,13 +18,12 @@ const tdBase =
 const BranchTable: React.FC<BranchTableProps> = ({
   branches,
   loading,
-  serialOffset,
   onView,
   onEdit,
   onDelete,
 }) => {
   const actions = (branch: BranchData): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(branch.id) },
+    { label: "View", icon: Eye, onClick: () => onView(branch) },
     { label: "Edit", icon: Pencil, onClick: () => onEdit(branch) },
     {
       label: "Delete",
@@ -40,25 +38,25 @@ const BranchTable: React.FC<BranchTableProps> = ({
       <table className="w-full min-w-[900px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>SL No.</th>
+            <th scope="col" className={`${thBase} pr-6`}>Action</th>
             <th scope="col" className={thBase}>Name</th>
             <th scope="col" className={thBase}>Head</th>
             <th scope="col" className={thBase}>Address</th>
-            <th scope="col" className={thBase}>Phone Number</th>
+            <th scope="col" className={thBase}>Phone Number</th>  
             <th scope="col" className={thBase}>Email</th>
-            <th scope="col" className={`${thBase} pr-6`}>Action</th>
+          
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={7} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={6} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading branches...
               </td>
             </tr>
           ) : branches.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-6 py-12 text-center">
+              <td colSpan={6} className="px-6 py-12 text-center">
                 <Building2 className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No branches found</p>
               </td>
@@ -71,11 +69,13 @@ const BranchTable: React.FC<BranchTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>{serialOffset + index + 1}</td>
+                <td className={`${tdBase} pr-6`}>
+                  <ActionMenu items={actions(branch)} buttonLabel="Branch actions" />
+                </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <button
                     type="button"
-                    onClick={() => onView(branch.id)}
+                    onClick={() => onView(branch)}
                     className="cursor-pointer capitalize hover:underline"
                   >
                     {branch.name}
@@ -85,9 +85,6 @@ const BranchTable: React.FC<BranchTableProps> = ({
                 <td className={`${tdBase} max-w-sm truncate`} title={branch.address}>{branch.address}</td>
                 <td className={tdBase}>{branch.phone_number || "-"}</td>
                 <td className={tdBase}>{branch.email || "-"}</td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(branch)} buttonLabel="Branch actions" />
-                </td>
               </tr>
             ))
           )}

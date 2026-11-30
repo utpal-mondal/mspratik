@@ -158,7 +158,7 @@ const CreateBranchDrawer: React.FC<CreateBranchDrawerProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={branch ? "Edit Branch" : "Add Branch"}
-      width="w-full max-w-md"
+      width="w-full max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-2 p-2">
         <BranchInfoSection

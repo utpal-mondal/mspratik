@@ -5,8 +5,6 @@ import type { FirmRecord } from "@/services/api";
 interface FirmTableProps {
   firms: FirmRecord[];
   loading: boolean;
-  page: number;
-  limit: number;
   onView: (firm: FirmRecord) => void;
   onEdit: (firmId: number) => void;
   onDelete: (firm: FirmRecord) => void;
@@ -28,8 +26,6 @@ const formatCash = (value?: number | null) =>
 const FirmTable: React.FC<FirmTableProps> = ({
   firms,
   loading,
-  page,
-  limit,
   onView,
   onEdit,
   onDelete,
@@ -51,7 +47,6 @@ const FirmTable: React.FC<FirmTableProps> = ({
         <thead>
           <tr>
             <th scope="col" className={`${thBase} pr-6`}>Action</th>
-            <th scope="col" className={`${thBase} w-14 pl-6`}>Sl</th>
             <th scope="col" className={thBase}>Firm Name</th>
             <th scope="col" className={thBase}>PAN No</th>
             <th scope="col" className={thBase}>GSTN No</th>
@@ -64,13 +59,13 @@ const FirmTable: React.FC<FirmTableProps> = ({
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={8} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={7} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading firms...
               </td>
             </tr>
           ) : firms.length === 0 ? (
             <tr>
-              <td colSpan={8} className="px-6 py-12 text-center">
+              <td colSpan={7} className="px-6 py-12 text-center">
                 <Building2 className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No firms found</p>
               </td>
@@ -85,9 +80,6 @@ const FirmTable: React.FC<FirmTableProps> = ({
               >
                   <td className={`${tdBase} pr-6`}>
                   <ActionMenu items={actions(firm)} buttonLabel="Firm actions" />
-                </td>
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {(page - 1) * limit + index + 1}
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <button

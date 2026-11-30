@@ -13,6 +13,7 @@ import CreateFolioModal, {
   type FolioFormValues,
 } from "./(component)/CreateFolioModal";
 import FilterSection from "./(component)/FilterSection";
+import ViewFolioDrawer from "./(component)/ViewFolioDrawer";
 
 const last30Days = (): DateRange => {
   const endDate = new Date();
@@ -59,6 +60,7 @@ const CashAdvFolioPage = () => {
   const [loading, setLoading] = useState(true);
   const [branchesLoading, setBranchesLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [viewTarget, setViewTarget] = useState<FolioData | null>(null);
   const requestId = useRef(0);
   const dateRangeEdited = useRef(false);
   const debouncedSearch = useDebounce(search, 400);
@@ -186,7 +188,7 @@ const CashAdvFolioPage = () => {
   };
 
   const handleViewFolio = (folio: FolioData) => {
-    void router.push(`/cash-adv-folio/view/${folio.id}`);
+    setViewTarget(folio);
   };
 
   const thCls =
@@ -330,6 +332,8 @@ const CashAdvFolioPage = () => {
           </div>
         </div>
       </main>
+
+      <ViewFolioDrawer folio={viewTarget} onClose={() => setViewTarget(null)} />
 
       <CreateFolioModal
         isOpen={isModalOpen}

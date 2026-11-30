@@ -5,8 +5,7 @@ import type { ConsignorRecord } from "@/services/api";
 interface ConsignorTableProps {
   consignors: ConsignorRecord[];
   loading: boolean;
-  serialOffset: number;
-  onView: (consignorId: number) => void;
+  onView: (consignor: ConsignorRecord) => void;
   onEdit: (consignor: ConsignorRecord) => void;
   onDelete: (consignor: ConsignorRecord) => void;
 }
@@ -19,13 +18,12 @@ const tdBase =
 const ConsignorTable: React.FC<ConsignorTableProps> = ({
   consignors,
   loading,
-  serialOffset,
   onView,
   onEdit,
   onDelete,
 }) => {
   const actions = (consignor: ConsignorRecord): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(consignor.id) },
+    { label: "View", icon: Eye, onClick: () => onView(consignor) },
     { label: "Edit", icon: Pencil, onClick: () => onEdit(consignor) },
     {
       label: "Delete",
@@ -40,24 +38,23 @@ const ConsignorTable: React.FC<ConsignorTableProps> = ({
       <table className="w-full min-w-[760px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} w-14 pl-6`}>SL No.</th>
+            <th scope="col" className={`${thBase} pr-6`}>Action</th>
             <th scope="col" className={thBase}>Consignor Name</th>
             <th scope="col" className={thBase}>Address</th>
             <th scope="col" className={thBase}>Email</th>
             <th scope="col" className={thBase}>Mobile Number</th>
-            <th scope="col" className={`${thBase} pr-6`}>Action</th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={6} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={5} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading consignors...
               </td>
             </tr>
           ) : consignors.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-6 py-12 text-center">
+              <td colSpan={5} className="px-6 py-12 text-center">
                 <User className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No consignors found</p>
               </td>
@@ -70,13 +67,13 @@ const ConsignorTable: React.FC<ConsignorTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {serialOffset + index + 1}
+                <td className={`${tdBase} pr-6`}>
+                  <ActionMenu items={actions(consignor)} buttonLabel="Consignor actions" />
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <button
                     type="button"
-                    onClick={() => onView(consignor.id)}
+                    onClick={() => onView(consignor)}
                     className="cursor-pointer capitalize hover:underline"
                   >
                     {consignor.name}
@@ -87,9 +84,6 @@ const ConsignorTable: React.FC<ConsignorTableProps> = ({
                 </td>
                 <td className={tdBase}>{consignor.email || "-"}</td>
                 <td className={tdBase}>{consignor.phone_number || "-"}</td>
-                <td className={`${tdBase} pr-6`}>
-                  <ActionMenu items={actions(consignor)} buttonLabel="Consignor actions" />
-                </td>
               </tr>
             ))
           )}

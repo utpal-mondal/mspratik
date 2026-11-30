@@ -129,8 +129,6 @@ const FirmListPage = () => {
             <FirmTable
               firms={pageFirms}
               loading={loading}
-              page={page}
-              limit={limit}
               onView={setViewFirm}
               onEdit={(firmId) => void router.push(`/firm/update?id=${firmId}`)}
               onDelete={setDeleteTarget}

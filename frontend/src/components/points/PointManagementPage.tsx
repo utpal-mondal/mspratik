@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Eye, MapPin, Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { useRouter } from "next/router";
 import { toast } from "react-toastify";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/ActionMenu";
+import Pagination from "@/components/ui/Pagination";
 import AccessDenied from "@/components/AccessDenied";
 import withAuth from "@/components/withAuth";
 import PointFormDrawer from "@/components/points/PointFormDrawer";
+import ViewPointDrawer from "@/components/points/ViewPointDrawer";
 import usePermission from "@/hook/usePermission";
 import { useDebounce } from "@/hook/useDebounce";
 import {
@@ -20,7 +21,6 @@ interface PointManagementPageProps {
 }
 
 const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
-  const router = useRouter();
   const { isCadmin } = usePermission();
   const [points, setPoints] = useState<PointData[]>([]);
   const [query, setQuery] = useState("");
@@ -28,6 +28,7 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<PointData | null>(null);
+  const [viewTarget, setViewTarget] = useState<PointData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PointData | null>(null);
   const [deleting, setDeleting] = useState(false);
   const requestId = useRef(0);
@@ -92,9 +93,6 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
   if (!isCadmin()) return <AccessDenied />;
 
   const total = points.length;
-  const totalPages = Math.ceil(total / pageSize);
-  const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end = Math.min(page * pageSize, total);
   const pagePoints = points.slice((page - 1) * pageSize, page * pageSize);
   const tableHead =
     "bg-slate-200 px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-[0.07em] text-gray-500 whitespace-nowrap";
@@ -102,7 +100,7 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
     "border-b border-[#E6EBF1] px-4 py-3 text-[13px] font-medium text-gray-800";
 
   const actions = (point: PointData): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => void router.push(`/${resource}/view/${point.id}`) },
+    { label: "View", icon: Eye, onClick: () => setViewTarget(point) },
     { label: "Edit", icon: Pencil, onClick: () => { setEditTarget(point); setDrawerOpen(true); } },
     { label: "Delete", icon: Trash2, danger: true, onClick: () => setDeleteTarget(point) },
   ];
@@ -158,32 +156,31 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
               <table className="w-full min-w-[700px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
                 <thead>
                   <tr>
-                    <th scope="col" className={`${tableHead} w-14 pl-6`}>SL No.</th>
+                    <th scope="col" className={`${tableHead} pr-6`}>Action</th>
                     <th scope="col" className={tableHead}>Name</th>
                     <th scope="col" className={tableHead}>Contact person</th>
                     <th scope="col" className={tableHead}>Contact person mobile no</th>
-                    <th scope="col" className={`${tableHead} pr-6`}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={5} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">Loading {title.toLowerCase()}...</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">Loading {title.toLowerCase()}...</td></tr>
                   ) : pagePoints.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center">
+                      <td colSpan={4} className="px-6 py-12 text-center">
                         <MapPin className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                         <p className="mt-2 text-[13px] text-[#5B6A7A]">No {title.toLowerCase()} found</p>
                       </td>
                     </tr>
                   ) : pagePoints.map((point, index) => (
                     <tr key={point.id} className={`transition-colors hover:bg-[#EAF0F7] ${index % 2 ? "bg-[#F8FAFC]" : "bg-white"}`}>
-                      <td className={`${tableCell} pl-6 text-[#7B8896]`}>
-                        {(page - 1) * pageSize + index + 1}
+                      <td className={`${tableCell} pr-6`}>
+                        <ActionMenu items={actions(point)} buttonLabel={`${singular} actions`} />
                       </td>
                       <td className={`${tableCell} font-semibold text-[#0F2A47]`}>
                         <button
                           type="button"
-                          onClick={() => void router.push(`/${resource}/view/${point.id}`)}
+                          onClick={() => setViewTarget(point)}
                           className="cursor-pointer hover:underline"
                         >
                           {point.name}
@@ -191,24 +188,30 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
                       </td>
                       <td className={tableCell}>{point.contact_person || "-"}</td>
                       <td className={tableCell}>{point.contact_person_mobile_no || "-"}</td>
-                      <td className={`${tableCell} pr-6`}>
-                        <ActionMenu items={actions(point)} buttonLabel={`${singular} actions`} />
-                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DDE6] bg-white px-6 py-3.5">
-              <div className="text-[13px] text-[#5B6A7A]">Showing {start}–{end} of {total} {title.toLowerCase()}</div>
-              <div className="flex gap-2">
-                <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(current - 1, 1))} className="h-10 rounded border border-[#D5DDE6] bg-white px-4 text-[13px] font-medium text-[#0F2A47] disabled:cursor-not-allowed disabled:text-[#7B8896]">Previous</button>
-                <button type="button" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)} className="h-10 rounded border border-[#D5DDE6] bg-white px-4 text-[13px] font-medium text-[#0F2A47] disabled:cursor-not-allowed disabled:text-[#7B8896]">Next</button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={page}
+              total={total}
+              perPage={pageSize}
+              onPageChange={setPage}
+            />
           </section>
         </div>
       </main>
+
+      <ViewPointDrawer
+        point={viewTarget}
+        title={title}
+        onClose={() => setViewTarget(null)}
+        onEdit={(point) => {
+          setEditTarget(point);
+          setDrawerOpen(true);
+        }}
+      />
 
       <PointFormDrawer
         resource={resource}

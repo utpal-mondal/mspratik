@@ -1,7 +1,6 @@
 import { Truck, Eye, Pencil, Trash2, FileText } from "lucide-react";
 import ActionMenu, { ActionMenuItem } from "@/components/ui/ActionMenu";
 import { VehicleRecord } from "@/types/vehicles/types";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import DocumentUploadDialog, { DocumentUploadPayload } from "./DocumentUploadDialog";
@@ -10,8 +9,7 @@ import apiService from "@/services/api";
 interface VehicleTableProps {
   vehicles: VehicleRecord[];
   loading: boolean;
-  page: number;
-  limit: number;
+  onView: (vehicle: VehicleRecord) => void;
   onDelete: (vehicle: VehicleRecord) => void;
 }
 
@@ -34,11 +32,9 @@ const tdBase =
 const VehicleTable: React.FC<VehicleTableProps> = ({
   vehicles,
   loading,
-  page,
-  limit,
+  onView,
   onDelete,
 }) => {
-  const router = useRouter();
   const [uploadVehicle, setUploadVehicle] = useState<VehicleRecord | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -74,7 +70,7 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
     {
       label: "View",
       icon: Eye,
-      href: `/vehicles/view/${vehicle.id}`,
+      onClick: () => onView(vehicle),
     },
     {
       label: "Edit",
@@ -94,8 +90,8 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
       <table className="w-full min-w-[1100px] border-collapse text-sm [font-variant-numeric:tabular-nums]">
         <thead>
           <tr>
-            <th scope="col" className={`${thBase} pl-6 w-14`}>
-              Sl
+            <th scope="col" className={`${thBase} pr-6`}>
+              Action
             </th>
             <th scope="col" className={thBase}>
               Vehicle Number
@@ -127,21 +123,18 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
             <th scope="col" className={thBase}>
               Road Tax Expiry
             </th> */}
-            <th scope="col" className={`${thBase} pr-6`}>
-              Action
-            </th>
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={12} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
+              <td colSpan={8} className="px-6 py-10 text-center text-[13px] text-[#5B6A7A]">
                 Loading vehicles...
               </td>
             </tr>
           ) : vehicles.length === 0 ? (
             <tr>
-              <td colSpan={12} className="px-6 py-12 text-center">
+              <td colSpan={8} className="px-6 py-12 text-center">
                 <Truck className="mx-auto h-8 w-8 text-[#C5CFDB]" />
                 <p className="mt-2 text-[13px] text-[#5B6A7A]">No vehicles found</p>
               </td>
@@ -154,13 +147,24 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
                   index % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
                 }`}
               >
-                <td className={`${tdBase} pl-6 text-[#7B8896]`}>
-                  {(page - 1) * limit + index + 1}
+                <td className={`${tdBase} pr-6`}>
+                  <div className="flex items-center gap-1">
+                    <ActionMenu items={actions(vehicle)} buttonLabel="Vehicle actions" />
+                    <button
+                      type="button"
+                      title="Document Upload"
+                      aria-label="Upload documents"
+                      onClick={() => setUploadVehicle(vehicle)}
+                      className="p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    >
+                      <FileText size={16} />
+                    </button>
+                  </div>
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>
                   <span
                     className="uppercase cursor-pointer hover:underline"
-                    onClick={() => router.push(`/vehicles/view/${vehicle.id}`)}
+                    onClick={() => onView(vehicle)}
                   >
                     {vehicle.vehicle_number}
                   </span>
@@ -198,20 +202,6 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
                 <td className={tdBase}>
                   {formatDate(vehicle.road_tax_expiry_date)}
                 </td> */}
-                <td className={`${tdBase} pr-6`}>
-                  <div className="flex items-center gap-1">
-                    <ActionMenu items={actions(vehicle)} buttonLabel="Vehicle actions" />
-                    <button
-                      type="button"
-                      title="Document Upload"
-                      aria-label="Upload documents"
-                      onClick={() => setUploadVehicle(vehicle)}
-                      className="p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                    >
-                      <FileText size={16} />
-                    </button>
-                  </div>
-                </td>
               </tr>
             ))
           )}

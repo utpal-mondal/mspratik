@@ -7,7 +7,7 @@ const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/ap
   ""
 );
 
-interface DriverDetailsSectionProps {
+interface DriverViewDetailsSectionProps {
   driver: DriverRecord;
 }
 
@@ -44,7 +44,7 @@ const DetailField = ({ label, value }: { label: string; value: React.ReactNode }
   </div>
 );
 
-const DriverDetailsSection: React.FC<DriverDetailsSectionProps> = ({ driver }) => {
+const DriverViewDetailsSection: React.FC<DriverViewDetailsSectionProps> = ({ driver }) => {
   return (
     <>
     <div className="grid grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
@@ -165,4 +165,4 @@ const DriverDetailsSection: React.FC<DriverDetailsSectionProps> = ({ driver }) =
   );
 };
 
-export default DriverDetailsSection;
+export default DriverViewDetailsSection;

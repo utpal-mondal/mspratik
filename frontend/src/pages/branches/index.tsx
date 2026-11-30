@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
-import { useRouter } from "next/router";
 import { Search, X } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
@@ -12,9 +11,10 @@ import PageHeader from "./(component)/PageHeader";
 import BranchTable from "./(component)/BranchTable";
 import DeleteBranchModal from "./(component)/DeleteBranchModal";
 import CreateBranchDrawer from "./(component)/CreateBranchDrawer";
+import ViewBranchDrawer from "./(component)/ViewBranchDrawer";
+import Pagination from "../../components/ui/Pagination";
 
 const BranchesPage = () => {
-  const router = useRouter();
   const { isCadmin } = usePermission();
   const [branches, setBranches] = useState<BranchData[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -23,6 +23,7 @@ const BranchesPage = () => {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<BranchData | null>(null);
+  const [viewBranch, setViewBranch] = useState<BranchData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BranchData | null>(null);
   const [deleting, setDeleting] = useState(false);
   const requestId = useRef(0);
@@ -85,13 +86,6 @@ const BranchesPage = () => {
   };
 
   const total = branches.length;
-  const totalPages = Math.ceil(total / limit);
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const prevDisabled = page <= 1;
-  const nextDisabled = page >= totalPages;
-  const pagerBtn =
-    "h-10 rounded border border-[#D5DDE6] bg-white px-4 text-[13px] font-medium transition-colors";
 
   if (!isCadmin()) return <AccessDenied />;
 
@@ -143,8 +137,7 @@ const BranchesPage = () => {
             <BranchTable
               branches={pageBranches}
               loading={loading}
-              serialOffset={(page - 1) * limit}
-              onView={(branchId) => void router.push(`/branches/view/${branchId}`)}
+              onView={setViewBranch}
               onEdit={(branch) => {
                 setCreateOpen(false);
                 setEditTarget(branch);
@@ -152,41 +145,24 @@ const BranchesPage = () => {
               onDelete={setDeleteTarget}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DDE6] bg-white px-6 py-3.5">
-              <div className="text-[13px] text-[#5B6A7A]">
-                Showing {start}–{end} of {total} branches
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={prevDisabled}
-                  onClick={() => setPage((current) => Math.max(current - 1, 1))}
-                  className={`${pagerBtn} ${
-                    prevDisabled
-                      ? "cursor-not-allowed text-[#7B8896]"
-                      : "cursor-pointer text-[#0F2A47] hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={nextDisabled}
-                  onClick={() => setPage((current) => current + 1)}
-                  className={`${pagerBtn} ${
-                    nextDisabled
-                      ? "cursor-not-allowed text-[#7B8896]"
-                      : "cursor-pointer text-[#0F2A47] hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={page}
+              total={total}
+              perPage={limit}
+              onPageChange={setPage}
+            />
           </section>
         </div>
       </main>
 
+      <ViewBranchDrawer
+        branch={viewBranch}
+        onClose={() => setViewBranch(null)}
+        onEdit={(branch) => {
+          setCreateOpen(false);
+          setEditTarget(branch);
+        }}
+      />
       <DeleteBranchModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
