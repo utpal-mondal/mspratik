@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Eye, Pencil } from "lucide-react";
-import ActionMenu from "@/components/ui/ActionMenu";
 import RightDrawer from "@/components/ui/RightDrawer";
 import { tripApi, type FolioData, type FolioTripSummary } from "@/lib/api";
 import ViewLoadingEntryDrawer from "./ViewLoadingEntryDrawer";
@@ -81,19 +80,6 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => 
     onClose();
     void router.push(`/loading-entry/edit/${tripId}`);
   };
-
-  const tripActions = (trip: FolioTripSummary) => [
-    {
-      label: "View",
-      icon: Eye,
-      onClick: () => setViewTripId(trip.id),
-    },
-    {
-      label: "Edit",
-      icon: Pencil,
-      onClick: () => handleEditTrip(trip.id),
-    },
-  ];
 
   const thClass =
     "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500";
@@ -183,11 +169,26 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({ folio, onClose }) => 
                           <td className={tdClass}>{trip.loading_point_name || "-"}</td>
                           <td className={tdClass}>{trip.unloading_point_name || "-"}</td>
                           <td className={`${tdClass} text-center`}>
-                            <ActionMenu
-                              items={tripActions(trip)}
-                              buttonLabel={`Actions for loading entry ${trip.gr_challan_no}`}
-                              portal
-                            />
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setViewTripId(trip.id)}
+                                aria-label={`View loading entry ${trip.gr_challan_no}`}
+                                title="View"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded text-[#4D6178] hover:bg-[#E9EFF6] hover:text-[#0F2A47]"
+                              >
+                                <Eye size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleEditTrip(trip.id)}
+                                aria-label={`Edit loading entry ${trip.gr_challan_no}`}
+                                title="Edit"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded text-[#4D6178] hover:bg-[#E9EFF6] hover:text-[#0F2A47]"
+                              >
+                                <Pencil size={15} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))

@@ -220,7 +220,7 @@ const CashAdvFolioPage = () => {
               className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus size={15} />
-              Create Folio
+              Add
             </button>
           </div>
 

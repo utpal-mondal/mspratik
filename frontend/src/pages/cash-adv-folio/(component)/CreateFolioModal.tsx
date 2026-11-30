@@ -223,8 +223,8 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div className="min-w-0">
+        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-6">
+          <div className="min-w-0 md:col-span-2">
             <label className={labelClass}>Branch <span className="text-red-500">*</span></label>
             <SearchableDropdown
               options={branchOptions}
@@ -234,7 +234,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                   (item) => String(item.id) === option?.value,
                 );
                 const branchHeadRemark = branch
-                  ? `Branch Head: ${branch.head}${branch.phone_number ? `, Contact_No : ${branch.phone_number}` : ""}`
+                  ? `Branch Head: ${branch.head}${branch.phone_number ? `, Contact : ${branch.phone_number}` : ""}`
                   : "";
                 setValues((previous) => ({
                   ...previous,
@@ -261,7 +261,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             )}
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 md:col-span-4">
             <label className={labelClass}>Folio No <span className="text-red-500">*</span></label>
             <div className="flex min-w-0 flex-nowrap items-center gap-2">
               <input
@@ -325,7 +325,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
               <span className="mt-1 block text-xs text-red-600">{fieldErrors.date}</span>
             )}
           </div>
-          <div>
+          <div className="md:col-span-2">
             <label className={labelClass}>Folio Type <span className="text-red-500">*</span></label>
             <SearchableDropdown
               options={FOLIO_TYPE_OPTIONS}
@@ -347,7 +347,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
               <span className="mt-1 block text-xs text-red-600">{fieldErrors.folioType}</span>
             )}
           </div>
-          <div>
+          <div className="md:col-span-2">
             <label className={labelClass}>Amount</label>
             <input
               type="number"
@@ -360,7 +360,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             />
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <label className={labelClass}>Bank Payment</label>
             <input
               type="number"
@@ -373,14 +373,14 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             />
           </div>
 
-          <div>
+          <div className="md:col-span-6">
             <label className={labelClass}>Remark</label>
-            <input
-              type="text"
+            <textarea
+              rows={3}
               value={values.remark}
               onChange={(event) => set("remark", event.target.value)}
               placeholder="Enter Remark"
-              className={inputClass}
+              className={`${inputClass} !h-20 resize-y py-2`}
             />
           </div>
         </div>
