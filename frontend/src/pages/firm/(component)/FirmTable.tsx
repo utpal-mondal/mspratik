@@ -31,11 +31,12 @@ const FirmTable: React.FC<FirmTableProps> = ({
   onDelete,
 }) => {
   const actions = (firm: FirmRecord): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(firm) },
-    { label: "Edit", icon: Pencil, onClick: () => onEdit(firm.id) },
+    { label: "View", icon: Eye, permission: "firm.view", onClick: () => onView(firm) },
+    { label: "Edit", icon: Pencil, permission: "firm.edit", onClick: () => onEdit(firm.id) },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "firm.delete",
       danger: true,
       onClick: () => onDelete(firm),
     },

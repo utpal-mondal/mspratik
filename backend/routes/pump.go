@@ -14,19 +14,19 @@ import (
 func SetupPumpRoutes(api fiber.Router, db *gorm.DB) {
 	pumps := api.Group("/pumps", middleware.AuthMiddleware(db))
 
-	pumps.Get("/get-all-pump", func(c *fiber.Ctx) error {
+	pumps.Get("/get-all-pump", middleware.RequireResourcePermission("pump", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetPumps(c, db)
 	})
-	pumps.Get("/:id/get-pump-details", func(c *fiber.Ctx) error {
+	pumps.Get("/:id/get-pump-details", middleware.RequireResourcePermission("pump", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetPump(c, db)
 	})
-	pumps.Post("/create-pump", func(c *fiber.Ctx) error {
+	pumps.Post("/create-pump", middleware.RequireResourcePermission("pump", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreatePump(c, db)
 	})
-	pumps.Put("/:id/update-pump", func(c *fiber.Ctx) error {
+	pumps.Put("/:id/update-pump", middleware.RequireResourcePermission("pump", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdatePump(c, db)
 	})
-	pumps.Delete("/:id/delete-pump", func(c *fiber.Ctx) error {
+	pumps.Delete("/:id/delete-pump", middleware.RequireResourcePermission("pump", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeletePump(c, db)
 	})
 }

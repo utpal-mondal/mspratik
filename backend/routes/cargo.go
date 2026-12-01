@@ -14,13 +14,13 @@ import (
 func SetupCargoRoutes(api fiber.Router, db *gorm.DB) {
 	cargos := api.Group("/cargos", middleware.AuthMiddleware(db))
 
-	cargos.Get("/get-all-cargo", func(c *fiber.Ctx) error {
+	cargos.Get("/get-all-cargo", middleware.RequireResourcePermission("cargo", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetCargos(c, db)
 	})
-	cargos.Post("/create-cargo", func(c *fiber.Ctx) error {
+	cargos.Post("/create-cargo", middleware.RequireResourcePermission("cargo", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateCargo(c, db)
 	})
-	cargos.Put("/:id/update-cargo-status", func(c *fiber.Ctx) error {
+	cargos.Put("/:id/update-cargo-status", middleware.RequireResourcePermission("cargo", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateCargoStatus(c, db)
 	})
 }

@@ -9,20 +9,20 @@ import (
 )
 
 func SetupConsignorRoutes(api fiber.Router, db *gorm.DB) {
-	consignors := api.Group("/consignors", middleware.AuthMiddleware(db), middleware.RequireCadmin())
-	consignors.Get("/", func(c *fiber.Ctx) error {
+	consignors := api.Group("/consignors", middleware.AuthMiddleware(db))
+	consignors.Get("/", middleware.RequireResourcePermission("consignor", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetConsignors(c, db)
 	})
-	consignors.Get("/:id", func(c *fiber.Ctx) error {
+	consignors.Get("/:id", middleware.RequireResourcePermission("consignor", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetConsignor(c, db)
 	})
-	consignors.Post("/", func(c *fiber.Ctx) error {
+	consignors.Post("/", middleware.RequireResourcePermission("consignor", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateConsignor(c, db)
 	})
-	consignors.Put("/:id", func(c *fiber.Ctx) error {
+	consignors.Put("/:id", middleware.RequireResourcePermission("consignor", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateConsignor(c, db)
 	})
-	consignors.Delete("/:id", func(c *fiber.Ctx) error {
+	consignors.Delete("/:id", middleware.RequireResourcePermission("consignor", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeleteConsignor(c, db)
 	})
 }

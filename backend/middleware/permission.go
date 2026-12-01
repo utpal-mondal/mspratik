@@ -1,8 +1,14 @@
 package middleware
 
 import (
+	"wms-backend/permissions"
+
 	"github.com/gofiber/fiber/v2"
 )
+
+func RequireResourcePermission(resource, action string) fiber.Handler {
+	return RequirePermission(permissions.Name(resource, action))
+}
 
 func RequirePermission(permission string) fiber.Handler {
 	return func(c *fiber.Ctx) error {

@@ -36,10 +36,12 @@ interface MenuItem {
   name: string;
   icon: React.ReactNode;
   path: string;
+  permission?: string;
   submenu?: {
     name: string;
     path: string;
     adminOnly?: boolean;
+    permission?: string;
     icon?: React.ReactNode;
   }[];
   adminOnly?: boolean;
@@ -48,7 +50,7 @@ interface MenuItem {
 const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
   const router = useRouter();
   const { user } = useAuth();
-  const { isCadmin } = usePermission();
+  const { canAccess, isCadmin } = usePermission();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
   const toggleSubmenu = (itemName: string, e: React.MouseEvent) => {
@@ -106,27 +108,28 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
         icon: <BriefcaseBusiness size={20} />,
         path: "/vehicles",
         submenu: [
-          { name: "Firm", path: "/firm", adminOnly: true, icon: <Building size={16} /> },
-          { name: "Branch", path: "/branches", adminOnly: true, icon: <GitBranch size={16} /> },
-          { name: "Loading Points", path: "/loading-points", adminOnly: true, icon: <MapPin size={16} /> },
-          { name: "Unloading Points", path: "/unloading-points", adminOnly: true, icon: <Map size={16} /> },
-          { name: "Vehicles", path: "/vehicles", icon: <CarFront size={16} /> },
-          { name: "GPS", path: "/gps", icon: <Satellite size={16} /> },
-          { name: "Drivers", path: "/drivers", icon: <User size={16} /> },
-          { name: "Brokers", path: "/broker", icon: <BriefcaseBusiness size={16} /> },
-          { name: "Consignors", path: "/consignor", adminOnly: true, icon: <Package size={16} /> },
-          { name: "Vessals", path: "/vessal", icon: <Ship size={16} /> },
-          { name: "Products", path: "/product", icon: <Sprout size={16} /> },
-          { name: "Pumps", path: "/pump", icon: <Fuel size={16} /> },
-          { name: "Clients", path: "/client", icon: <Users size={16} /> },
-          { name: "Cargos", path: "/cargo", icon: <Boxes size={16} /> },
-          { name: "Routes", path: "/route", icon: <Route size={16} /> },
+          { name: "Firm", path: "/firm", permission: "firm.view", icon: <Building size={16} /> },
+          { name: "Branch", path: "/branches", permission: "branch.view", icon: <GitBranch size={16} /> },
+          { name: "Loading Points", path: "/loading-points", permission: "loading-point.view", icon: <MapPin size={16} /> },
+          { name: "Unloading Points", path: "/unloading-points", permission: "unloading-point.view", icon: <Map size={16} /> },
+          { name: "Vehicles", path: "/vehicles", permission: "vehicle.view", icon: <CarFront size={16} /> },
+          { name: "GPS", path: "/gps", permission: "gps.view", icon: <Satellite size={16} /> },
+          { name: "Drivers", path: "/drivers", permission: "driver.view", icon: <User size={16} /> },
+          { name: "Brokers", path: "/broker", permission: "broker.view", icon: <BriefcaseBusiness size={16} /> },
+          { name: "Consignors", path: "/consignor", permission: "consignor.view", icon: <Package size={16} /> },
+          { name: "Vessals", path: "/vessal", permission: "vessel.view", icon: <Ship size={16} /> },
+          { name: "Products", path: "/product", permission: "product.view", icon: <Sprout size={16} /> },
+          { name: "Pumps", path: "/pump", permission: "pump.view", icon: <Fuel size={16} /> },
+          { name: "Clients", path: "/client", permission: "client.view", icon: <Users size={16} /> },
+          { name: "Cargos", path: "/cargo", permission: "cargo.view", icon: <Boxes size={16} /> },
+          { name: "Routes", path: "/route", permission: "route.view", icon: <Route size={16} /> },
         ],
       },
       {
         name: "Cash Adv. Folio",
         icon: <BookText  size={20} />,
         path: "/cash-adv-folio",
+        permission: "folio.view",
         
       },
     ],
@@ -161,17 +164,24 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
 
   const isCompanyAdmin = isCadmin();
   const visibleMenuItems = menuItems
-    .filter((item) => !item.adminOnly || isCompanyAdmin)
+    .filter(
+      (item) =>
+        (!item.adminOnly || isCompanyAdmin) &&
+        (!item.permission || canAccess(item.permission)),
+    )
     .map((item) =>
       item.submenu
         ? {
             ...item,
             submenu: item.submenu.filter(
-              (subItem) => !subItem.adminOnly || isCompanyAdmin,
+              (subItem) =>
+                (!subItem.adminOnly || isCompanyAdmin) &&
+                (!subItem.permission || canAccess(subItem.permission)),
             ),
           }
         : item,
-    );
+    )
+    .filter((item) => !item.submenu || item.submenu.length > 0);
 
   if (!user) {
     return null;

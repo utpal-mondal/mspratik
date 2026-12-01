@@ -40,6 +40,7 @@ const GPSViewDrawer: React.FC<GPSViewDrawerProps> = ({ record, onClose, onEdit }
       title="GPS Details"
       width="w-full max-w-4xl"
       onEdit={record ? handleEdit : undefined}
+      editPermission="gps.edit"
     >
       <div className="p-3">
         {record && (

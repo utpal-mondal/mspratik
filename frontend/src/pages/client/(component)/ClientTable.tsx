@@ -24,16 +24,19 @@ const ClientTable: React.FC<ClientTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "client.view",
       onClick: () => onView(client.id),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "client.edit",
       href: `/client/update?id=${client.id}`,
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "client.delete",
       danger: true,
       onClick: () => onDelete(client),
     },

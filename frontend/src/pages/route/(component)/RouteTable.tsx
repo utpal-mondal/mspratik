@@ -43,16 +43,19 @@ const RouteTable: React.FC<RouteTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "route.view",
       onClick: () => onView(route.id),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "route.edit",
       href: `/route/update?id=${route.id}`,
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "route.delete",
       danger: true,
       onClick: () => onDelete(route),
     },

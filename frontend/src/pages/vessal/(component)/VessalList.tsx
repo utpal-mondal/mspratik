@@ -35,16 +35,19 @@ const VessalList: React.FC<VessalListProps> = ({ vessals, loading, onView, onEdi
     {
       label: "View",
       icon: Eye,
+      permission: "vessel.view",
       onClick: () => onView(vessal),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "vessel.edit",
       onClick: () => onEdit(vessal),
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "vessel.delete",
       danger: true,
       onClick: () => onDelete(vessal),
     },

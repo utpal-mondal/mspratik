@@ -27,6 +27,7 @@ const ViewVehicleDrawer: React.FC<ViewVehicleDrawerProps> = ({
       title="Vehicle Details"
       width="w-full max-w-5xl"
       onEdit={vehicle ? handleEdit : undefined}
+      editPermission="vehicle.edit"
     >
       <div className="p-3">
         {vehicle && <VehicleViewDetailsSection vehicle={vehicle} />}

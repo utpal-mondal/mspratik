@@ -66,6 +66,7 @@ const ViewClientDrawer: React.FC<ViewClientDrawerProps> = ({ clientId, onClose }
       title="Client Details"
       width="w-full max-w-2xl"
       onEdit={client ? handleEdit : undefined}
+      editPermission="client.edit"
     >
       <div
         className="flex flex-col min-h-full text-[#17222E]"

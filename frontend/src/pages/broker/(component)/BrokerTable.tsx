@@ -34,16 +34,19 @@ const BrokerTable: React.FC<BrokerTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "broker.view",
       onClick: () => onView(broker),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "broker.edit",
       href: `/broker/update?id=${broker.id}`,
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "broker.delete",
       danger: true,
       onClick: () => onDelete(broker),
     },

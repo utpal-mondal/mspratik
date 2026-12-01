@@ -35,6 +35,7 @@ const ViewVessalDrawer: React.FC<ViewVessalDrawerProps> = ({
       title="Vessal Details"
       width="w-full max-w-md"
       onEdit={vessal ? handleEdit : undefined}
+      editPermission="vessel.edit"
     >
       <div className="p-3">
         {vessal && (

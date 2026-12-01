@@ -7,9 +7,9 @@ import FirmForm from "../(component)/FirmForm";
 
 const CreateFirmPage = () => {
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("firm.create")) return <AccessDenied />;
 
   return (
     <>

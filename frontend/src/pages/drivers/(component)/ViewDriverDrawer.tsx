@@ -26,6 +26,7 @@ const ViewDriverDrawer: React.FC<ViewDriverDrawerProps> = ({
       title="Driver Details"
       width="w-full max-w-4xl"
       onEdit={driver ? handleEdit : undefined}
+      editPermission="driver.edit"
     >
       <div className="p-3">
         {driver && <DriverViewDetailsSection driver={driver} />}

@@ -24,6 +24,7 @@ const ViewFirmDrawer: React.FC<ViewFirmDrawerProps> = ({ firm, onClose }) => {
       title="Firm Details"
       width="w-full max-w-4xl"
       onEdit={firm ? handleEdit : undefined}
+      editPermission="firm.edit"
     >
       <div className="p-4">
         {firm && <FirmDetailsSection firm={firm} />}

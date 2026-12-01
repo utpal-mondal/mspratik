@@ -106,5 +106,8 @@ func runMigrations() error {
 
 // Seed can be implemented later if needed
 func Seed() error {
-	return seed.SeedInitialData(DB)
+	if err := seed.SeedInitialData(DB); err != nil {
+		return err
+	}
+	return seed.SeedResourcePermissions(DB)
 }

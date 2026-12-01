@@ -23,11 +23,12 @@ const ConsignorTable: React.FC<ConsignorTableProps> = ({
   onDelete,
 }) => {
   const actions = (consignor: ConsignorRecord): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(consignor) },
-    { label: "Edit", icon: Pencil, onClick: () => onEdit(consignor) },
+    { label: "View", icon: Eye, permission: "consignor.view", onClick: () => onView(consignor) },
+    { label: "Edit", icon: Pencil, permission: "consignor.edit", onClick: () => onEdit(consignor) },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "consignor.delete",
       danger: true,
       onClick: () => onDelete(consignor),
     },

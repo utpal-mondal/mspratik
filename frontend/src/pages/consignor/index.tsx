@@ -20,7 +20,7 @@ import ViewConsignorDrawer from "./(component)/ViewConsignorDrawer";
 import Pagination from "../../components/ui/Pagination";
 
 const ConsignorsPage = () => {
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [consignors, setConsignors] = useState<ConsignorRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -106,7 +106,7 @@ const ConsignorsPage = () => {
 
   const total = consignors.length;
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("consignor.view")) return <AccessDenied />;
 
   return (
     <>

@@ -14,19 +14,19 @@ import (
 func SetupClientRoutes(api fiber.Router, db *gorm.DB) {
 	clients := api.Group("/clients", middleware.AuthMiddleware(db))
 
-	clients.Get("/get-all-client", func(c *fiber.Ctx) error {
+	clients.Get("/get-all-client", middleware.RequireResourcePermission("client", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetClients(c, db)
 	})
-	clients.Get("/:id/get-client-details", func(c *fiber.Ctx) error {
+	clients.Get("/:id/get-client-details", middleware.RequireResourcePermission("client", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetClient(c, db)
 	})
-	clients.Post("/create-client", func(c *fiber.Ctx) error {
+	clients.Post("/create-client", middleware.RequireResourcePermission("client", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateClient(c, db)
 	})
-	clients.Put("/:id/update-client", func(c *fiber.Ctx) error {
+	clients.Put("/:id/update-client", middleware.RequireResourcePermission("client", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateClient(c, db)
 	})
-	clients.Delete("/:id/delete-client", func(c *fiber.Ctx) error {
+	clients.Delete("/:id/delete-client", middleware.RequireResourcePermission("client", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeleteClient(c, db)
 	})
 }

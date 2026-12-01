@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, X } from "lucide-react";
+import usePermission from "@/hook/usePermission";
 
 let openDrawerCount = 0;
 let originalBodyOverflow = "";
@@ -29,6 +30,7 @@ type RightDrawerProps = {
   children: ReactNode;
   width: string;
   onEdit?: () => void;
+  editPermission?: string;
 };
 
 export default function RightDrawer({
@@ -38,8 +40,10 @@ export default function RightDrawer({
   children,
   width,
   onEdit,
+  editPermission,
 }: RightDrawerProps) {
   const [mounted, setMounted] = useState(false);
+  const { canAccess } = usePermission();
 
   useEffect(() => {
     setMounted(true);
@@ -125,7 +129,7 @@ export default function RightDrawer({
               {title}
             </h3>
           </div>
-          {onEdit && (
+          {onEdit && (!editPermission || canAccess(editPermission)) && (
             <button
               type="button"
               onClick={onEdit}

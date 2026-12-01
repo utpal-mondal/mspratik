@@ -131,6 +131,7 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
       title="Loading Entry Details"
       width="w-full max-w-5xl"
       onEdit={trip ? handleEdit : undefined}
+      editPermission="folio.edit"
     >
       <div className="space-y-3 p-3">
         {loading ? (

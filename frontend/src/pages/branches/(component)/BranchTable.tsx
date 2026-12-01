@@ -23,11 +23,12 @@ const BranchTable: React.FC<BranchTableProps> = ({
   onDelete,
 }) => {
   const actions = (branch: BranchData): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(branch) },
-    { label: "Edit", icon: Pencil, onClick: () => onEdit(branch) },
+    { label: "View", icon: Eye, permission: "branch.view", onClick: () => onView(branch) },
+    { label: "Edit", icon: Pencil, permission: "branch.edit", onClick: () => onEdit(branch) },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "branch.delete",
       danger: true,
       onClick: () => onDelete(branch),
     },

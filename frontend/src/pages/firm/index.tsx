@@ -21,7 +21,7 @@ import Pagination from "../../components/ui/Pagination";
 
 const FirmListPage = () => {
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [firms, setFirms] = useState<FirmRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -101,7 +101,7 @@ const FirmListPage = () => {
 
   const total = firms.length;
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("firm.view")) return <AccessDenied />;
 
   return (
     <>

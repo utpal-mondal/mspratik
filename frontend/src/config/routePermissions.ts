@@ -6,6 +6,42 @@ export const routePermissions: Record<string, string[]> = {
 
   // Settings (only available to company admins)
   '/settings': ['is_cadmin'],
+
+  // Transport master views
+  '/firm': ['firm.view'],
+  '/branches': ['branch.view'],
+  '/loading-points': ['loading-point.view'],
+  '/unloading-points': ['unloading-point.view'],
+  '/vehicles': ['vehicle.view'],
+  '/drivers': ['driver.view'],
+  '/broker': ['broker.view'],
+  '/gps': ['gps.view'],
+  '/consignor': ['consignor.view'],
+  '/vessal': ['vessel.view'],
+  '/product': ['product.view'],
+  '/pump': ['pump.view'],
+  '/client': ['client.view'],
+  '/cargo': ['cargo.view'],
+  '/route': ['route.view'],
+  '/cash-adv-folio': ['folio.view'],
+
+  // Dedicated create/edit pages
+  '/firm/create': ['firm.create'],
+  '/firm/update': ['firm.edit'],
+  '/branches/create': ['branch.create'],
+  '/branches/update': ['branch.edit'],
+  '/broker/create': ['broker.create'],
+  '/broker/update': ['broker.edit'],
+  '/client/create': ['client.create'],
+  '/client/update': ['client.edit'],
+  '/vehicles/create': ['vehicle.create'],
+  '/vehicles/update': ['vehicle.edit'],
+  '/drivers/create': ['driver.create'],
+  '/drivers/update': ['driver.edit'],
+  '/pump/create': ['pump.create'],
+  '/pump/update': ['pump.edit'],
+  '/route/create': ['route.create'],
+  '/route/update': ['route.edit'],
 };
 
 // Helper function to get required permissions for a route

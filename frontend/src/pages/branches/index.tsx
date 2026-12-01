@@ -21,7 +21,7 @@ import ViewBranchDrawer from "./(component)/ViewBranchDrawer";
 import Pagination from "../../components/ui/Pagination";
 
 const BranchesPage = () => {
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [branches, setBranches] = useState<BranchData[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -107,7 +107,7 @@ const BranchesPage = () => {
 
   const total = branches.length;
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("branch.view")) return <AccessDenied />;
 
   return (
     <>

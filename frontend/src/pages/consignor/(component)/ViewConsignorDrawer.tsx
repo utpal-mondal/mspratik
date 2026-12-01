@@ -26,6 +26,7 @@ const ViewConsignorDrawer: React.FC<ViewConsignorDrawerProps> = ({
       title="Consignor Details"
       width="w-full max-w-3xl"
       onEdit={consignor ? handleEdit : undefined}
+      editPermission="consignor.edit"
     >
       <div className="p-3">
         {consignor && <ConsignorDetailsSection consignor={consignor} />}

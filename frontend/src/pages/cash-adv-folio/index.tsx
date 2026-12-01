@@ -5,6 +5,7 @@ import { AlertTriangle, Eye, Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
 import ActionMenu from "@/components/ui/ActionMenu";
+import PermissionGate from "@/components/PermissionGate";
 import Pagination from "@/components/ui/Pagination";
 import type { DateRange } from "@/components/ui/DateRangePicker";
 import { useDebounce } from "@/hook/useDebounce";
@@ -256,18 +257,20 @@ const CashAdvFolioPage = () => {
                 Manage your cash advance folios and entries.
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEditTarget(null);
-                setIsModalOpen(true);
-              }}
-              disabled={branchesLoading}
-              className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Plus size={15} />
-              Create Folio
-            </button>
+            <PermissionGate permission="folio.create">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(null);
+                  setIsModalOpen(true);
+                }}
+                disabled={branchesLoading}
+                className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Plus size={15} />
+                Create Folio
+              </button>
+            </PermissionGate>
           </div>
 
           <div className="rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
@@ -331,21 +334,25 @@ const CashAdvFolioPage = () => {
                               {
                                 label: "View",
                                 icon: Eye,
+                                permission: "folio.view",
                                 onClick: () => handleViewFolio(folio),
                               },
                               {
                                 label: "Edit",
                                 icon: Pencil,
+                                permission: "folio.edit",
                                 onClick: () => handleEditFolio(folio),
                               },
                               {
                                 label: "Loading Entry",
                                 icon: Truck,
+                                permission: "folio.view",
                                 onClick: () => void router.push(`/loading-entry/${folio.id}`),
                               },
                               {
                                 label: "Delete",
                                 icon: Trash2,
+                                permission: "folio.delete",
                                 danger: true,
                                 disabled: folio.no_of_trips > 0,
                                 title:

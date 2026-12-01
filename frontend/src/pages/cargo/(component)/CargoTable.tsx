@@ -26,11 +26,13 @@ const CargoTable: React.FC<CargoTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "cargo.view",
       onClick: () => onView(cargo),
     },
     {
       label: cargo.status === "active" ? "Deactivate" : "Activate",
       icon: Power,
+      permission: "cargo.edit",
       onClick: () => onToggleStatus(cargo),
       disabled: statusUpdating === cargo.id,
     },

@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"wms-backend/models"
+	"wms-backend/permissions"
 
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
@@ -18,42 +19,37 @@ type deleteReference struct {
 }
 
 type deleteResourceConfig struct {
-	entity         string
-	target         func() interface{}
-	companyScoped  bool
-	references     []deleteReference
-	requiresCadmin bool
+	entity        string
+	target        func() interface{}
+	companyScoped bool
+	references    []deleteReference
 }
 
 var deleteResourceConfigs = map[string]deleteResourceConfig{
 	"branch": {
-		entity:         "branch",
-		target:         func() interface{} { return &models.Branch{} },
-		requiresCadmin: true,
+		entity: "branch",
+		target: func() interface{} { return &models.Branch{} },
 		references: []deleteReference{{
 			table: "folio", condition: "branch_id = ?", description: "existing folios",
 		}},
 	},
 	"firm": {
-		entity:         "firm",
-		target:         func() interface{} { return &models.Firm{} },
-		requiresCadmin: true,
+		entity: "firm",
+		target: func() interface{} { return &models.Firm{} },
 		references: []deleteReference{{
 			table: "trip", condition: "firm_id = ?", description: "loading entries",
 		}},
 	},
 	"loading-point": {
-		entity:         "loading point",
-		target:         func() interface{} { return &models.LoadingPoint{} },
-		requiresCadmin: true,
+		entity: "loading point",
+		target: func() interface{} { return &models.LoadingPoint{} },
 		references: []deleteReference{{
 			table: "trip", condition: "loading_point_id = ?", description: "loading entries",
 		}},
 	},
 	"unloading-point": {
-		entity:         "unloading point",
-		target:         func() interface{} { return &models.UnloadingPoint{} },
-		requiresCadmin: true,
+		entity: "unloading point",
+		target: func() interface{} { return &models.UnloadingPoint{} },
 		references: []deleteReference{{
 			table: "trip", condition: "unloading_point_id = ?", description: "unloading entries",
 		}},
@@ -68,9 +64,8 @@ var deleteResourceConfigs = map[string]deleteResourceConfig{
 		},
 	},
 	"gps": {
-		entity:         "GPS record",
-		target:         func() interface{} { return &models.GPS{} },
-		requiresCadmin: true,
+		entity: "GPS record",
+		target: func() interface{} { return &models.GPS{} },
 	},
 	"driver": {
 		entity:        "driver",
@@ -89,9 +84,8 @@ var deleteResourceConfigs = map[string]deleteResourceConfig{
 		}},
 	},
 	"consignor": {
-		entity:         "consignor",
-		target:         func() interface{} { return &models.Consignor{} },
-		requiresCadmin: true,
+		entity: "consignor",
+		target: func() interface{} { return &models.Consignor{} },
 		references: []deleteReference{{
 			table: "trip", condition: "consignor_id = ?", description: "loading entries",
 		}},
@@ -187,9 +181,17 @@ func CheckDeleteAvailability(c *fiber.Ctx, db *gorm.DB) error {
 			"status": "fail", "message": "Unsupported delete resource",
 		})
 	}
-	if config.requiresCadmin && authUser.IsCadmin != "1" {
+	requiredPermission := permissions.Name(resource, "delete")
+	hasDeletePermission := false
+	for _, permission := range authUser.Permissions {
+		if permission == requiredPermission {
+			hasDeletePermission = true
+			break
+		}
+	}
+	if !hasDeletePermission {
 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-			"status": "fail", "message": "Only company admin can access this resource",
+			"status": "fail", "message": "Permission denied",
 		})
 	}
 

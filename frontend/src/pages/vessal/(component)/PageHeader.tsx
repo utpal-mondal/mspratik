@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import PermissionGate from "@/components/PermissionGate";
 
 interface PageHeaderProps {
   total: number;
@@ -20,14 +21,16 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAddVessal }) => {
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onAddVessal}
-          className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
-        >
-          <Plus size={15} />
-          Add Vessal
-        </button>
+        <PermissionGate permission="vessel.create">
+          <button
+            type="button"
+            onClick={onAddVessal}
+            className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
+          >
+            <Plus size={15} />
+            Add Vessal
+          </button>
+        </PermissionGate>
       </div>
     </div>
   );

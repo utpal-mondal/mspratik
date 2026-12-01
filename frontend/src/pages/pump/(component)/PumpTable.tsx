@@ -24,16 +24,19 @@ const PumpTable: React.FC<PumpTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "pump.view",
       onClick: () => onView(pump),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "pump.edit",
       href: `/pump/update?id=${pump.id}`,
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "pump.delete",
       danger: true,
       onClick: () => onDelete(pump),
     },

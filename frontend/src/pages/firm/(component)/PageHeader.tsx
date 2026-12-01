@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import PermissionGate from "@/components/PermissionGate";
 
 interface PageHeaderProps {
   total: number;
@@ -18,14 +19,16 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAdd }) => (
         Manage firm details and opening session information.
       </div>
     </div>
-    <button
-      type="button"
-      onClick={onAdd}
-      className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
-    >
-      <Plus size={15} />
-      Add
-    </button>
+    <PermissionGate permission="firm.create">
+      <button
+        type="button"
+        onClick={onAdd}
+        className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+      >
+        <Plus size={15} />
+        Add
+      </button>
+    </PermissionGate>
   </div>
 );
 

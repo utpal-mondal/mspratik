@@ -35,16 +35,19 @@ const ProductList: React.FC<ProductListProps> = ({ products, loading, onView, on
     {
       label: "View",
       icon: Eye,
+      permission: "product.view",
       onClick: () => onView(product),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "product.edit",
       onClick: () => onEdit(product),
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "product.delete",
       danger: true,
       onClick: () => onDelete(product),
     },

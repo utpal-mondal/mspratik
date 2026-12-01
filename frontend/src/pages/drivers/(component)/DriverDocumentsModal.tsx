@@ -5,6 +5,7 @@ import { formatDate } from "@/utils/dateRangeUtils";
 import apiService from "@/services/api";
 import type { DriverDocument, DriverRecord } from "@/types/drivers/types";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import usePermission from "@/hook/usePermission";
 import { toast } from "react-toastify";
 import {
   FileText,
@@ -150,6 +151,9 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
 }) => {
   const isOpen = Boolean(driver);
   const driverId = driver?.id;
+  const { canAccess } = usePermission();
+  const canEditDocuments = canAccess("driver.edit");
+  const canDeleteDocuments = canAccess("driver.delete");
   const inputRef = useRef<HTMLInputElement>(null);
   const [documentType, setDocumentType] = useState<DriverDocumentType | "">("");
   const [expiryDate, setExpiryDate] = useState("");
@@ -353,7 +357,7 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
             </div>
             <div>
               <h2 id="doc-upload-title" className="text-sm font-semibold text-gray-900">
-                Upload Documents
+                Driver Documents
               </h2>
               <p className="mt-0.5 text-xs text-gray-500">
                 For driver <span className="font-semibold text-gray-700">{driver.driver_name}</span>
@@ -373,6 +377,8 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
 
         {/* Body */}
         <div className="px-5 py-4 space-y-4 overflow-y-auto">
+          {canEditDocuments && (
+            <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>
@@ -544,6 +550,14 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
             </div>
           )}
 
+          {error && (
+            <p className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-600">
+              {error}
+            </p>
+          )}
+            </>
+          )}
+
           {/* Uploaded documents */}
           {existingDocs.length > 0 && (
             <div>
@@ -574,19 +588,21 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
                           onOpen={fileUrl ? () => openDocPreview(doc, fileUrl) : undefined}
                         />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setDocToDelete(doc)}
-                        disabled={isDeleting}
-                        aria-label={`Delete ${displayName}`}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-white shadow-md ring-1 ring-red-200 text-red-500 hover:text-red-800 hover:bg-red-50 transition-colors disabled:opacity-60"
-                      >
-                        {isDeleting ? (
-                          <span className="block h-3 w-3 rounded-full border-2 border-red-500 border-t-transparent animate-spin" />
-                        ) : (
-                          <X size={12} />
-                        )}
-                      </button>
+                      {canDeleteDocuments && (
+                        <button
+                          type="button"
+                          onClick={() => setDocToDelete(doc)}
+                          disabled={isDeleting}
+                          aria-label={`Delete ${displayName}`}
+                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-white shadow-md ring-1 ring-red-200 text-red-500 hover:text-red-800 hover:bg-red-50 transition-colors disabled:opacity-60"
+                        >
+                          {isDeleting ? (
+                            <span className="block h-3 w-3 rounded-full border-2 border-red-500 border-t-transparent animate-spin" />
+                          ) : (
+                            <X size={12} />
+                          )}
+                        </button>
+                      )}
                       <div className="px-2.5 py-2">
                         <p
                           className="truncate text-[12px] font-medium text-gray-800"
@@ -610,22 +626,19 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
             </div>
           )}
 
-          {error && (
-            <p className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-600">
-              {error}
-            </p>
-          )}
         </div>
 
         {/* Footer */}
         <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-gray-100 bg-slate-50/60 rounded-b-xl">
           <p className="text-[11px] text-gray-400 flex items-center gap-1">
-            {files.length > 0 && documentType ? (
+            {canEditDocuments && files.length > 0 && documentType ? (
               <>
                 <CheckCircle2 size={12} className="text-emerald-500" /> Ready to upload
               </>
-            ) : (
+            ) : canEditDocuments ? (
               "* Required fields"
+            ) : (
+              "View uploaded documents"
             )}
           </p>
           <div className="flex gap-2">
@@ -637,23 +650,25 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="inline-flex items-center gap-2 h-10 px-4 bg-blue-700 text-white border border-blue-400 rounded font-medium text-sm transition-colors hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isUploading ? (
-                <>
-                  <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <UploadCloud size={15} />
-                  Upload{files.length > 1 ? ` ${files.length} files` : ""}
-                </>
-              )}
-            </button>
+            {canEditDocuments && (
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="inline-flex items-center gap-2 h-10 px-4 bg-blue-700 text-white border border-blue-400 rounded font-medium text-sm transition-colors hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isUploading ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud size={15} />
+                    Upload{files.length > 1 ? ` ${files.length} files` : ""}
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </form>
@@ -686,22 +701,24 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
       )}
 
       {/* Delete confirmation */}
-      <ConfirmationModal
-        isOpen={!!docToDelete}
-        onClose={() => setDocToDelete(null)}
-        onConfirm={confirmDeleteDoc}
-        title="Delete Document"
-        message={
-          <>
-            Are you sure you want to delete{" "}
-            <strong className="text-gray-900">
-              {docToDelete?.document_name.split("/").pop() ?? "this document"}
-            </strong>
-            ? This action cannot be undone.
-          </>
-        }
-        confirmLabel="Delete"
-      />
+      {canDeleteDocuments && (
+        <ConfirmationModal
+          isOpen={!!docToDelete}
+          onClose={() => setDocToDelete(null)}
+          onConfirm={confirmDeleteDoc}
+          title="Delete Document"
+          message={
+            <>
+              Are you sure you want to delete{" "}
+              <strong className="text-gray-900">
+                {docToDelete?.document_name.split("/").pop() ?? "this document"}
+              </strong>
+              ? This action cannot be undone.
+            </>
+          }
+          confirmLabel="Delete"
+        />
+      )}
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import DocumentUploadDialog, { DocumentUploadPayload } from "./DocumentUploadDialog";
 import apiService from "@/services/api";
+import usePermission from "@/hook/usePermission";
 
 interface VehicleTableProps {
   vehicles: VehicleRecord[];
@@ -37,6 +38,7 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
 }) => {
   const [uploadVehicle, setUploadVehicle] = useState<VehicleRecord | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const { canAccess } = usePermission();
 
   const handleUpload = async (payload: DocumentUploadPayload) => {
     if (!uploadVehicle) return;
@@ -70,16 +72,19 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "vehicle.view",
       onClick: () => onView(vehicle),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "vehicle.edit",
       href: `/vehicles/update?id=${vehicle.id}`,
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "vehicle.delete",
       danger: true,
       onClick: () => onDelete(vehicle),
     },
@@ -150,15 +155,17 @@ const VehicleTable: React.FC<VehicleTableProps> = ({
                 <td className={`${tdBase} pr-6`}>
                   <div className="flex items-center gap-1">
                     <ActionMenu items={actions(vehicle)} buttonLabel="Vehicle actions" />
-                    <button
-                      type="button"
-                      title="Document Upload"
-                      aria-label="Upload documents"
-                      onClick={() => setUploadVehicle(vehicle)}
-                      className="p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                    >
-                      <FileText size={16} />
-                    </button>
+                    {canAccess("vehicle.edit") && (
+                      <button
+                        type="button"
+                        title="Document Upload"
+                        aria-label="Upload documents"
+                        onClick={() => setUploadVehicle(vehicle)}
+                        className="p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      >
+                        <FileText size={16} />
+                      </button>
+                    )}
                   </div>
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>

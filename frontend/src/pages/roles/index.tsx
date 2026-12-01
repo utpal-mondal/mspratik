@@ -219,7 +219,39 @@ const RolesPage = () => {
   };
 
   const getPermissionLabel = (permId: number) => {
-    return permissionMap[permId] || `ID: ${permId}`;
+    const permissionName = permissionMap[permId];
+    if (!permissionName) return `ID: ${permId}`;
+
+    const [resource, action] = permissionName.split(".");
+    const actionLabels: Record<string, string> = {
+      view: "View",
+      create: "Create",
+      edit: "Edit",
+      delete: "Delete",
+    };
+    const resourceLabels: Record<string, string> = {
+      "loading-point": "Loading Points",
+      "unloading-point": "Unloading Points",
+      vehicle: "Vehicles",
+      gps: "GPS",
+      driver: "Drivers",
+      broker: "Brokers",
+      consignor: "Consignors",
+      vessel: "Vessels",
+      product: "Products",
+      pump: "Pumps",
+      client: "Clients",
+      cargo: "Cargos",
+      route: "Routes",
+      folio: "Cash Adv. Folio",
+      firm: "Firm",
+      branch: "Branch",
+    };
+    if (actionLabels[action] && resourceLabels[resource]) {
+      return `${actionLabels[action]} ${resourceLabels[resource]}`;
+    }
+
+    return permissionName;
   };
 
   return (

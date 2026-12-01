@@ -14,19 +14,19 @@ import (
 func SetupBrokerRoutes(api fiber.Router, db *gorm.DB) {
 	brokers := api.Group("/brokers", middleware.AuthMiddleware(db))
 
-	brokers.Get("/get-all-broker", func(c *fiber.Ctx) error {
+	brokers.Get("/get-all-broker", middleware.RequireResourcePermission("broker", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetBrokers(c, db)
 	})
-	brokers.Get("/:id/get-broker-details", func(c *fiber.Ctx) error {
+	brokers.Get("/:id/get-broker-details", middleware.RequireResourcePermission("broker", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetBroker(c, db)
 	})
-	brokers.Post("/create-broker", func(c *fiber.Ctx) error {
+	brokers.Post("/create-broker", middleware.RequireResourcePermission("broker", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateBroker(c, db)
 	})
-	brokers.Put("/:id/update-broker", func(c *fiber.Ctx) error {
+	brokers.Put("/:id/update-broker", middleware.RequireResourcePermission("broker", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateBroker(c, db)
 	})
-	brokers.Delete("/:id/delete-broker", func(c *fiber.Ctx) error {
+	brokers.Delete("/:id/delete-broker", middleware.RequireResourcePermission("broker", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeleteBroker(c, db)
 	})
 }

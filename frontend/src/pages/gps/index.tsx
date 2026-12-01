@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { Radio, Plus, Search, X } from "lucide-react";
 import { toast } from "react-toastify";
+import PermissionGate from "@/components/PermissionGate";
 import withAuth from "@/components/withAuth";
 import AccessDenied from "@/components/AccessDenied";
 import Pagination from "@/components/ui/Pagination";
@@ -20,7 +21,7 @@ import GPSViewDrawer from "./(component)/GPSViewDrawer";
 import DeleteGPSModal from "./(component)/DeleteGPSModal";
 
 const GPSPage = () => {
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [records, setRecords] = useState<GPSData[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -99,7 +100,7 @@ const GPSPage = () => {
     }
   };
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("gps.view")) return <AccessDenied />;
 
   return (
     <>
@@ -121,17 +122,19 @@ const GPSPage = () => {
                 Manage GPS IDs, activation dates, and vendors.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEditTarget(null);
-                setFormOpen(true);
-              }}
-              className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
-            >
-              <Plus size={15} />
-              Add
-            </button>
+            <PermissionGate permission="gps.create">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(null);
+                  setFormOpen(true);
+                }}
+                className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+              >
+                <Plus size={15} />
+                Add
+              </button>
+            </PermissionGate>
           </div>
 
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">

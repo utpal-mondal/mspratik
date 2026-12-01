@@ -33,11 +33,12 @@ const GPSTable: React.FC<GPSTableProps> = ({
   onDelete,
 }) => {
   const getActions = (record: GPSData): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => onView(record) },
-    { label: "Edit", icon: Pencil, onClick: () => onEdit(record) },
+    { label: "View", icon: Eye, permission: "gps.view", onClick: () => onView(record) },
+    { label: "Edit", icon: Pencil, permission: "gps.edit", onClick: () => onEdit(record) },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "gps.delete",
       danger: true,
       onClick: () => onDelete(record),
     },

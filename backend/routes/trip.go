@@ -10,21 +10,21 @@ import (
 
 func SetupTripRoutes(api fiber.Router, db *gorm.DB) {
 	trips := api.Group("/trips", middleware.AuthMiddleware(db))
-	trips.Get("/lookups", func(c *fiber.Ctx) error {
+	trips.Get("/lookups", middleware.RequireAnyPermission("folio.view", "folio.create", "folio.edit"), func(c *fiber.Ctx) error {
 		return handlers.GetTripLookups(c, db)
 	})
-	trips.Get("/:tripId", func(c *fiber.Ctx) error {
+	trips.Get("/:tripId", middleware.RequireResourcePermission("folio", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetTrip(c, db)
 	})
-	trips.Put("/:tripId", func(c *fiber.Ctx) error {
+	trips.Put("/:tripId", middleware.RequireResourcePermission("folio", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateTrip(c, db)
 	})
 
 	folios := api.Group("/folios", middleware.AuthMiddleware(db))
-	folios.Get("/:folioId/trips", func(c *fiber.Ctx) error {
+	folios.Get("/:folioId/trips", middleware.RequireResourcePermission("folio", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetFolioTrips(c, db)
 	})
-	folios.Post("/:folioId/trips", func(c *fiber.Ctx) error {
+	folios.Post("/:folioId/trips", middleware.RequireResourcePermission("folio", "edit"), func(c *fiber.Ctx) error {
 		return handlers.CreateTrip(c, db)
 	})
 }

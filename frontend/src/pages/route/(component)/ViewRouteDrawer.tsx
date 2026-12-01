@@ -52,6 +52,7 @@ const ViewRouteDrawer: React.FC<ViewRouteDrawerProps> = ({ routeId, onClose }) =
       title="Route Details"
       width="w-full max-w-6xl"
       onEdit={route ? handleEdit : undefined}
+      editPermission="route.edit"
     >
       <div
         className="flex flex-col min-h-full text-[#17222E]"

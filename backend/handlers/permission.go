@@ -3,6 +3,7 @@ package handlers
 
 import (
 	"wms-backend/models"
+	rbac "wms-backend/permissions"
 
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
@@ -145,6 +146,25 @@ func groupPermissionsByCategory(permissions []models.Permission) []PermissionGro
 		if len(categoryPermissions) > 0 {
 			result = append(result, PermissionGroup{
 				Category:    category,
+				Permissions: categoryPermissions,
+			})
+		}
+	}
+
+	for _, resource := range rbac.Resources {
+		var categoryPermissions []PermissionWithID
+		for _, action := range resource.Actions {
+			name := rbac.Name(resource.Key, action)
+			if permissionID, exists := permissionMap[name]; exists {
+				categoryPermissions = append(categoryPermissions, PermissionWithID{
+					ID:   permissionID,
+					Name: name,
+				})
+			}
+		}
+		if len(categoryPermissions) > 0 {
+			result = append(result, PermissionGroup{
+				Category:    resource.Label,
 				Permissions: categoryPermissions,
 			})
 		}

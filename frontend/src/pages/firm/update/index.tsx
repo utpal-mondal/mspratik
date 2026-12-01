@@ -10,7 +10,7 @@ import FirmForm from "../(component)/FirmForm";
 
 const UpdateFirmPage = () => {
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [firm, setFirm] = useState<FirmRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -49,7 +49,7 @@ const UpdateFirmPage = () => {
     };
   }, [router.isReady, router.query.id]);
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("firm.edit")) return <AccessDenied />;
 
   return (
     <>

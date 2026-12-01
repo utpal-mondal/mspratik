@@ -5,6 +5,7 @@ import ActionMenu, { type ActionMenuItem } from "@/components/ui/ActionMenu";
 import Pagination from "@/components/ui/Pagination";
 import AccessDenied from "@/components/AccessDenied";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
+import PermissionGate from "@/components/PermissionGate";
 import withAuth from "@/components/withAuth";
 import PointFormDrawer from "@/components/points/PointFormDrawer";
 import ViewPointDrawer from "@/components/points/ViewPointDrawer";
@@ -25,7 +26,7 @@ interface PointManagementPageProps {
 }
 
 const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [points, setPoints] = useState<PointData[]>([]);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -118,7 +119,9 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
     }
   };
 
-  if (!isCadmin()) return <AccessDenied />;
+  const viewPermission =
+    resource === "loading-points" ? "loading-point.view" : "unloading-point.view";
+  if (!canAccess(viewPermission)) return <AccessDenied />;
 
   const total = points.length;
   const pagePoints = points.slice((page - 1) * pageSize, page * pageSize);
@@ -128,9 +131,9 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
     "border-b border-[#E6EBF1] px-4 py-3 text-[13px] font-medium text-gray-800";
 
   const actions = (point: PointData): ActionMenuItem[] => [
-    { label: "View", icon: Eye, onClick: () => setViewTarget(point) },
-    { label: "Edit", icon: Pencil, onClick: () => { setEditTarget(point); setDrawerOpen(true); } },
-    { label: "Delete", icon: Trash2, danger: true, disabled: deleting, onClick: () => void requestDelete(point) },
+    { label: "View", icon: Eye, permission: viewPermission, onClick: () => setViewTarget(point) },
+    { label: "Edit", icon: Pencil, permission: viewPermission.replace(".view", ".edit"), onClick: () => { setEditTarget(point); setDrawerOpen(true); } },
+    { label: "Delete", icon: Trash2, permission: viewPermission.replace(".view", ".delete"), danger: true, disabled: deleting, onClick: () => void requestDelete(point) },
   ];
 
   return (
@@ -147,13 +150,21 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
                 Manage {title.toLowerCase()} and contact details.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={openAddDrawer}
-              className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+            <PermissionGate
+              permission={
+                resource === "loading-points"
+                  ? "loading-point.create"
+                  : "unloading-point.create"
+              }
             >
-              <Plus size={15} /> Add 
-            </button>
+              <button
+                type="button"
+                onClick={openAddDrawer}
+                className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+              >
+                <Plus size={15} /> Add
+              </button>
+            </PermissionGate>
           </div>
 
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">

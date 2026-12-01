@@ -24,7 +24,7 @@ const emptyBranch: BranchInput = {
 
 const BranchUpdatePage = () => {
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [branchId, setBranchId] = useState<number | null>(null);
   const [formData, setFormData] = useState<BranchInput>({ ...emptyBranch });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -157,7 +157,7 @@ const BranchUpdatePage = () => {
     (formData.latitude == null || formData.longitude == null) &&
     status === "idle";
 
-  if (!isCadmin()) return <AccessDenied />;
+  if (!canAccess("branch.edit")) return <AccessDenied />;
 
   return (
     <>

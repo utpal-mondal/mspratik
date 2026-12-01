@@ -26,6 +26,7 @@ const ViewBranchDrawer: React.FC<ViewBranchDrawerProps> = ({
       title="Branch Details"
       width="w-full max-w-4xl"
       onEdit={branch ? handleEdit : undefined}
+      editPermission="branch.edit"
     >
       <div className="p-3">
         {branch && <BranchDetailsSection branch={branch} />}

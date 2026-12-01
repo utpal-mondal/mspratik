@@ -30,6 +30,9 @@ const ViewPointDrawer: React.FC<ViewPointDrawerProps> = ({
       title={`${singular} Details`}
       width="w-full max-w-2xl"
       onEdit={point ? handleEdit : undefined}
+      editPermission={
+        title === "Loading Points" ? "loading-point.edit" : "unloading-point.edit"
+      }
     >
       <div className="p-3">
         {point && <PointDetailsSection point={point} />}

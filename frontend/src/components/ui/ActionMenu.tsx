@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal, Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface ActionMenuItem {
   label: string;
@@ -19,6 +20,7 @@ export interface ActionMenuItem {
   disabled?: boolean;
   title?: string;
   keepOpen?: boolean;
+  permission?: string;
 }
 
 interface ActionsMenuProps {
@@ -36,6 +38,19 @@ export default function ActionsMenu({
 }: ActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const { user } = useAuth();
+  const permissionSet = useMemo(
+    () => new Set((user?.permissions || []).map((permission) => permission.toLowerCase())),
+    [user?.permissions],
+  );
+  const visibleItems = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          !item.permission || permissionSet.has(item.permission.toLowerCase()),
+      ),
+    [items, permissionSet],
+  );
 
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -44,12 +59,12 @@ export default function ActionsMenu({
 
     if (!rect) return;
 
-    const separatorCount = items.filter((item) => item.separator).length;
+    const separatorCount = visibleItems.filter((item) => item.separator).length;
     const menuWidth = 224; // max-w-[14rem]
     const itemHeight = 32;
     const separatorHeight = 8;
     const padding = 8;
-    const menuHeight = items.length * itemHeight + separatorCount * separatorHeight + padding;
+    const menuHeight = visibleItems.length * itemHeight + separatorCount * separatorHeight + padding;
 
     let top = rect.bottom + 6;
     if (top + menuHeight > window.innerHeight) {
@@ -92,7 +107,7 @@ export default function ActionsMenu({
       window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", handleResize);
     };
-  }, [open]);
+  }, [open, visibleItems]);
 
   const handleItemClick = (item: ActionMenuItem) => {
     if (item.disabled || item.loading) return;
@@ -124,7 +139,7 @@ export default function ActionsMenu({
           left: pos.left,
         }}
       >
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.loading ? Loader2 : item.icon;
           const isDanger = item.danger || item.variant === "danger";
 
@@ -193,6 +208,8 @@ export default function ActionsMenu({
       </div>
     </>
   );
+
+  if (visibleItems.length === 0) return null;
 
   return (
     <div className="relative inline-block">

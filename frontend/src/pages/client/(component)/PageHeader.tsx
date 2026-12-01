@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import PermissionGate from "@/components/PermissionGate";
 
 interface PageHeaderProps {
   total: number;
@@ -19,6 +20,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total }) => {
           Manage your clients and their contact details.
         </div>
       </div>
+      <PermissionGate permission="client.create">
       <div className="flex flex-wrap gap-3">
         <Link
           href="/client/create"
@@ -28,6 +30,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total }) => {
           Add
         </Link>
       </div>
+      </PermissionGate>
     </div>
   );
 };

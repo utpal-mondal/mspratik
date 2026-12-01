@@ -1,5 +1,6 @@
 import { User, Eye, Pencil, Trash2, FileText } from "lucide-react";
 import ActionMenu, { ActionMenuItem } from "@/components/ui/ActionMenu";
+import PermissionGate from "@/components/PermissionGate";
 import { DriverRecord } from "@/types/drivers/types";
 
 interface DriverTableProps {
@@ -39,16 +40,19 @@ const DriverTable: React.FC<DriverTableProps> = ({
     {
       label: "View",
       icon: Eye,
+      permission: "driver.view",
       onClick: () => onView(driver),
     },
     {
       label: "Edit",
       icon: Pencil,
+      permission: "driver.edit",
       onClick: () => onEdit(driver),
     },
     {
       label: "Delete",
       icon: Trash2,
+      permission: "driver.delete",
       danger: true,
       onClick: () => onDelete(driver),
     },
@@ -104,15 +108,17 @@ const DriverTable: React.FC<DriverTableProps> = ({
                 <td className={`${tdBase} pr-6`}>
                   <div className="flex items-center gap-2">
                     <ActionMenu items={actions(driver)} buttonLabel="Driver actions" />
-                    <button
-                      type="button"
-                      onClick={() => onDocuments(driver)}
-                      aria-label={`Upload or view documents for ${driver.driver_name}`}
-                      title="Upload or view documents"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200/70 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                    >
-                      <FileText size={15} />
-                    </button>
+                    <PermissionGate permission="driver.view">
+                      <button
+                        type="button"
+                        onClick={() => onDocuments(driver)}
+                        aria-label={`View documents for ${driver.driver_name}`}
+                        title="View documents"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200/70 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                      >
+                        <FileText size={15} />
+                      </button>
+                    </PermissionGate>
                   </div>
                 </td>
                 <td className={`${tdBase} font-semibold text-[#0F2A47]`}>

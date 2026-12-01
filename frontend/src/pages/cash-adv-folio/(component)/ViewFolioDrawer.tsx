@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Eye, Pencil } from "lucide-react";
 import RightDrawer from "@/components/ui/RightDrawer";
+import usePermission from "@/hook/usePermission";
 import { tripApi, type FolioData, type FolioTripSummary } from "@/lib/api";
 import ViewLoadingEntryDrawer from "./ViewLoadingEntryDrawer";
 
@@ -47,6 +48,9 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
   const [loadingTrips, setLoadingTrips] = useState(false);
   const [tripLoadError, setTripLoadError] = useState("");
   const [viewTripId, setViewTripId] = useState<number | null>(null);
+  const { canAccess } = usePermission();
+  const canViewTrips = canAccess("folio.view");
+  const canEditTrip = canAccess("folio.edit");
 
   useEffect(() => {
     if (!folio) {
@@ -104,6 +108,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
         title="Folio Details"
         width="w-full max-w-5xl"
         onEdit={folio ? handleEditFolio : undefined}
+        editPermission="folio.edit"
       >
         <div className="space-y-3 p-3">
           {folio && (
@@ -184,6 +189,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
                             <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
+                                hidden={!canViewTrips}
                                 onClick={() => setViewTripId(trip.id)}
                                 aria-label={`View loading entry ${trip.gr_challan_no}`}
                                 title="View"
@@ -193,6 +199,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
                               </button>
                               <button
                                 type="button"
+                                hidden={!canEditTrip}
                                 onClick={() => handleEditTrip(trip.id)}
                                 aria-label={`Edit loading entry ${trip.gr_challan_no}`}
                                 title="Edit"
