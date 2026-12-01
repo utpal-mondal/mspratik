@@ -16,6 +16,7 @@ import {
 import usePermission from '@/hook/usePermission';
 import AccessDenied from '@/components/AccessDenied';
 import { settingsApi } from '@/lib/api';
+import Pagination from '@/components/ui/Pagination';
 import withAuth from '@/components/withAuth';
 // import withAuth from '../../../components/withAuth';
 // import usePermission from '../../../hook/usePermission';
@@ -38,9 +39,9 @@ type  UsersData =
 
 
 const thBase =
-  "bg-slate-200 text-gray-500 text-left px-4 py-3.5 text-xs font-semibold tracking-[0.07em] uppercase whitespace-nowrap";
+  "bg-slate-200 text-gray-500 text-left px-4 py-2.5 text-xs font-semibold tracking-[0.07em] uppercase whitespace-nowrap";
 const tdBase =
-  "px-4 py-3 border-b border-[#E6EBF1] text-[13px] font-medium text-gray-800 whitespace-nowrap";
+  "px-4 py-2 border-b border-[#E6EBF1] text-[13px] font-medium text-gray-800 whitespace-nowrap";
 
 const UserPage = () => {
   const [users, setUsers] = useState<UsersData>([]);
@@ -125,14 +126,6 @@ const UserPage = () => {
     const index = name.charCodeAt(0) % colors.length;
     return colors[index];
   };
-
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const prevDisabled = page <= 1;
-  const nextDisabled = page * limit >= total;
-
-  const pagerBtn =
-    "h-10 px-4 bg-white border border-[#D5DDE6] rounded text-[13px] font-medium transition-colors";
 
   return (
     <>
@@ -223,11 +216,11 @@ const UserPage = () => {
                         }`}
                       >
                         <td className={`${tdBase} pl-6`}>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center space-x-1.5">
                             <div className={`w-8 h-8 ${getAvatarColor(user.name)} rounded-full flex items-center justify-center text-white font-semibold text-xs`}>
                               {user.avatar}
                             </div>
-                            <div>
+                            <div className="leading-tight">
                               <p className="text-[13px] font-semibold text-[#0F2A47]">{user.name}</p>
                               <p className="text-[10px] text-gray-500">{user.email}</p>
                             </div>
@@ -248,27 +241,27 @@ const UserPage = () => {
                         </td>
                         <td className={tdBase}>{user.lastLogin}</td>
                         <td className={`${tdBase} pr-6`}>
-                          <div className="flex items-center space-x-1">
+                          <div className="flex items-center space-x-1.5">
                             {user.isCadmin !== "1" && (
                               <>
                                 <Link
                                   href={`/user-management/edit/${user.id}`}
-                                  className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
                                 >
-                                  <Edit2 size={12} />
+                                  <Edit2 size={16} />
                                 </Link>
                                 <button
                                   onClick={() => setEditPasswordUser({ id: user.id, name: user.name })}
-                                  className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                  className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
                                   title="Edit Password"
                                 >
-                                  <Key size={12} />
+                                  <Key size={16} />
                                 </button>
                                 <button
                                   onClick={() => setDeleteTarget({ id: user.id, name: user.name })}
-                                  className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                                 >
-                                  <Trash2 size={12} />
+                                  <Trash2 size={16} />
                                 </button>
                               </>
                             )}
@@ -281,37 +274,12 @@ const UserPage = () => {
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-t border-[#D5DDE6] bg-white">
-              <div className="text-[13px] text-[#5B6A7A]">
-                Showing {start}–{end} of {total} users
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={prevDisabled}
-                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                  className={`${pagerBtn} ${
-                    prevDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={nextDisabled}
-                  onClick={() => setPage((p) => p + 1)}
-                  className={`${pagerBtn} ${
-                    nextDisabled
-                      ? "text-[#7B8896] cursor-not-allowed"
-                      : "text-[#0F2A47] cursor-pointer hover:bg-[#F1F4F8]"
-                  }`}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={page}
+              total={total}
+              perPage={limit}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       </main>
