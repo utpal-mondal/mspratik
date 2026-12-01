@@ -588,10 +588,10 @@ function MonthGrid({
         {days.map((day) => {
           const outside = !isSameMonth(day, month);
           const disabled = isDisabledDay(day);
-          const isStart = isSameDay(day, draftStart);
-          const isEnd = draftEnd ? isSameDay(day, draftEnd) : false;
+          const isStart = !outside && isSameDay(day, draftStart);
+          const isEnd = !outside && draftEnd ? isSameDay(day, draftEnd) : false;
           const inRange =
-            draftEnd && isBetweenDay(day, draftStart, draftEnd)
+            !outside && draftEnd && isBetweenDay(day, draftStart, draftEnd)
               ? true
               : false;
           const isEdge = isStart || isEnd;
@@ -618,15 +618,15 @@ function MonthGrid({
                   'flex h-7 w-7 items-center justify-center rounded-full text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
                   disabled
                     ? 'cursor-not-allowed text-slate-300'
-                    : 'cursor-pointer',
-                  isEdge
+                    : outside
+                      ? 'cursor-pointer text-slate-300 hover:bg-slate-100'
+                      : 'cursor-pointer',
+                  !outside && isEdge
                     ? 'bg-indigo-600 font-semibold text-white hover:bg-indigo-700'
-                    : disabled
-                      ? ''
-                      : outside
-                        ? 'text-slate-300 hover:bg-slate-100'
-                        : 'text-slate-700 hover:bg-slate-100',
-                  !isEdge && isToday && !disabled
+                    : !outside && !disabled
+                      ? 'text-slate-700 hover:bg-slate-100'
+                      : '',
+                  !outside && !isEdge && isToday && !disabled
                     ? 'font-semibold text-indigo-600 ring-1 ring-inset ring-indigo-200'
                     : '',
                 ].join(' ')}
