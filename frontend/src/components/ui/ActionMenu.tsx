@@ -17,6 +17,7 @@ export interface ActionMenuItem {
   separator?: boolean;
   loading?: boolean;
   disabled?: boolean;
+  title?: string;
   keepOpen?: boolean;
 }
 
@@ -162,6 +163,7 @@ export default function ActionsMenu({
                 <button
                   type="button"
                   disabled={item.disabled || item.loading}
+                  title={item.title}
                   onClick={() => handleItemClick(item)}
                   className={`
                     flex w-full items-center gap-2

@@ -310,6 +310,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
               <div className="min-w-0 flex-1">
                 <CustomDatePicker
                   value={date}
+                  disabled={!!folio}
                   onChange={(selected) => {
                     const dateValue = selected ? localDateValue(selected) : "";
                     setDate(selected);
@@ -341,7 +342,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                 required
                 inputMode="numeric"
                 maxLength={6}
-                disabled={loadingFolioNo}
+                disabled={!!folio || loadingFolioNo}
                 value={loadingFolioNo ? "Generating..." : folioNumber}
                 onChange={(event) => {
                   const number = event.target.value;
@@ -352,7 +353,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                 }}
                 placeholder="125673"
                 aria-label="Folio number"
-                className={`${inputClass} !w-32 shrink-0`}
+                className={`${inputClass} !w-32 shrink-0 disabled:cursor-not-allowed disabled:bg-[#F1F4F8]`}
               />
             </div>
             {fieldErrors.folioNo && (

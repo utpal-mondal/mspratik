@@ -11,6 +11,7 @@ interface CustomDatePickerProps {
   placeholder?: string;
   className?: string;
   minDate?: Date;
+  disabled?: boolean;
 }
 
 export default function CustomDatePicker({
@@ -21,6 +22,7 @@ export default function CustomDatePicker({
   placeholder = "DD/MM/YYYY",
   className,
   minDate,
+  disabled = false,
 }: CustomDatePickerProps) {
   return (
     <DatePicker
@@ -31,10 +33,11 @@ export default function CustomDatePicker({
       dateFormat="dd/MM/yyyy"
       placeholderText={placeholder}
       minDate={minDate}
+      disabled={disabled}
       showIcon
       calendarIconClassName="right-2 top-1/2 -translate-y-1/2 text-[#6B7690]"
       wrapperClassName="w-full"
-      className={`border rounded-lg px-4 py-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500 !pl-2.5 !pr-10 ${className ?? ""}`}
+      className={`border rounded-lg px-4 py-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-[#F1F4F8] !pl-2.5 !pr-10 ${className ?? ""}`}
     />
   );
 }

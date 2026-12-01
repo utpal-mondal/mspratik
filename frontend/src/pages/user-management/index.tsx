@@ -217,12 +217,12 @@ const UserPage = () => {
                       >
                         <td className={`${tdBase} pl-6`}>
                           <div className="flex items-center space-x-1.5">
-                            <div className={`w-8 h-8 ${getAvatarColor(user.name)} rounded-full flex items-center justify-center text-white font-semibold text-xs`}>
+                            <div className={`w-8 h-8 shrink-0 ${getAvatarColor(user.name)} rounded-full flex items-center justify-center text-white font-semibold text-xs`}>
                               {user.avatar}
                             </div>
-                            <div className="leading-tight">
-                              <p className="text-[13px] font-semibold text-[#0F2A47]">{user.name}</p>
-                              <p className="text-[10px] text-gray-500">{user.email}</p>
+                            <div className="flex flex-col justify-center leading-tight">
+                              <p className="m-0 text-[13px] font-semibold text-[#0F2A47]">{user.name}</p>
+                              <p className="m-0 text-[10px] text-gray-500">{user.email}</p>
                             </div>
                           </div>
                         </td>

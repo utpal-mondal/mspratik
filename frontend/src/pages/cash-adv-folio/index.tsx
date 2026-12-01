@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { Eye, Pencil, Plus, Truck } from "lucide-react";
+import { AlertTriangle, Eye, Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
 import ActionMenu from "@/components/ui/ActionMenu";
@@ -62,6 +62,8 @@ const CashAdvFolioPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewTarget, setViewTarget] = useState<FolioData | null>(null);
   const [editTarget, setEditTarget] = useState<FolioData | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FolioData | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const requestId = useRef(0);
   const dateRangeEdited = useRef(false);
   const debouncedSearch = useDebounce(search, 400);
@@ -205,6 +207,22 @@ const CashAdvFolioPage = () => {
     setEditTarget(folio);
   };
 
+  const handleDeleteFolio = async () => {
+    if (!deleteTarget || deleteTarget.no_of_trips > 0) return;
+    try {
+      setDeleting(true);
+      await folioApi.deleteFolio(deleteTarget.id);
+      setDeleteTarget(null);
+      toast.success("Folio deleted successfully");
+      void getFolios();
+    } catch (error) {
+      console.error("Error deleting folio:", error);
+      toast.error("Failed to delete folio. Folios with loading entries cannot be deleted.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const thCls =
     "px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap";
   const tdCls = "px-4 py-3 text-[13px] text-[#17222E] whitespace-nowrap";
@@ -237,7 +255,7 @@ const CashAdvFolioPage = () => {
               className="flex h-11 items-center gap-2 rounded border border-blue-600 bg-blue-700 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus size={15} />
-              Add
+              Create Folio
             </button>
           </div>
 
@@ -314,6 +332,17 @@ const CashAdvFolioPage = () => {
                                 icon: Truck,
                                 onClick: () => void router.push(`/loading-entry/${folio.id}`),
                               },
+                              {
+                                label: "Delete",
+                                icon: Trash2,
+                                danger: true,
+                                disabled: folio.no_of_trips > 0,
+                                title:
+                                  folio.no_of_trips > 0
+                                    ? "Cannot delete a folio that has loading entries"
+                                    : undefined,
+                                onClick: () => setDeleteTarget(folio),
+                              },
                             ]}
                           />
                         </td>
@@ -360,6 +389,44 @@ const CashAdvFolioPage = () => {
         onClose={() => setViewTarget(null)}
         onEdit={handleEditFolio}
       />
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/40 p-2 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm rounded-xl bg-white p-4 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <AlertTriangle size={16} />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">Delete Folio</h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  Are you sure you want to delete{" "}
+                  <span className="font-semibold text-gray-700">{deleteTarget.folio_no}</span>?
+                  {" "}This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDeleteFolio()}
+                disabled={deleting}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CreateFolioModal
         isOpen={isModalOpen || editTarget !== null}

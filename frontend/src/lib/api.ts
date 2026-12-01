@@ -1415,6 +1415,10 @@ export const folioApi = {
     const response = await api.put(`/folios/${id}`, data);
     return response.data;
   },
+  deleteFolio: async (id: number) => {
+    const response = await api.delete(`/folios/${id}`);
+    return response.data;
+  },
 };
 
 export const tripApi = {

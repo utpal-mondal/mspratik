@@ -26,6 +26,7 @@ var folioNumberPattern = regexp.MustCompile(`^FOL-[0-9]{8}-[1-9][0-9]{5}$`)
 
 var (
 	errFolioNumberConflict           = errors.New("folio number is already reserved or exists")
+	errFolioHasTrips                 = errors.New("folio has loading entries")
 	folioNumberReservationTimeToLive = 30 * time.Minute
 )
 
@@ -464,6 +465,12 @@ func UpdateFolio(c *fiber.Ctx, db *gorm.DB) error {
 			"status": "fail", "message": "Invalid request body",
 		})
 	}
+	if strings.TrimSpace(req.FolioNo) != folio.FolioNo {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail",
+			"errors": fiber.Map{"folio_no": "Folio number cannot be changed"},
+		})
+	}
 	folioDate, fieldErrors := validateFolioRequest(&req)
 	amount, err := parseOptionalFolioAmount(req.Amount)
 	if err != nil {
@@ -545,4 +552,48 @@ func UpdateFolio(c *fiber.Ctx, db *gorm.DB) error {
 		})
 	}
 	return c.JSON(fiber.Map{"status": "success", "data": folio})
+}
+
+func DeleteFolio(c *fiber.Ctx, db *gorm.DB) error {
+	folioID, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil || folioID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid folio id",
+		})
+	}
+
+	err = db.Transaction(func(tx *gorm.DB) error {
+		var folio models.Folio
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			First(&folio, folioID).Error; err != nil {
+			return err
+		}
+
+		var tripCount int64
+		if err := tx.Model(&models.Trip{}).
+			Where("folio_id = ?", folioID).Count(&tripCount).Error; err != nil {
+			return err
+		}
+		if tripCount > 0 {
+			return errFolioHasTrips
+		}
+		return tx.Delete(&folio).Error
+	})
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"status": "fail", "message": "Folio not found",
+		})
+	}
+	if errors.Is(err, errFolioHasTrips) {
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{
+			"status": "fail", "message": "Cannot delete a folio that has loading entries",
+		})
+	}
+	if err != nil {
+		log.Printf("Failed to delete folio %d: %v", folioID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to delete folio",
+		})
+	}
+	return c.JSON(fiber.Map{"status": "success", "message": "Folio deleted successfully"})
 }
