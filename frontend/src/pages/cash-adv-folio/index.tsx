@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { AlertTriangle, Eye, Pencil, Plus, Trash2, Truck } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
+import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import ActionMenu from "@/components/ui/ActionMenu";
 import Pagination from "@/components/ui/Pagination";
 import type { DateRange } from "@/components/ui/DateRangePicker";
@@ -234,6 +235,15 @@ const CashAdvFolioPage = () => {
     }
   };
 
+  const requestDeleteFolio = (folio: FolioData) => {
+    if (folio.no_of_trips > 0) {
+      toast.error("Cannot delete a folio that has loading entries.");
+      return;
+    }
+
+    setDeleteTarget(folio);
+  };
+
   const thCls =
     "px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap";
   const tdCls = "px-4 py-3 text-[13px] text-[#17222E] whitespace-nowrap";
@@ -347,12 +357,7 @@ const CashAdvFolioPage = () => {
                                 label: "Delete",
                                 icon: Trash2,
                                 danger: true,
-                                disabled: folio.no_of_trips > 0,
-                                title:
-                                  folio.no_of_trips > 0
-                                    ? "Cannot delete a folio that has loading entries"
-                                    : undefined,
-                                onClick: () => setDeleteTarget(folio),
+                                onClick: () => requestDeleteFolio(folio),
                               },
                             ]}
                           />
@@ -401,43 +406,15 @@ const CashAdvFolioPage = () => {
         onEdit={handleEditFolio}
       />
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/40 p-2 backdrop-blur-[2px]">
-          <div className="w-full max-w-sm rounded-xl bg-white p-4 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-                <AlertTriangle size={16} />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-gray-900">Delete Folio</h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  Are you sure you want to delete{" "}
-                  <span className="font-semibold text-gray-700">{deleteTarget.folio_no}</span>?
-                  {" "}This action cannot be undone.
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDeleteFolio()}
-                disabled={deleting}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {deleting ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void handleDeleteFolio()}
+        title="Delete Folio"
+        itemType="folio"
+        itemName={deleteTarget?.folio_no}
+        isDeleting={deleting}
+      />
 
       <CreateFolioModal
         isOpen={isModalOpen || editTarget !== null}
