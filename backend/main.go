@@ -85,6 +85,7 @@ func main() {
 
 	// Setup routes
 	api := app.Group("/api")
+	routes.SetupDeleteCheckRoutes(api, db)
 	routes.SetupAuthRoutes(api, db)
 	routes.SetupHealthRoutes(api, db)
 	routes.SetupPermissionRoutes(api, db)

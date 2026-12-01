@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import DeleteModal from "../../components/DeleteModal";
@@ -62,10 +67,24 @@ const PumpsPage = () => {
       toast.success("Pump deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting pump:", error);
-      toast.error("Failed to delete pump");
+      if (!isApiConflict(error)) console.error("Error deleting pump:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete pump"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("pump", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking pump delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify pump usage"));
     }
   };
 
@@ -91,7 +110,7 @@ const PumpsPage = () => {
               pumps={pumps}
               loading={loading}
               onView={setViewPump}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

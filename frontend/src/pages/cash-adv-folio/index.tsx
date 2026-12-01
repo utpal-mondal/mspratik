@@ -8,7 +8,13 @@ import ActionMenu from "@/components/ui/ActionMenu";
 import Pagination from "@/components/ui/Pagination";
 import type { DateRange } from "@/components/ui/DateRangePicker";
 import { useDebounce } from "@/hook/useDebounce";
-import { folioApi, type FolioBranch, type FolioData } from "@/lib/api";
+import {
+  folioApi,
+  getApiErrorMessage,
+  isApiConflict,
+  type FolioBranch,
+  type FolioData,
+} from "@/lib/api";
 import CreateFolioModal, {
   type FolioFormValues,
 } from "./(component)/CreateFolioModal";
@@ -216,8 +222,13 @@ const CashAdvFolioPage = () => {
       toast.success("Folio deleted successfully");
       void getFolios();
     } catch (error) {
-      console.error("Error deleting folio:", error);
-      toast.error("Failed to delete folio. Folios with loading entries cannot be deleted.");
+      if (!isApiConflict(error)) console.error("Error deleting folio:", error);
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Failed to delete folio. Folios with loading entries cannot be deleted.",
+        ),
+      );
     } finally {
       setDeleting(false);
     }

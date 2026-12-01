@@ -368,6 +368,10 @@ func DeleteVehicle(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Vehicle not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, vehicleID, "vehicle"); handled {
+		return err
+	}
+
 	if err := db.Delete(&vehicle).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete vehicle"})
 	}

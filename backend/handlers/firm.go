@@ -234,6 +234,10 @@ func DeleteFirm(c *fiber.Ctx, db *gorm.DB) error {
 		})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, firmID, "firm"); handled {
+		return err
+	}
+
 	result := db.Delete(&models.Firm{}, firmID)
 	if result.Error != nil {
 		log.Printf("Failed to delete firm %d: %v", firmID, result.Error)

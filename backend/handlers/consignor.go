@@ -194,6 +194,10 @@ func DeleteConsignor(c *fiber.Ctx, db *gorm.DB) error {
 		})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, consignorID, "consignor"); handled {
+		return err
+	}
+
 	result := db.Delete(&models.Consignor{}, consignorID)
 	if result.Error != nil {
 		log.Printf("Failed to delete consignor %d: %v", consignorID, result.Error)

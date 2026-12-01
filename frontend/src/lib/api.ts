@@ -9,6 +9,52 @@ const api = axios.create({
   },
 });
 
+export const isApiConflict = (error: unknown) =>
+  axios.isAxiosError(error) && error.response?.status === 409;
+
+export const getApiErrorMessage = (error: unknown, fallback: string) => {
+  if (!axios.isAxiosError<{ message?: string }>(error)) return fallback;
+  const message = error.response?.data?.message;
+  return typeof message === "string" && message.trim() ? message : fallback;
+};
+
+export type DeleteCheckResource =
+  | "branch"
+  | "firm"
+  | "loading-point"
+  | "unloading-point"
+  | "vehicle"
+  | "gps"
+  | "driver"
+  | "broker"
+  | "consignor"
+  | "vessel"
+  | "product"
+  | "pump"
+  | "client"
+  | "route";
+
+export const checkDeleteAvailability = async (
+  resource: DeleteCheckResource,
+  id: number,
+): Promise<{ canDelete: true } | { canDelete: false; message: string }> => {
+  try {
+    await api.get(`/delete-check/${resource}/${id}`);
+    return { canDelete: true };
+  } catch (error) {
+    if (isApiConflict(error)) {
+      return {
+        canDelete: false,
+        message: getApiErrorMessage(
+          error,
+          "This record is already in use and cannot be deleted.",
+        ),
+      };
+    }
+    throw error;
+  }
+};
+
 // Add a request interceptor to include the auth token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");

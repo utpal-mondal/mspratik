@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { Search, X } from "lucide-react";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import AccessDenied from "../../components/AccessDenied";
 import usePermission from "../../hook/usePermission";
@@ -78,10 +83,24 @@ const ConsignorsPage = () => {
       toast.success("Consignor deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting consignor:", error);
-      toast.error("Failed to delete consignor");
+      if (!isApiConflict(error)) console.error("Error deleting consignor:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete consignor"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("consignor", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking consignor delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify consignor usage"));
     }
   };
 
@@ -147,7 +166,7 @@ const ConsignorsPage = () => {
                 setCreateOpen(false);
                 setEditTarget(consignor);
               }}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

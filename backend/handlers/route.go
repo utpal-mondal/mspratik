@@ -375,6 +375,10 @@ func DeleteRoute(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Route not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, routeID, "route"); handled {
+		return err
+	}
+
 	if err := db.Delete(&route).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete route"})
 	}

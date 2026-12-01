@@ -401,6 +401,10 @@ func DeleteBroker(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Broker not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, brokerID, "broker"); handled {
+		return err
+	}
+
 	if err := db.Delete(&broker).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete broker"})
 	}

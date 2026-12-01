@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
 import { Search, X } from "lucide-react";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import { useDebounce } from "../../hook/useDebounce";
@@ -66,10 +71,24 @@ const RoutesPage = () => {
       toast.success("Route deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting route:", error);
-      toast.error("Failed to delete route");
+      if (!isApiConflict(error)) console.error("Error deleting route:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete route"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("route", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking route delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify route usage"));
     }
   };
 
@@ -120,7 +139,7 @@ const RoutesPage = () => {
               routes={routes}
               loading={loading}
               onView={handleView}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

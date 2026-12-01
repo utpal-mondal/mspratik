@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import { useDebounce } from "../../hook/useDebounce";
@@ -69,10 +74,24 @@ const VehiclesPage = () => {
       toast.success("Vehicle deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting vehicle:", error);
-      toast.error("Failed to delete vehicle");
+      if (!isApiConflict(error)) console.error("Error deleting vehicle:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete vehicle"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("vehicle", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking vehicle delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify vehicle usage"));
     }
   };
 
@@ -100,7 +119,7 @@ const VehiclesPage = () => {
               vehicles={vehicles}
               loading={loading}
               onView={setViewTarget}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

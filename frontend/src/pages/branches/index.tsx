@@ -6,7 +6,13 @@ import withAuth from "../../components/withAuth";
 import AccessDenied from "../../components/AccessDenied";
 import usePermission from "../../hook/usePermission";
 import { useDebounce } from "../../hook/useDebounce";
-import { branchApi, type BranchData } from "../../lib/api";
+import {
+  branchApi,
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+  type BranchData,
+} from "../../lib/api";
 import PageHeader from "./(component)/PageHeader";
 import BranchTable from "./(component)/BranchTable";
 import DeleteBranchModal from "./(component)/DeleteBranchModal";
@@ -78,10 +84,24 @@ const BranchesPage = () => {
       toast.success("Branch deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting branch:", error);
-      toast.error("Failed to delete branch");
+      if (!isApiConflict(error)) console.error("Error deleting branch:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete branch"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("branch", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking branch delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify branch usage"));
     }
   };
 
@@ -142,7 +162,7 @@ const BranchesPage = () => {
                 setCreateOpen(false);
                 setEditTarget(branch);
               }}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

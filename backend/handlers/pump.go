@@ -365,6 +365,10 @@ func DeletePump(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Pump not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, pumpID, "pump"); handled {
+		return err
+	}
+
 	if err := db.Delete(&pump).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete pump"})
 	}

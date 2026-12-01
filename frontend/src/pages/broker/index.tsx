@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import { useDebounce } from "../../hook/useDebounce";
@@ -62,10 +67,24 @@ const BrokersPage = () => {
       toast.success("Broker deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting broker:", error);
-      toast.error("Failed to delete broker");
+      if (!isApiConflict(error)) console.error("Error deleting broker:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete broker"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("broker", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking broker delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify broker usage"));
     }
   };
 
@@ -91,7 +110,7 @@ const BrokersPage = () => {
               brokers={brokers}
               loading={loading}
               onView={setViewTarget}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

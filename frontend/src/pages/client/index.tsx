@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
 import { Search, X } from "lucide-react";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import { useDebounce } from "../../hook/useDebounce";
@@ -62,10 +67,24 @@ const ClientsPage = () => {
       toast.success("Client deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting client:", error);
-      toast.error("Failed to delete client");
+      if (!isApiConflict(error)) console.error("Error deleting client:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete client"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("client", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking client delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify client usage"));
     }
   };
 
@@ -115,7 +134,7 @@ const ClientsPage = () => {
               clients={clients}
               loading={loading}
               onView={setViewId}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
 
             <Pagination

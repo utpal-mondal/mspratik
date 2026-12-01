@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import apiService from "../../services/api";
 import { useDebounce } from "../../hook/useDebounce";
@@ -111,10 +116,24 @@ const DriversPage = () => {
       toast.success("Driver deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting driver:", error);
-      toast.error("Failed to delete driver");
+      if (!isApiConflict(error)) console.error("Error deleting driver:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete driver"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("driver", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking driver delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify driver usage"));
     }
   };
 
@@ -141,7 +160,7 @@ const DriversPage = () => {
               loading={loading}
               onView={setViewTarget}
               onEdit={setEditTarget}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
               onDocuments={setDocumentsTarget}
             />
 

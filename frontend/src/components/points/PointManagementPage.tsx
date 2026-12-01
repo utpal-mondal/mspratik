@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Eye, MapPin, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Eye, MapPin, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "react-toastify";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/ActionMenu";
 import Pagination from "@/components/ui/Pagination";
 import AccessDenied from "@/components/AccessDenied";
+import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import withAuth from "@/components/withAuth";
 import PointFormDrawer from "@/components/points/PointFormDrawer";
 import ViewPointDrawer from "@/components/points/ViewPointDrawer";
 import usePermission from "@/hook/usePermission";
 import { useDebounce } from "@/hook/useDebounce";
 import {
+  getApiErrorMessage,
+  checkDeleteAvailability,
+  isApiConflict,
   pointApi,
   type PointData,
   type PointResource,
@@ -74,17 +78,41 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
     setEditTarget(null);
   };
 
+  const requestDelete = async (point: PointData) => {
+    try {
+      const deleteResource =
+        resource === "loading-points" ? "loading-point" : "unloading-point";
+      const result = await checkDeleteAvailability(deleteResource, point.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(point);
+    } catch (error) {
+      console.error(`Error checking ${title.toLowerCase()} delete availability:`, error);
+      toast.error(
+        getApiErrorMessage(error, `Failed to verify ${singular.toLowerCase()} usage`),
+      );
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       setDeleting(true);
       await pointApi.deletePoint(resource, deleteTarget.id);
-      setPoints((current) => current.filter((point) => point.id !== deleteTarget.id));
-      setDeleteTarget(null);
+      setPoints((current) =>
+        current.filter((currentPoint) => currentPoint.id !== deleteTarget.id),
+      );
       toast.success(`${singular} deleted successfully`);
+      setDeleteTarget(null);
     } catch (error) {
-      console.error(`Error deleting ${title.toLowerCase()}:`, error);
-      toast.error(`Failed to delete ${singular.toLowerCase()}`);
+      if (!isApiConflict(error)) {
+        console.error(`Error deleting ${title.toLowerCase()}:`, error);
+      }
+      toast.error(
+        getApiErrorMessage(error, `Failed to delete ${singular.toLowerCase()}`),
+      );
     } finally {
       setDeleting(false);
     }
@@ -102,7 +130,7 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
   const actions = (point: PointData): ActionMenuItem[] => [
     { label: "View", icon: Eye, onClick: () => setViewTarget(point) },
     { label: "Edit", icon: Pencil, onClick: () => { setEditTarget(point); setDrawerOpen(true); } },
-    { label: "Delete", icon: Trash2, danger: true, onClick: () => setDeleteTarget(point) },
+    { label: "Delete", icon: Trash2, danger: true, disabled: deleting, onClick: () => void requestDelete(point) },
   ];
 
   return (
@@ -225,23 +253,15 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
         }}
       />
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-2 backdrop-blur-[2px]">
-          <div className="w-full max-w-sm rounded-xl bg-white p-4 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600"><AlertTriangle size={16} /></div>
-              <div>
-                <h2 className="text-sm font-semibold text-gray-900">Delete {singular}</h2>
-                <p className="mt-1 text-xs text-gray-500">Are you sure you want to delete <span className="font-semibold text-gray-700">{deleteTarget.name}</span>? This action cannot be undone.</p>
-              </div>
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => setDeleteTarget(null)} disabled={deleting} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60">Cancel</button>
-              <button type="button" onClick={() => void handleDelete()} disabled={deleting} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-70">{deleting ? "Deleting..." : "Delete"}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmationModal
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title={`Delete ${singular}`}
+        itemType={singular.toLowerCase()}
+        itemName={deleteTarget?.name}
+        isDeleting={deleting}
+      />
     </>
   );
 };

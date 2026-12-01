@@ -18,9 +18,10 @@ type pointRequest struct {
 }
 
 type pointConfig struct {
-	name      string
-	newEntity func(pointRequest) interface{}
-	newList   func() interface{}
+	name           string
+	deleteResource string
+	newEntity      func(pointRequest) interface{}
+	newList        func() interface{}
 }
 
 func optionalPointValue(value string) *string {
@@ -31,7 +32,8 @@ func optionalPointValue(value string) *string {
 }
 
 var loadingPointConfig = pointConfig{
-	name: "loading point",
+	name:           "loading point",
+	deleteResource: "loading-point",
 	newEntity: func(req pointRequest) interface{} {
 		return &models.LoadingPoint{
 			Name: req.Name, ContactPerson: optionalPointValue(req.ContactPerson),
@@ -42,7 +44,8 @@ var loadingPointConfig = pointConfig{
 }
 
 var unloadingPointConfig = pointConfig{
-	name: "unloading point",
+	name:           "unloading point",
+	deleteResource: "unloading-point",
 	newEntity: func(req pointRequest) interface{} {
 		return &models.UnloadingPoint{
 			Name: req.Name, ContactPerson: optionalPointValue(req.ContactPerson),
@@ -185,6 +188,9 @@ func deletePoint(c *fiber.Ctx, db *gorm.DB, config pointConfig) error {
 	pointID, err := strconv.ParseUint(c.Params("id"), 10, 64)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "message": "Invalid point id"})
+	}
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, pointID, config.deleteResource); handled {
+		return err
 	}
 	result := db.Delete(config.newEntity(pointRequest{}), pointID)
 	if result.Error != nil {

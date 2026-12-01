@@ -3,6 +3,11 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { Search, X } from "lucide-react";
 import { toast } from "react-toastify";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  isApiConflict,
+} from "@/lib/api";
 import withAuth from "../../components/withAuth";
 import AccessDenied from "../../components/AccessDenied";
 import usePermission from "../../hook/usePermission";
@@ -73,10 +78,24 @@ const FirmListPage = () => {
       toast.success("Firm deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting firm:", error);
-      toast.error("Failed to delete firm");
+      if (!isApiConflict(error)) console.error("Error deleting firm:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete firm"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("firm", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking firm delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify firm usage"));
     }
   };
 
@@ -131,7 +150,7 @@ const FirmListPage = () => {
               loading={loading}
               onView={setViewFirm}
               onEdit={(firmId) => void router.push(`/firm/update?id=${firmId}`)}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
             <Pagination
               currentPage={page}

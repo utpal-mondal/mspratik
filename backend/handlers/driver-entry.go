@@ -254,6 +254,10 @@ func DeleteDriver(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Driver not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, driverID, "driver"); handled {
+		return err
+	}
+
 	if err := db.Delete(&driver).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete driver"})
 	}

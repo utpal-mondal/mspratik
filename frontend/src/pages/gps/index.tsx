@@ -7,7 +7,13 @@ import AccessDenied from "@/components/AccessDenied";
 import Pagination from "@/components/ui/Pagination";
 import usePermission from "@/hook/usePermission";
 import { useDebounce } from "@/hook/useDebounce";
-import { gpsApi, type GPSData } from "@/lib/api";
+import {
+  checkDeleteAvailability,
+  getApiErrorMessage,
+  gpsApi,
+  isApiConflict,
+  type GPSData,
+} from "@/lib/api";
 import GPSTable from "./(component)/GPSTable";
 import GPSFormDrawer from "./(component)/GPSFormDrawer";
 import GPSViewDrawer from "./(component)/GPSViewDrawer";
@@ -72,10 +78,24 @@ const GPSPage = () => {
       toast.success("GPS record deleted successfully");
       setDeleteTarget(null);
     } catch (error) {
-      console.error("Error deleting GPS record:", error);
-      toast.error("Failed to delete GPS record");
+      if (!isApiConflict(error)) console.error("Error deleting GPS record:", error);
+      toast.error(getApiErrorMessage(error, "Failed to delete GPS record"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const requestDelete = async (target: NonNullable<typeof deleteTarget>) => {
+    try {
+      const result = await checkDeleteAvailability("gps", target.id);
+      if (!result.canDelete) {
+        toast.error(result.message);
+        return;
+      }
+      setDeleteTarget(target);
+    } catch (error) {
+      console.error("Error checking GPS delete availability:", error);
+      toast.error(getApiErrorMessage(error, "Failed to verify GPS record usage"));
     }
   };
 
@@ -155,7 +175,7 @@ const GPSPage = () => {
                 setFormOpen(false);
                 setEditTarget(record);
               }}
-              onDelete={setDeleteTarget}
+              onDelete={requestDelete}
             />
             <Pagination
               currentPage={page}

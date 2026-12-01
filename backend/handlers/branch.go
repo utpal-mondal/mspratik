@@ -191,6 +191,10 @@ func DeleteBranch(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "message": "Invalid branch id"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, branchID, "branch"); handled {
+		return err
+	}
+
 	result := db.Delete(&models.Branch{}, branchID)
 	if result.Error != nil {
 		log.Printf("Failed to delete branch %d: %v", branchID, result.Error)

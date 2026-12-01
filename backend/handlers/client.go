@@ -275,6 +275,10 @@ func DeleteClient(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Client not found"})
 	}
 
+	if handled, err := rejectDeleteIfResourceReferenced(c, db, clientID, "client"); handled {
+		return err
+	}
+
 	if err := db.Delete(&client).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to delete client"})
 	}
