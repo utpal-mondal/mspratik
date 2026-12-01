@@ -9,6 +9,8 @@ interface CompanyTableProps {
   limit: number;
   onView: (companyId: number) => void;
   onDelete: (company: CompanyRecord) => void;
+  canEdit: boolean;
+  canDelete: boolean;
 }
 
 const thBase =
@@ -23,25 +25,28 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
   limit,
   onView,
   onDelete,
+  canEdit,
+  canDelete,
 }) => {
-  const actions = (company: CompanyRecord): ActionMenuItem[] => [
-    {
+  const actions = (company: CompanyRecord): ActionMenuItem[] => {
+    const items: ActionMenuItem[] = [{
       label: "View",
       icon: Eye,
       onClick: () => onView(company.id),
-    },
-    {
+    }];
+    if (canEdit) items.push({
       label: "Edit",
       icon: Pencil,
       href: `/company-details/update?id=${company.id}`,
-    },
-    {
+    });
+    if (canDelete) items.push({
       label: "Delete",
       icon: Trash2,
       danger: true,
       onClick: () => onDelete(company),
-    },
-  ];
+    });
+    return items;
+  };
 
   return (
     <div className="overflow-x-auto">

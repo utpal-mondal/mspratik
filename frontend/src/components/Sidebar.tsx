@@ -89,19 +89,19 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
         name: "Company Details",
         icon: <Building size={20} />,
         path: "/company-details",
-        adminOnly: true,
+        permission: "company-details.view",
       },
       {
         name: "User Management",
         icon: <User size={20} />,
         path: "/user-management",
-        adminOnly: true,
+        permission: "user-management.view",
       },
       {
         name: "Roles",
         icon: <Shield size={20} />,
         path: "/roles",
-        adminOnly: true,
+        permission: "roles.view",
       },
       {
         name: "Management",

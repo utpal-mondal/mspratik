@@ -19,7 +19,7 @@ const UpdateCompanyPage = () => {
   const router = useRouter();
   const { id } = router.query;
   const companyId = Array.isArray(id) ? id[0] : id;
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
@@ -156,7 +156,7 @@ const UpdateCompanyPage = () => {
     setFieldErrors({ ...fieldErrors, [field]: "" });
   };
 
-  if (!isCadmin()) {
+  if (!canAccess("company-details.edit")) {
     return <AccessDenied />;
   }
 

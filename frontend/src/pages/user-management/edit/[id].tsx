@@ -19,7 +19,7 @@ import { scrollToFirstError } from "@/utils/scrollToError";
 const EditUserPage = () => {
   const router = useRouter();
   const { id } = router.query;
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [roles, setRoles] = useState<{ id: number; name: string }[]>([]);
@@ -161,7 +161,7 @@ const EditUserPage = () => {
     }
   };
 
-  if (!isCadmin()) {
+  if (!canAccess("user-management.edit")) {
     return <AccessDenied />;
   }
 

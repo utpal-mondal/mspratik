@@ -7,6 +7,9 @@ type Resource struct {
 }
 
 var Resources = []Resource{
+	{Key: "company-details", Label: "Company Details", Actions: []string{"view", "create", "edit", "delete"}},
+	{Key: "user-management", Label: "User Management", Actions: []string{"view", "create", "edit", "delete"}},
+	{Key: "roles", Label: "Roles", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "firm", Label: "Firm", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "branch", Label: "Branch", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "loading-point", Label: "Loading Points", Actions: []string{"view", "create", "edit", "delete"}},

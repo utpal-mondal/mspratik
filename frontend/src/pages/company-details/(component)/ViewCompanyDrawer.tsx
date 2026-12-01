@@ -9,6 +9,7 @@ import { CompanyRecord } from "@/types/company-details/types";
 interface ViewCompanyDrawerProps {
   companyId: number | null;
   onClose: () => void;
+  canEdit: boolean;
 }
 
 const DetailRow = ({ label, value }: { label: string; value?: string }) => (
@@ -26,7 +27,7 @@ const SectionTitle = ({ children }: { children: string }) => (
   </h4>
 );
 
-const ViewCompanyDrawer: React.FC<ViewCompanyDrawerProps> = ({ companyId, onClose }) => {
+const ViewCompanyDrawer: React.FC<ViewCompanyDrawerProps> = ({ companyId, onClose, canEdit }) => {
   const [company, setCompany] = useState<CompanyRecord | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -129,13 +130,15 @@ const ViewCompanyDrawer: React.FC<ViewCompanyDrawerProps> = ({ companyId, onClos
               >
                 Close
               </button>
-              <Link
-                href={`/company-details/update?id=${company.id}`}
-                className="flex items-center gap-2 h-10 px-4 bg-blue-700 text-white border border-blue-400 rounded font-medium text-[13px] transition-colors hover:bg-blue-500"
-              >
-                <Pencil size={13} />
-                Edit Company
-              </Link>
+              {canEdit && (
+                <Link
+                  href={`/company-details/update?id=${company.id}`}
+                  className="flex items-center gap-2 h-10 px-4 bg-blue-700 text-white border border-blue-400 rounded font-medium text-[13px] transition-colors hover:bg-blue-500"
+                >
+                  <Pencil size={13} />
+                  Edit Company
+                </Link>
+              )}
             </div>
           </>
         )}

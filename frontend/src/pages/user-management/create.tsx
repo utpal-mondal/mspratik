@@ -22,7 +22,7 @@ import { scrollToFirstError } from "@/utils/scrollToError";
 const CreateUserPage = () => {
 
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
 
   const [loading, setLoading] = useState(false);
   const [roles, setRoles] = useState<{ id: number; name: string }[]>([]);
@@ -166,7 +166,7 @@ const CreateUserPage = () => {
 
 
 
-  if (!isCadmin()) {
+  if (!canAccess("user-management.create")) {
 
     return <AccessDenied />;
 

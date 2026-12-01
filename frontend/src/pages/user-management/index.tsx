@@ -53,9 +53,9 @@ const UserPage = () => {
   const [editPasswordUser, setEditPasswordUser] = useState<{ id: number; name: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
 
-  if (!isCadmin()) {
+  if (!canAccess('user-management.view')) {
     return <AccessDenied />;
   }
 
@@ -144,15 +144,17 @@ const UserPage = () => {
                 Manage users and their access details.
               </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/user-management/create"
-                className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
-              >
-                <Plus size={15} />
-                Add User
-              </Link>
-            </div>
+            {canAccess('user-management.create') && (
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/user-management/create"
+                  className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
+                >
+                  <Plus size={15} />
+                  Add User
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="bg-white border border-[#D5DDE6] rounded-md overflow-hidden shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
@@ -244,25 +246,31 @@ const UserPage = () => {
                           <div className="flex items-center space-x-1.5">
                             {user.isCadmin !== "1" && (
                               <>
-                                <Link
-                                  href={`/user-management/edit/${user.id}`}
-                                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                                >
-                                  <Edit2 size={16} />
-                                </Link>
-                                <button
-                                  onClick={() => setEditPasswordUser({ id: user.id, name: user.name })}
-                                  className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                                  title="Edit Password"
-                                >
-                                  <Key size={16} />
-                                </button>
-                                <button
-                                  onClick={() => setDeleteTarget({ id: user.id, name: user.name })}
-                                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                                >
-                                  <Trash2 size={16} />
-                                </button>
+                                {canAccess('user-management.edit') && (
+                                  <>
+                                    <Link
+                                      href={`/user-management/edit/${user.id}`}
+                                      className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                                    >
+                                      <Edit2 size={16} />
+                                    </Link>
+                                    <button
+                                      onClick={() => setEditPasswordUser({ id: user.id, name: user.name })}
+                                      className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                      title="Edit Password"
+                                    >
+                                      <Key size={16} />
+                                    </button>
+                                  </>
+                                )}
+                                {canAccess('user-management.delete') && (
+                                  <button
+                                    onClick={() => setDeleteTarget({ id: user.id, name: user.name })}
+                                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                )}
                               </>
                             )}
                           </div>

@@ -7,6 +7,15 @@ export const routePermissions: Record<string, string[]> = {
   // Settings (only available to company admins)
   '/settings': ['is_cadmin'],
 
+  // Company, user, and role management
+  '/company-details': ['company-details.view'],
+  '/company-details/create': ['company-details.create'],
+  '/company-details/update': ['company-details.edit'],
+  '/user-management': ['user-management.view'],
+  '/user-management/create': ['user-management.create'],
+  '/user-management/edit/[id]': ['user-management.edit'],
+  '/roles': ['roles.view'],
+
   // Transport master views
   '/firm': ['firm.view'],
   '/branches': ['branch.view'],

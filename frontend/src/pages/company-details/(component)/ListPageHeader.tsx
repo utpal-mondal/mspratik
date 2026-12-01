@@ -3,9 +3,10 @@ import { Plus } from "lucide-react";
 
 interface ListPageHeaderProps {
   total: number;
+  canCreate: boolean;
 }
 
-const ListPageHeader: React.FC<ListPageHeaderProps> = ({ total }) => {
+const ListPageHeader: React.FC<ListPageHeaderProps> = ({ total, canCreate }) => {
   return (
     <div className="flex flex-wrap items-end justify-between gap-5">
       <div className="flex flex-col gap-2">
@@ -19,15 +20,17 @@ const ListPageHeader: React.FC<ListPageHeaderProps> = ({ total }) => {
           Manage companies and their details.
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href="/company-details/create"
-          className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
-        >
-          <Plus size={15} />
-          Add Company
-        </Link>
-      </div>
+      {canCreate && (
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/company-details/create"
+            className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
+          >
+            <Plus size={15} />
+            Add Company
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

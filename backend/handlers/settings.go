@@ -2,6 +2,8 @@
 package handlers
 
 import (
+	"errors"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -15,9 +17,12 @@ import (
 	"gorm.io/gorm"
 )
 
-func getCadminUser(c *fiber.Ctx) (middleware.AuthUser, error) {
+func getSettingsUser(c *fiber.Ctx) (middleware.AuthUser, error) {
 	authUser, ok := c.Locals("user").(middleware.AuthUser)
 	if !ok {
+		return authUser, fiber.NewError(fiber.StatusForbidden, "Access denied")
+	}
+	if authUser.IsCadmin != "1" && authUser.CompanyID == nil {
 		return authUser, fiber.NewError(fiber.StatusForbidden, "Access denied")
 	}
 	return authUser, nil
@@ -37,10 +42,18 @@ func replaceRolePermissions(tx *gorm.DB, roleID uint, permissionIDs []uint) erro
 	return tx.Create(&rows).Error
 }
 
+func userHasRole(db *gorm.DB, userID, roleID uint) (bool, error) {
+	var count int64
+	err := db.Model(&models.ModelHasRole{}).
+		Where("model_type = ? AND model_id = ? AND role_id = ?", "App\\Models\\User", userID, roleID).
+		Count(&count).Error
+	return count > 0, err
+}
+
 // GetRoles lists the roles of the current company with their permissions
 // GET /settings/get-roles
 func GetRoles(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -68,7 +81,7 @@ type roleRequest struct {
 // CreateRole creates a role for the current company
 // POST /settings/create-role
 func CreateRole(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -107,7 +120,7 @@ func CreateRole(c *fiber.Ctx, db *gorm.DB) error {
 // UpdateRole updates a role's name and permission set
 // PUT /settings/update-role/:id
 func UpdateRole(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -123,6 +136,22 @@ func UpdateRole(c *fiber.Ctx, db *gorm.DB) error {
 	}
 	if authUser.CompanyID != nil && role.CompanyID != nil && *role.CompanyID != *authUser.CompanyID {
 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Access denied"})
+	}
+	if authUser.IsCadmin != "1" && role.CompanyID == nil {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Access denied"})
+	}
+	if authUser.IsCadmin != "1" && role.IsDefault {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Default roles cannot be edited"})
+	}
+	if authUser.IsCadmin != "1" {
+		assignedToCaller, err := userHasRole(db, authUser.ID, role.ID)
+		if err != nil {
+			log.Printf("Failed to check whether role %d belongs to user %d: %v", role.ID, authUser.ID, err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to verify role access"})
+		}
+		if assignedToCaller {
+			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "You cannot edit the role assigned to your account"})
+		}
 	}
 
 	var req roleRequest
@@ -150,7 +179,7 @@ func UpdateRole(c *fiber.Ctx, db *gorm.DB) error {
 // DeleteRole removes a role and its assignments
 // DELETE /settings/delete-role/:id
 func DeleteRole(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -165,6 +194,9 @@ func DeleteRole(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "Role not found"})
 	}
 	if authUser.CompanyID != nil && role.CompanyID != nil && *role.CompanyID != *authUser.CompanyID {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Access denied"})
+	}
+	if authUser.IsCadmin != "1" && role.CompanyID == nil {
 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Access denied"})
 	}
 	if role.IsDefault {
@@ -256,7 +288,7 @@ func mapUsersWithRoles(db *gorm.DB, users []models.User) ([]settingsUserOut, err
 // GetSettingsUsers lists users of the current company, paginated
 // GET /settings/get-users?page=1&limit=10
 func GetSettingsUsers(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -306,7 +338,7 @@ func GetSettingsUsers(c *fiber.Ctx, db *gorm.DB) error {
 // GetSettingsUser returns a single user of the current company
 // GET /settings/get-user/:id
 func GetSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -385,10 +417,22 @@ func assignRoleToUser(db *gorm.DB, userID, roleID uint) error {
 	}).Error
 }
 
+func validateRoleAssignment(db *gorm.DB, roleID uint, companyID *uint) error {
+	if roleID == 0 {
+		return nil
+	}
+	query := db.Model(&models.Role{}).Select("id").Where("id = ?", roleID)
+	if companyID != nil {
+		query = query.Where("company_id = ?", *companyID)
+	}
+	var role models.Role
+	return query.First(&role).Error
+}
+
 // CreateSettingsUser creates a user inside the current company
 // POST /settings/create-user
 func CreateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -409,6 +453,13 @@ func CreateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
 	}
 	if req.Password == "" || len(req.Password) < 6 {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "field": "password", "message": "Password must be at least 6 characters"})
+	}
+	if err := validateRoleAssignment(db, req.RoleID, authUser.CompanyID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "message": "Selected role was not found"})
+		}
+		log.Printf("Failed to validate role %d for new user: %v", req.RoleID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to validate selected role"})
 	}
 
 	var existing models.User
@@ -456,7 +507,7 @@ func CreateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
 // UpdateSettingsUser updates a user inside the current company
 // PUT /settings/update-user/:id
 func UpdateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -474,10 +525,35 @@ func UpdateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
 	if err := query.First(&user, userID).Error; err != nil {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "User not found"})
 	}
+	if authUser.IsCadmin != "1" && user.IsCadmin == "1" {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Company admin accounts cannot be edited"})
+	}
 
 	var req settingsUserRequest
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "message": "Invalid request body"})
+	}
+	if authUser.IsCadmin != "1" && user.ID == authUser.ID {
+		var currentRole models.ModelHasRole
+		currentRoleID := uint(0)
+		err := db.Where("model_type = ? AND model_id = ?", "App\\Models\\User", user.ID).
+			First(&currentRole).Error
+		if err == nil {
+			currentRoleID = currentRole.RoleID
+		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Failed to check the role assigned to user %d: %v", user.ID, err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to verify user role"})
+		}
+		if req.RoleID != currentRoleID {
+			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "You cannot change the role assigned to your account"})
+		}
+	}
+	if err := validateRoleAssignment(db, req.RoleID, authUser.CompanyID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "message": "Selected role was not found"})
+		}
+		log.Printf("Failed to validate role %d for user %d: %v", req.RoleID, user.ID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to validate selected role"})
 	}
 
 	req.Username = strings.TrimSpace(req.Username)
@@ -524,10 +600,10 @@ func UpdateSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
 	return c.JSON(fiber.Map{"status": "success", "data": fiber.Map{"id": user.ID}})
 }
 
-// ChangeSettingsUserPassword lets a company admin set another user's password
+// ChangeSettingsUserPassword lets an authorized user set another user's password
 // PUT /settings/change-password/:id
 func ChangeSettingsUserPassword(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}
@@ -552,6 +628,9 @@ func ChangeSettingsUserPassword(c *fiber.Ctx, db *gorm.DB) error {
 	if err := query.First(&user, userID).Error; err != nil {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"status": "fail", "message": "User not found"})
 	}
+	if authUser.IsCadmin != "1" && user.IsCadmin == "1" {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"status": "fail", "message": "Company admin passwords cannot be changed"})
+	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
@@ -573,7 +652,7 @@ func ChangeSettingsUserPassword(c *fiber.Ctx, db *gorm.DB) error {
 // DeleteSettingsUser removes a user from the current company
 // DELETE /settings/delete-user/:id
 func DeleteSettingsUser(c *fiber.Ctx, db *gorm.DB) error {
-	authUser, err := getCadminUser(c)
+	authUser, err := getSettingsUser(c)
 	if err != nil {
 		return err
 	}

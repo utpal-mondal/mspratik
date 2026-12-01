@@ -17,7 +17,7 @@ import { scrollToFirstError } from "@/utils/scrollToError";
 
 const CreateCompanyPage = () => {
   const router = useRouter();
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
@@ -113,7 +113,7 @@ const CreateCompanyPage = () => {
     setFieldErrors({ ...fieldErrors, [field]: "" });
   };
 
-  if (!isCadmin()) {
+  if (!canAccess("company-details.create")) {
     return <AccessDenied />;
   }
 

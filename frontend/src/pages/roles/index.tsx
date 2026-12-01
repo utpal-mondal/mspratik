@@ -55,9 +55,9 @@ const RolesPage = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<number | null>(null);
   const [allPermissions, setAllPermissions] = useState<{ category: string; permissions: { id: number; name: string }[] }[]>([]);
-  const { isCadmin } = usePermission();
+  const { canAccess } = usePermission();
 
-  if (!isCadmin()) {
+  if (!canAccess("roles.view")) {
     return <AccessDenied />;
   }
 
@@ -230,6 +230,9 @@ const RolesPage = () => {
       delete: "Delete",
     };
     const resourceLabels: Record<string, string> = {
+      "company-details": "Company Details",
+      "user-management": "User Management",
+      roles: "Roles",
       "loading-point": "Loading Points",
       "unloading-point": "Unloading Points",
       vehicle: "Vehicles",
@@ -273,13 +276,15 @@ const RolesPage = () => {
                             </Link>
               <span className="font-medium text-gray-800">Roles</span>
             </div>
-            <button
-              onClick={handleAdd}
-              className="flex items-center space-x-1 px-2.5 py-1.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-all duration-200 text-xs font-medium"
-            >
-              <Plus size={12} />
-              <span>Add Role</span>
-            </button>
+            {canAccess("roles.create") && (
+              <button
+                onClick={handleAdd}
+                className="flex items-center space-x-1 px-2.5 py-1.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-all duration-200 text-xs font-medium"
+              >
+                <Plus size={12} />
+                <span>Add Role</span>
+              </button>
+            )}
           </div>
           <p className="text-gray-500 text-xs">
             Manage user roles and their permissions
@@ -323,20 +328,26 @@ const RolesPage = () => {
                       </p>
                     </div>
                   </div>
-                  {!role.is_default && (<div className="flex items-center space-x-0.5 flex-shrink-0">
-                    <button
-                      onClick={() => handleEdit(role)}
-                      className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                    >
-                      <Edit2 size={11} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(role.id)}
-                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                    >
-                      <Trash2 size={11} />
-                    </button>
-                  </div>)}
+                  {!role.is_default && (canAccess("roles.edit") || canAccess("roles.delete")) && (
+                    <div className="flex items-center space-x-0.5 flex-shrink-0">
+                      {canAccess("roles.edit") && (
+                        <button
+                          onClick={() => handleEdit(role)}
+                          className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                        >
+                          <Edit2 size={11} />
+                        </button>
+                      )}
+                      {canAccess("roles.delete") && (
+                        <button
+                          onClick={() => handleDelete(role.id)}
+                          className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
 

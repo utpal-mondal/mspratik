@@ -9,40 +9,44 @@ import (
 	"gorm.io/gorm"
 )
 
-// SetupSettingsRoutes registers the company-admin settings routes
-// (user and role management).
+// SetupSettingsRoutes registers the user and role management routes.
 func SetupSettingsRoutes(api fiber.Router, db *gorm.DB) {
-	settings := api.Group("/settings", middleware.AuthMiddleware(db), middleware.RequireCadmin())
+	settings := api.Group("/settings", middleware.AuthMiddleware(db))
 
-	settings.Get("/get-roles", func(c *fiber.Ctx) error {
+	settings.Get("/get-roles", middleware.RequireAnyPermission(
+		"roles.view", "roles.create", "roles.edit",
+		"user-management.create", "user-management.edit",
+	), func(c *fiber.Ctx) error {
 		return handlers.GetRoles(c, db)
 	})
-	settings.Post("/create-role", func(c *fiber.Ctx) error {
+	settings.Post("/create-role", middleware.RequireResourcePermission("roles", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateRole(c, db)
 	})
-	settings.Put("/update-role/:id", func(c *fiber.Ctx) error {
+	settings.Put("/update-role/:id", middleware.RequireResourcePermission("roles", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateRole(c, db)
 	})
-	settings.Delete("/delete-role/:id", func(c *fiber.Ctx) error {
+	settings.Delete("/delete-role/:id", middleware.RequireResourcePermission("roles", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeleteRole(c, db)
 	})
 
-	settings.Get("/get-users", func(c *fiber.Ctx) error {
+	settings.Get("/get-users", middleware.RequireResourcePermission("user-management", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetSettingsUsers(c, db)
 	})
-	settings.Get("/get-user/:id", func(c *fiber.Ctx) error {
+	settings.Get("/get-user/:id", middleware.RequireAnyPermission(
+		"user-management.view", "user-management.edit",
+	), func(c *fiber.Ctx) error {
 		return handlers.GetSettingsUser(c, db)
 	})
-	settings.Post("/create-user", func(c *fiber.Ctx) error {
+	settings.Post("/create-user", middleware.RequireResourcePermission("user-management", "create"), func(c *fiber.Ctx) error {
 		return handlers.CreateSettingsUser(c, db)
 	})
-	settings.Put("/update-user/:id", func(c *fiber.Ctx) error {
+	settings.Put("/update-user/:id", middleware.RequireResourcePermission("user-management", "edit"), func(c *fiber.Ctx) error {
 		return handlers.UpdateSettingsUser(c, db)
 	})
-	settings.Put("/change-password/:id", func(c *fiber.Ctx) error {
+	settings.Put("/change-password/:id", middleware.RequireResourcePermission("user-management", "edit"), func(c *fiber.Ctx) error {
 		return handlers.ChangeSettingsUserPassword(c, db)
 	})
-	settings.Delete("/delete-user/:id", func(c *fiber.Ctx) error {
+	settings.Delete("/delete-user/:id", middleware.RequireResourcePermission("user-management", "delete"), func(c *fiber.Ctx) error {
 		return handlers.DeleteSettingsUser(c, db)
 	})
 }
