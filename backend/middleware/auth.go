@@ -12,7 +12,15 @@ import (
 	"gorm.io/gorm"
 )
 
-func getUserPermissions(db *gorm.DB, userID uint) ([]string, error) {
+func getUserPermissions(db *gorm.DB, userID uint, isCadmin bool) ([]string, error) {
+	if isCadmin {
+		var permissionNames []string
+		if err := db.Model(&models.Permission{}).Order("name").Pluck("name", &permissionNames).Error; err != nil {
+			return nil, err
+		}
+		return permissionNames, nil
+	}
+
 	var modelHasRoles []models.ModelHasRole
 	if err := db.Where("model_id = ? AND model_type = ?", userID, "App\\Models\\User").Find(&modelHasRoles).Error; err != nil {
 		return nil, err
@@ -121,7 +129,7 @@ func AuthMiddleware(db *gorm.DB) fiber.Handler {
 		}
 
 		// Load permissions
-		permissions, err := getUserPermissions(db, user.ID)
+		permissions, err := getUserPermissions(db, user.ID, user.IsCadmin == "1")
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "Failed to load permissions",

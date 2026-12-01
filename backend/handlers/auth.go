@@ -62,7 +62,15 @@ type RegisterUserResponse struct {
 	} `json:"user"`
 }
 
-func getUserPermissions(db *gorm.DB, userID uint) ([]string, error) {
+func getUserPermissions(db *gorm.DB, userID uint, isCadmin bool) ([]string, error) {
+	if isCadmin {
+		var permissionNames []string
+		if err := db.Model(&models.Permission{}).Order("name").Pluck("name", &permissionNames).Error; err != nil {
+			return nil, err
+		}
+		return permissionNames, nil
+	}
+
 	var modelHasRoles []models.ModelHasRole
 	if err := db.Where("model_id = ? AND model_type = ?", userID, "App\\Models\\User").Find(&modelHasRoles).Error; err != nil {
 		return nil, err
@@ -153,7 +161,12 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	user.LastLogin = &now
 	h.DB.Save(&user)
 
-	permissions, _ := getUserPermissions(h.DB, user.ID)
+	permissions, err := getUserPermissions(h.DB, user.ID, user.IsCadmin == "1")
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to load permissions",
+		})
+	}
 
 	// Fetch company name
 	companyName := ""
@@ -343,7 +356,12 @@ func (h *AuthHandler) Register(c *fiber.Ctx) error {
 		})
 	}
 
-	permissions, _ := getUserPermissions(h.DB, user.ID)
+	permissions, err := getUserPermissions(h.DB, user.ID, user.IsCadmin == "1")
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to load permissions",
+		})
+	}
 
 	// Generate JWT token
 	token, err := utils.GenerateJWT(user.ID, user.Email, user.UserType)
@@ -400,7 +418,12 @@ func (h *AuthHandler) GetCurrentUser(c *fiber.Ctx) error {
 		})
 	}
 
-	permissions, _ := getUserPermissions(h.DB, user.ID)
+	permissions, err := getUserPermissions(h.DB, user.ID, user.IsCadmin == "1")
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to load permissions",
+		})
+	}
 
 	// Fetch company name
 	companyName := ""
