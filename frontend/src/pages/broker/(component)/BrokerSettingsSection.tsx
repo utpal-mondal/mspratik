@@ -25,7 +25,7 @@ const BrokerSettingsSection: React.FC<SectionProps> = ({
   onClearError,
 }) => {
   return (
-    <div className="bg-white border border-[#D5DDE6] rounded-md overflow-hidden shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
+    <div className="bg-white border border-[#D5DDE6] rounded-md shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
       <div className="px-6 pt-4">
         <h2 className="text-base font-semibold text-[#0F2A47]">Broker Settings</h2>
       </div>
