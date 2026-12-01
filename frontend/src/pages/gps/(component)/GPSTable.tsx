@@ -100,10 +100,10 @@ const GPSTable: React.FC<GPSTableProps> = ({
                     className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                       record.status === 1
                         ? "bg-green-50 text-green-700"
-                        : "bg-gray-100 text-gray-600"
+                        : "bg-red-50 text-red-700"
                     }`}
                   >
-                    {record.status === 1 ? "Active" : "Inactive"}
+                    {record.status === 1 ? "Active" : "Deactive"}
                   </span>
                 </td>
               </tr>

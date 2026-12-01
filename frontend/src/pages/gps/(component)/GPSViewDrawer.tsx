@@ -19,10 +19,18 @@ const formatDate = (value: string, withTime = false) => {
       });
 };
 
-const Detail = ({ label, value }: { label: string; value: string }) => (
+const Detail = ({
+  label,
+  value,
+  valueClassName = "text-[#17222E]",
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string;
+}) => (
   <div>
     <h2 className="text-sm font-semibold text-[#5B6A7A]">{label}</h2>
-    <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-[#17222E]">{value}</p>
+    <p className={`mt-0.5 whitespace-pre-wrap text-[13px] ${valueClassName}`}>{value}</p>
   </div>
 );
 
@@ -49,7 +57,11 @@ const GPSViewDrawer: React.FC<GPSViewDrawerProps> = ({ record, onClose, onEdit }
               <Detail label="GPS ID" value={record.gps_id} />
               <Detail label="Activation Date" value={formatDate(record.activation_date)} />
               <Detail label="Vendor" value={record.vendor || "-"} />
-              <Detail label="Status" value={record.status === 1 ? "Active" : "Inactive"} />
+              <Detail
+                label="Status"
+                value={record.status === 1 ? "Active" : "Deactive"}
+                valueClassName={record.status === 1 ? undefined : "font-semibold text-red-600"}
+              />
               <Detail label="Created At" value={formatDate(record.created_at, true)} />
               <Detail label="Updated At" value={formatDate(record.updated_at, true)} />
             </div>
