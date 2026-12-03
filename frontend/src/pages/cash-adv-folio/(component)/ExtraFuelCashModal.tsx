@@ -352,7 +352,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
               <section className="rounded-md border border-[#D5DDE6] p-2.5">
                 <div className="flex flex-wrap items-center gap-3">
                   <h4 className="shrink-0 text-sm font-semibold text-[#0F2A47]">
-                    Select Challan <span className="text-red-500">*</span>
+                    Select load entry <span className="text-red-500">*</span>
                   </h4>
                   <SearchableDropdown
                     options={tripOptions}
