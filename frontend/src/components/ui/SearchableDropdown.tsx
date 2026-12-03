@@ -13,6 +13,7 @@ interface SearchableDropdownProps<T> {
   className?: string;
   menuClassName?: string;
   optionClassName?: string;
+  renderOptionIcon?: (option: T) => React.ReactNode;
   allowClear?: boolean;
   noResultsMessage?: string;
   onSearch?: (value: string) => void;
@@ -34,6 +35,7 @@ export function SearchableDropdown<T extends Record<string, any>>({
   className = '',
   menuClassName = '',
   optionClassName = '',
+  renderOptionIcon,
   allowClear = true,
   noResultsMessage = 'No results found',
   onSearch,
@@ -228,7 +230,12 @@ export function SearchableDropdown<T extends Record<string, any>>({
                       }
                     `}
                   >
-                    <span className={`truncate ${optionClassName}`}>{String(option[displayKey] || '')}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      {renderOptionIcon?.(option)}
+                      <span className={`truncate ${optionClassName}`}>
+                        {String(option[displayKey] || '')}
+                      </span>
+                    </span>
                     {isSelected && <Check size={16} className="text-blue-600" />}
                   </div>
                 );

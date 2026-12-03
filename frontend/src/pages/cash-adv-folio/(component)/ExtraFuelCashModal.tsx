@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { toast } from "react-toastify";
 import RightDrawer from "@/components/ui/RightDrawer";
 import { SearchableDropdown } from "@/components/ui/SearchableDropdown";
@@ -19,6 +19,7 @@ import type {
 } from "@/features/loading-entry/types";
 
 type ModalMode = "entry" | "view";
+const CREATE_NEW_CHALLAN = "create-new";
 
 interface ExtraFuelCashModalProps {
   isOpen: boolean;
@@ -169,10 +170,14 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
 
   const selectedTrip =
     trips.find((trip) => String(trip.id) === selectedTripID) || null;
-  const tripOptions: DropdownOption[] = trips.map((trip) => ({
-    value: String(trip.id),
-    label: `${trip.gr_challan_no} · ${formatDate(trip.date)}`,
-  }));
+  const isCreateNewChallan = selectedTripID === CREATE_NEW_CHALLAN;
+  const tripOptions: DropdownOption[] = [
+    { value: CREATE_NEW_CHALLAN, label: "Create New" },
+    ...trips.map((trip) => ({
+      value: String(trip.id),
+      label: trip.gr_challan_no,
+    })),
+  ];
   const pumpOptions: DropdownOption[] = pumps.map((pump) => ({
     value: String(pump.id),
     label: pump.name,
@@ -184,12 +189,12 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
 
   const handleSave = async () => {
     if (!folio) return;
-    if (!selectedTrip && !grChallanNo.trim()) {
-      toast.error("GR/Challan No is required when no challan is selected");
+    if (!selectedTripID) {
+      toast.error("Select an existing challan or choose Create New");
       return;
     }
-    if (!date) {
-      toast.error("Date is required");
+    if (isCreateNewChallan && !grChallanNo.trim()) {
+      toast.error("GR/Challan No is required for a new challan");
       return;
     }
 
@@ -197,20 +202,12 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
       const fuelQtyValue = entryNumber(fuelQty);
       const fuelAdvanceValue = entryNumber(fuelAdvance);
       const cashAdvanceValue = entryNumber(cashAdvance);
-      if (
-        fuelQtyValue == null &&
-        fuelAdvanceValue == null &&
-        cashAdvanceValue == null
-      ) {
-        toast.error("Enter a fuel quantity, fuel advance, or cash advance");
-        return;
-      }
 
       setSaving(true);
       await extraFuelCashApi.createEntry(folio.id, {
         trip_id: selectedTrip?.id ?? null,
         gr_challan_no: grChallanNo,
-        date,
+        date: date || localDateValue(new Date()),
         vehicle_number: vehicleNumber,
         fuel_qty: fuelQtyValue,
         fuel_advance: fuelAdvanceValue,
@@ -341,15 +338,17 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
             <>
               <section className="rounded-md border border-[#D5DDE6] p-2.5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h4 className="shrink-0 text-sm font-semibold text-[#0F2A47]">Select Existing Challan From Load Entry</h4>
+                  <h4 className="shrink-0 text-sm font-semibold text-[#0F2A47]">
+                    Select Challan <span className="text-red-500">*</span>
+                  </h4>
                   <SearchableDropdown
                     options={tripOptions}
                     value={selectedTripOption}
                     onChange={(option) => {
-                      const trip = trips.find(
-                        (entry) => String(entry.id) === option?.value,
-                      );
-                      setSelectedTripID(option?.value || "");
+                      const selectedValue = option?.value || "";
+                      const trip = trips.find((entry) => String(entry.id) === selectedValue);
+                      setSelectedTripID(selectedValue);
+                      setGrChallanNo(trip?.gr_challan_no || "");
                       setVehicleNumber(trip?.vehicle_number || "");
                       setFuelQty(trip?.fuel_qty == null ? "" : String(trip.fuel_qty));
                     }}
@@ -357,6 +356,13 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                     searchPlaceholder="Search GR/Challan..."
                     labelKey="value"
                     displayKey="label"
+                    renderOptionIcon={(option) =>
+                      option.value === CREATE_NEW_CHALLAN ? (
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-blue-600 text-white">
+                          <Plus size={12} />
+                        </span>
+                      ) : null
+                    }
                     className="w-full min-w-[240px] md:w-80"
                     buttonClassName="!h-9 !rounded !border-[#C5CFDB] !px-3 !text-[13px]"
                   />
@@ -376,26 +382,27 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                   <div>
                     <label className={labelClass}>
                       GR/Challan No
-                      {!selectedTrip && <span className="text-red-500"> *</span>}
+                      {isCreateNewChallan && <span className="text-red-500"> *</span>}
                     </label>
                     <input
                       type="text"
                       value={grChallanNo}
-                      required={!selectedTrip}
+                      required={isCreateNewChallan}
+                      disabled={!isCreateNewChallan}
                       maxLength={100}
                       onChange={(event) => setGrChallanNo(event.target.value)}
                       placeholder="Enter GR/Challan No"
-                      className={inputClass}
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]`}
                     />
-                    {!selectedTrip && (
+                    {isCreateNewChallan && (
                       <p className="mt-1 text-xs text-[#687787]">
-                        Required if no existing challan is selected.
+                        Enter the challan number for this new entry.
                       </p>
                     )}
                   </div>
                   <div>
                     <label className={labelClass}>
-                      Date <span className="text-red-500">*</span>
+                      Date
                     </label>
                     <DatePicker
                       value={date ? new Date(`${date}T12:00:00`) : null}
@@ -490,7 +497,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleSave()}
-                  disabled={saving}
+                  disabled={saving || !selectedTripID}
                   className="h-9 rounded bg-[#2563EB] px-4 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Submit"}

@@ -60,7 +60,11 @@ func validateExtraFuelCashRequest(req *extraFuelCashRequest) (time.Time, map[str
 	}
 	req.Remark = strings.TrimSpace(req.Remark)
 
-	entryDate, err := time.Parse("2006-01-02", strings.TrimSpace(req.Date))
+	dateValue := strings.TrimSpace(req.Date)
+	if dateValue == "" {
+		dateValue = time.Now().Format("2006-01-02")
+	}
+	entryDate, err := time.Parse("2006-01-02", dateValue)
 	if err != nil {
 		fieldErrors["date"] = "A valid date is required"
 	}
@@ -73,9 +77,6 @@ func validateExtraFuelCashRequest(req *extraFuelCashRequest) (time.Time, map[str
 		if value != nil && (math.IsNaN(*value) || math.IsInf(*value, 0) || *value < 0) {
 			fieldErrors[field] = "Value must be a non-negative number"
 		}
-	}
-	if req.FuelQty == nil && req.FuelAdvance == nil && req.CashAdvance == nil {
-		fieldErrors["fuel_qty"] = "Enter a fuel quantity, fuel advance, or cash advance"
 	}
 	if req.PumpID != nil && *req.PumpID == 0 {
 		req.PumpID = nil
