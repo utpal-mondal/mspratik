@@ -49,9 +49,6 @@ const parseLocalDate = (value: string) => {
   return Number.isNaN(date.getTime()) ? new Date() : date;
 };
 
-const createFolioNumber = (date: string, number: string) =>
-  `FOL-${date.replace(/-/g, "")}-${number}`;
-
 const initialValues = (): FolioFormValues => ({
   branchId: 0,
   folioNo: "",
@@ -94,18 +91,16 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
       const response = await folioApi.getNextFolioNumber(dateValue);
       const folioNo = response?.data?.folio_no;
       const token = response?.data?.reservation_token;
-      const expectedDate = dateValue.replace(/-/g, "");
       if (
         typeof folioNo !== "string" ||
-        folioNo !== `FOL-${expectedDate}-${folioNo.slice(-6)}` ||
-        !/^FOL-[0-9]{8}-[1-9][0-9]{5}$/.test(folioNo) ||
+        !/^[1-9][0-9]{5}$/.test(folioNo) ||
         typeof token !== "string" ||
         !/^[a-f0-9]{64}$/i.test(token)
       ) {
         throw new Error("A valid reserved folio number was not returned");
       }
       if (requestId === reservationRequestId.current) {
-        setFolioNumber(folioNo.slice(-6));
+        setFolioNumber(folioNo);
         setValues((previous) => ({ ...previous, folioNumberToken: token }));
       }
     } catch (error) {
@@ -136,7 +131,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
         folioType: folio.folio_type,
       });
       setDate(currentDate);
-      setFolioNumber(folio.folio_no.match(/-([0-9]{6})$/)?.[1] || "");
+      setFolioNumber(folio.folio_no);
       setLoadingFolioNo(false);
       setFieldErrors({});
       return () => {
@@ -204,7 +199,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
       await onSave(
         {
           ...values,
-          folioNo: createFolioNumber(values.date, folioNumber),
+          folioNo: folioNumber,
         },
         folio?.id,
       );
@@ -296,47 +291,9 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
             )}
           </div>
 
-          <div className="min-w-0 md:col-span-4">
+          <div className="min-w-0 md:col-span-2">
             <label className={labelClass}>Folio No <span className="text-red-500">*</span></label>
             <div className="flex min-w-0 flex-nowrap items-center gap-2">
-              <input
-                type="text"
-                value="FOL"
-                disabled
-                aria-label="Folio number prefix"
-                className={`${inputClass} !w-16 shrink-0 cursor-not-allowed bg-[#F1F4F8] text-center font-semibold`}
-              />
-              <span className="shrink-0 text-sm font-semibold text-[#5B6A7A]">-</span>
-              <div className="min-w-0 flex-1">
-                <CustomDatePicker
-                  value={date}
-                  disabled={!!folio}
-                  onChange={(selected) => {
-                    const dateValue = selected ? localDateValue(selected) : "";
-                    setDate(selected);
-                    setValues((previous) => ({
-                      ...previous,
-                      date: dateValue,
-                      folioNumberToken: "",
-                    }));
-                    setFieldErrors((previous) => ({
-                      ...previous,
-                      date: "",
-                      folioNo: "",
-                    }));
-                    if (selected && !folio) {
-                      void reserveRandomNumber(dateValue);
-                    } else if (!selected && !folio) {
-                      reservationRequestId.current += 1;
-                      setLoadingFolioNo(false);
-                      setFolioNumber("");
-                    }
-                  }}
-                  placeholder="DD/MM/YYYY"
-                  className="!h-9 !w-full !px-3 !py-0 !text-[13px] !border-[#C5CFDB]"
-                />
-              </div>
-              <span className="shrink-0 text-sm font-semibold text-[#5B6A7A]">-</span>
               <input
                 type="text"
                 required
@@ -353,16 +310,47 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
                 }}
                 placeholder="125673"
                 aria-label="Folio number"
-                className={`${inputClass} !w-32 shrink-0 disabled:cursor-not-allowed disabled:bg-[#F1F4F8]`}
+                className={`${inputClass} min-w-0 disabled:cursor-not-allowed disabled:bg-[#F1F4F8]`}
               />
             </div>
             {fieldErrors.folioNo && (
               <span className="mt-1 block text-xs text-red-600">{fieldErrors.folioNo}</span>
             )}
+          </div>
+          <div className="min-w-0 md:col-span-2">
+            <label className={labelClass}>Date <span className="text-red-500">*</span></label>
+            <CustomDatePicker
+              value={date}
+              disabled={!!folio}
+              onChange={(selected) => {
+                const dateValue = selected ? localDateValue(selected) : "";
+                setDate(selected);
+                setValues((previous) => ({
+                  ...previous,
+                  date: dateValue,
+                  folioNumberToken: "",
+                }));
+                setFieldErrors((previous) => ({
+                  ...previous,
+                  date: "",
+                  folioNo: "",
+                }));
+                if (selected && !folio) {
+                  void reserveRandomNumber(dateValue);
+                } else if (!selected && !folio) {
+                  reservationRequestId.current += 1;
+                  setLoadingFolioNo(false);
+                  setFolioNumber("");
+                }
+              }}
+              placeholder="DD/MM/YYYY"
+              className="!h-9 !w-full !px-3 !py-0 !text-[13px] !border-[#C5CFDB]"
+            />
             {fieldErrors.date && (
               <span className="mt-1 block text-xs text-red-600">{fieldErrors.date}</span>
             )}
           </div>
+
           <div className="md:col-span-2">
             <label className={labelClass}>Folio Type <span className="text-red-500">*</span></label>
             <SearchableDropdown

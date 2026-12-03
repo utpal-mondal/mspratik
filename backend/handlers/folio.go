@@ -22,7 +22,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-var folioNumberPattern = regexp.MustCompile(`^FOL-[0-9]{8}-[1-9][0-9]{5}$`)
+var folioNumberPattern = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 
 var (
 	errFolioNumberConflict           = errors.New("folio number is already reserved or exists")
@@ -88,7 +88,7 @@ func reserveRandomFolioNumber(db *gorm.DB, folioDate time.Time) (string, string,
 		if err != nil {
 			return "", "", err
 		}
-		folioNo := fmt.Sprintf("FOL-%s-%s", folioDate.Format("20060102"), number)
+		folioNo := number
 		token, err := generateFolioNumberReservationToken()
 		if err != nil {
 			return "", "", err
@@ -152,15 +152,12 @@ func validateFolioRequest(req *folioRequest) (time.Time, map[string]string) {
 	if req.FolioNo == "" {
 		fieldErrors["folio_no"] = "Folio number is required"
 	} else if !folioNumberPattern.MatchString(req.FolioNo) {
-		fieldErrors["folio_no"] = "Folio number must use FOL-YYYYMMDD- followed by a 6-digit number"
+		fieldErrors["folio_no"] = "Folio number must be a 6-digit number that does not start with zero"
 	}
 
 	folioDate, err := time.Parse("2006-01-02", strings.TrimSpace(req.Date))
 	if err != nil {
 		fieldErrors["date"] = "A valid date is required"
-	} else if folioNumberPattern.MatchString(req.FolioNo) &&
-		req.FolioNo[4:12] != folioDate.Format("20060102") {
-		fieldErrors["folio_no"] = "Folio number date must match the selected date"
 	}
 
 	req.FolioType = strings.TrimSpace(req.FolioType)
