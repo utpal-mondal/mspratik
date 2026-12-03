@@ -244,7 +244,6 @@ const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: numb
       } else {
         throw new Error("A folio is required to save this loading entry");
       }
-      await router.push("/cash-adv-folio");
     } catch (error) {
       if (axios.isAxiosError<{ errors?: Record<string, string>; message?: string }>(error)) {
         const fieldErrors = error.response?.data?.errors;
@@ -265,8 +264,16 @@ const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: numb
         console.error("Error saving loading entry:", error);
         toast.error("Failed to save loading entry");
       }
+      return;
     } finally {
       setSaving(false);
+    }
+
+    try {
+      await router.push("/cash-adv-folio");
+    } catch (error) {
+      console.error("Loading entry was saved, but navigation failed:", error);
+      toast.error("Loading entry was saved, but could not return to folios");
     }
   };
 
