@@ -16,6 +16,7 @@ import BrokerDetails from "./components/BrokerDetails";
 import ClientDetails from "./components/ClientDetails";
 import FolioDetails from "./components/FolioDetails";
 import GRChallanDetails from "./components/GRChallanDetails";
+import LoadingEntrySkeleton from "./components/LoadingEntrySkeleton";
 import VehicleDetails from "./components/VehicleDetails";
 import {
   calculateTotalAdvance,
@@ -293,9 +294,7 @@ const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: numb
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-20 text-sm text-[#5B6A7A]">
-              Loading folio and entry options...
-            </div>
+            <LoadingEntrySkeleton />
           ) : !folio ? (
             <div className="rounded border border-[#D5DDE6] bg-white p-6 text-sm text-[#5B6A7A]">
               Folio details could not be loaded.
