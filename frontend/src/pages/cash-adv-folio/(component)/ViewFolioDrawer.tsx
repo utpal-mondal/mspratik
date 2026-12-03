@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import { Eye, Pencil } from "lucide-react";
 import RightDrawer from "@/components/ui/RightDrawer";
 import usePermission from "@/hook/usePermission";
@@ -34,7 +33,7 @@ const formatDisplayDate = (value: string) => {
 const FolioDetail = ({ label, value }: { label: string; value: string }) => (
   <div>
     <h2 className="text-sm font-semibold text-[#5B6A7A]">{label}</h2>
-    <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-[#17222E]">{value}</p>
+    <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-[#17222E] mb-1.5">{value}</p>
   </div>
 );
 
@@ -43,7 +42,6 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
   onClose,
   onEdit,
 }) => {
-  const router = useRouter();
   const [trips, setTrips] = useState<FolioTripSummary[]>([]);
   const [loadingTrips, setLoadingTrips] = useState(false);
   const [tripLoadError, setTripLoadError] = useState("");
@@ -85,9 +83,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
   }, [folio?.id]);
 
   const handleEditTrip = (tripId: number) => {
-    setViewTripId(null);
-    onClose();
-    void router.push(`/loading-entry/edit/${tripId}`);
+    window.open(`/loading-entry/edit/${tripId}`, "_blank");
   };
 
   const handleEditFolio = () => {
@@ -106,7 +102,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
         isOpen={folio !== null}
         onClose={onClose}
         title="Folio Details"
-        width="w-full max-w-5xl"
+        width="w-full max-w-7xl"
         onEdit={folio ? handleEditFolio : undefined}
         editPermission="folio.edit"
       >
@@ -114,7 +110,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
           {folio && (
             <>
             <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-              <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 px-3 py-2.5 md:grid-cols-3 lg:grid-cols-4">
                 <FolioDetail label="Folio No" value={folio.folio_no} />
                 <FolioDetail label="Folio Date" value={formatDisplayDate(folio.date)} />
                 <FolioDetail label="Branch" value={folio.branch.name} />

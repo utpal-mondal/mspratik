@@ -403,7 +403,14 @@ const CashAdvFolioPage = () => {
                           {folio.remark || "-"}
                         </td>
                         <td className={`${tdCls} text-center font-medium`}>
-                          {folio.no_of_trips}
+                          <button
+                            type="button"
+                            onClick={() => handleViewFolio(folio)}
+                            className="cursor-pointer text-blue-600 hover:underline"
+                            title="View folio details"
+                          >
+                            {folio.no_of_trips}
+                          </button>
                         </td>
                       </tr>
                     ))
