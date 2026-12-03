@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Plus, X } from "lucide-react";
+import { Pencil, Plus, X } from "lucide-react";
 import { toast } from "react-toastify";
 import RightDrawer from "@/components/ui/RightDrawer";
 import { SearchableDropdown } from "@/components/ui/SearchableDropdown";
 import DatePicker from "@/components/ui/DatePicker";
+import usePermission from "@/hook/usePermission";
 import {
   extraFuelCashApi,
   getApiErrorMessage,
@@ -17,6 +18,7 @@ import type {
   TripLookup,
   TripLookups,
 } from "@/features/loading-entry/types";
+import EditExtraFuelCashDrawer from "./EditExtraFuelCashDrawer";
 
 type ModalMode = "entry" | "view";
 const CREATE_NEW_CHALLAN = "create-new";
@@ -94,6 +96,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
   const [trips, setTrips] = useState<FolioTripSummary[]>([]);
   const [pumps, setPumps] = useState<TripLookup[]>([]);
   const [entries, setEntries] = useState<ExtraFuelCashEntry[]>([]);
+  const [editingEntry, setEditingEntry] = useState<ExtraFuelCashEntry | null>(null);
   const [selectedTripID, setSelectedTripID] = useState("");
   const [grChallanNo, setGrChallanNo] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
@@ -104,6 +107,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
   const [cashAdvance, setCashAdvance] = useState("");
   const [remark, setRemark] = useState("");
   const grChallanInputRef = useRef<HTMLInputElement>(null);
+  const { canAccess } = usePermission();
 
   useEffect(() => setMounted(true), []);
 
@@ -120,6 +124,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
     setLoadError("");
     setTrips([]);
     setEntries([]);
+    setEditingEntry(null);
     setSelectedTripID("");
     setGrChallanNo("");
     setVehicleNumber("");
@@ -172,6 +177,16 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
       active = false;
     };
   }, [folio, isOpen, mode]);
+
+  const closeEditDrawer = useCallback(() => setEditingEntry(null), []);
+  const handleEntrySaved = useCallback((updatedEntry: ExtraFuelCashEntry) => {
+    setEntries((current) =>
+      current.map((entry) =>
+        entry.id === updatedEntry.id ? updatedEntry : entry,
+      ),
+    );
+    setEditingEntry(null);
+  }, []);
 
   if (!mounted || typeof document === "undefined") return null;
 
@@ -266,6 +281,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                 "Pump Name",
                 "Cash Advance",
                 "Remark",
+                "Action",
               ].map((heading) => (
                 <th
                   key={heading}
@@ -293,6 +309,18 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                 <td className="w-[280px] min-w-[280px] max-w-[280px] whitespace-normal px-3 py-2 text-[13px] [overflow-wrap:anywhere]">
                   {entry.remark || "-"}
                 </td>
+                <td className="whitespace-nowrap px-3 py-2 text-center">
+                  <button
+                    type="button"
+                    hidden={!canAccess("folio.edit")}
+                    onClick={() => setEditingEntry(entry)}
+                    aria-label={`Edit extra fuel and cash entry ${entry.gr_challan_no}`}
+                    title="Edit"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded text-[#4D6178] hover:bg-[#E9EFF6] hover:text-[#0F2A47]"
+                  >
+                    <Pencil size={15} />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -301,25 +329,32 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
     );
 
   const drawer = (
-    <RightDrawer
-      isOpen={mode === "view" && isOpen && folio !== null}
-      onClose={onClose}
-      title="Extra Fuel & Cash Details"
-      width="w-full max-w-7xl"
-    >
-      {mode === "view" && folio && (
-        <div className="space-y-3 p-3">
-          {folioDetails}
-          {loading ? (
-            <div className="py-10 text-center text-sm text-[#5B6A7A]">Loading...</div>
-          ) : loadError ? (
-            <div className="py-8 text-center text-sm text-red-600">{loadError}</div>
-          ) : (
-            entriesView
-          )}
-        </div>
-      )}
-    </RightDrawer>
+    <>
+      <RightDrawer
+        isOpen={mode === "view" && isOpen && folio !== null}
+        onClose={onClose}
+        title="Extra Fuel & Cash Details"
+        width="w-full max-w-7xl"
+      >
+        {mode === "view" && folio && (
+          <div className="space-y-3 p-3">
+            {folioDetails}
+            {loading ? (
+              <div className="py-10 text-center text-sm text-[#5B6A7A]">Loading...</div>
+            ) : loadError ? (
+              <div className="py-8 text-center text-sm text-red-600">{loadError}</div>
+            ) : (
+              entriesView
+            )}
+          </div>
+        )}
+      </RightDrawer>
+      <EditExtraFuelCashDrawer
+        entry={editingEntry}
+        onClose={closeEditDrawer}
+        onSaved={handleEntrySaved}
+      />
+    </>
   );
 
   const entryModal =

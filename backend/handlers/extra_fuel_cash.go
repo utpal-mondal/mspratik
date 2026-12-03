@@ -232,3 +232,104 @@ func CreateFolioExtraFuelCashEntry(c *fiber.Ctx, db *gorm.DB) error {
 		"status": "success", "data": entry,
 	})
 }
+
+func UpdateFolioExtraFuelCashEntry(c *fiber.Ctx, db *gorm.DB) error {
+	folioID, err := strconv.ParseUint(c.Params("folioId"), 10, 64)
+	if err != nil || folioID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid folio id",
+		})
+	}
+	entryID, err := strconv.ParseUint(c.Params("entryId"), 10, 64)
+	if err != nil || entryID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid extra fuel and cash entry id",
+		})
+	}
+
+	var entry models.ExtraFuelCashEntry
+	if err := db.Where("folio_id = ?", folioID).First(&entry, entryID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"status": "fail", "message": "Extra fuel and cash entry not found",
+			})
+		}
+		log.Printf("Failed to load extra fuel/cash entry %d: %v", entryID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to load extra fuel and cash entry",
+		})
+	}
+
+	var req extraFuelCashRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "message": "Invalid request body",
+		})
+	}
+	entryDate, fieldErrors := validateExtraFuelCashRequest(&req)
+	if len(fieldErrors) > 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"status": "fail", "errors": fieldErrors,
+		})
+	}
+
+	var vehicleID *uint
+	if req.TripID != nil {
+		var trip models.Trip
+		if err := db.Select("id", "folio_id", "vehicle_id").Where("folio_id = ?", folioID).
+			First(&trip, *req.TripID).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+					"status": "fail", "errors": fiber.Map{"trip_id": "Selected challan does not belong to this folio"},
+				})
+			}
+			log.Printf("Failed to validate trip %d for extra fuel/cash entry %d: %v", *req.TripID, entryID, err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"status": "fail", "message": "Failed to validate selected challan",
+			})
+		}
+		vehicleID = trip.VehicleID
+	}
+
+	if req.PumpID != nil {
+		var pumpCount int64
+		pumpQuery := db.Model(&models.Pump{}).Where("id = ?", *req.PumpID)
+		authUser, ok := getAuthUser(c)
+		if !ok {
+			return fiber.NewError(fiber.StatusForbidden, "Access denied")
+		}
+		if authUser.CompanyID != nil {
+			pumpQuery = pumpQuery.Where("company_id = ?", *authUser.CompanyID)
+		}
+		if err := pumpQuery.Count(&pumpCount).Error; err != nil {
+			log.Printf("Failed to validate pump %d for extra fuel/cash entry %d: %v", *req.PumpID, entryID, err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"status": "fail", "message": "Failed to validate selected pump",
+			})
+		}
+		if pumpCount == 0 {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"status": "fail", "errors": fiber.Map{"pump_id": "Selected pump was not found"},
+			})
+		}
+	}
+
+	entry.TripID = req.TripID
+	entry.GRChallanNo = req.GRChallanNo
+	entry.Date = entryDate
+	entry.FuelQty = req.FuelQty
+	entry.FuelAdvance = req.FuelAdvance
+	entry.PumpID = req.PumpID
+	entry.VehicleNumber = req.VehicleNumber
+	entry.VehicleID = vehicleID
+	entry.CashAdvance = req.CashAdvance
+	entry.Remark = req.Remark
+	if err := db.Save(&entry).Error; err != nil {
+		log.Printf("Failed to update extra fuel/cash entry %d: %v", entryID, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"status": "fail", "message": "Failed to update extra fuel and cash entry",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"status": "success", "data": entry})
+}

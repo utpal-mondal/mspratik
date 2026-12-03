@@ -1531,6 +1531,17 @@ export const extraFuelCashApi = {
     const response = await api.post(`/folios/${folioId}/extra-fuel-cash`, data);
     return response.data;
   },
+  updateEntry: async (
+    folioId: number,
+    entryId: number,
+    data: ExtraFuelCashInput,
+  ) => {
+    const response = await api.put(
+      `/folios/${folioId}/extra-fuel-cash/${entryId}`,
+      data,
+    );
+    return response.data;
+  },
 };
 
 export const purchaseApi = {
