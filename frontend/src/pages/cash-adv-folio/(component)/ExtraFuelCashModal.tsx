@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { toast } from "react-toastify";
+import RightDrawer from "@/components/ui/RightDrawer";
 import { SearchableDropdown } from "@/components/ui/SearchableDropdown";
+import DatePicker from "@/components/ui/DatePicker";
 import {
   extraFuelCashApi,
   getApiErrorMessage,
@@ -58,7 +60,7 @@ const formatAmount = (value: number | null | undefined) =>
 
 const inputClass =
   "h-9 w-full rounded border border-[#C5CFDB] bg-white px-3 text-[13px] text-[#17222E] outline-none transition focus:border-[#0F2A47] focus:ring-2 focus:ring-[#0F2A47]/10";
-const labelClass = "mb-1 block text-[13px] font-semibold text-[#3B4957]";
+const labelClass = "mb-0.5 block text-[13px] font-semibold text-[#5B6A7A]";
 
 const Detail = ({ label, value }: { label: string; value: string | number }) => (
   <div className="min-w-0">
@@ -163,7 +165,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
     };
   }, [folio, isOpen, mode]);
 
-  if (!mounted || typeof document === "undefined" || !isOpen || !folio) return null;
+  if (!mounted || typeof document === "undefined") return null;
 
   const selectedTrip =
     trips.find((trip) => String(trip.id) === selectedTripID) || null;
@@ -177,8 +179,11 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
   }));
   const selectedPump =
     pumpOptions.find((option) => option.value === pumpID) || null;
+  const selectedTripOption =
+    tripOptions.find((option) => option.value === selectedTripID) || null;
 
   const handleSave = async () => {
+    if (!folio) return;
     if (!selectedTrip && !grChallanNo.trim()) {
       toast.error("GR/Challan No is required when no challan is selected");
       return;
@@ -214,11 +219,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
         remark,
       });
       toast.success("Extra fuel and cash entry saved");
-      setFuelQty("");
-      setFuelAdvance("");
-      setPumpID("");
-      setCashAdvance("");
-      setRemark("");
+      onClose();
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -230,22 +231,93 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
     }
   };
 
-  const folioDetails = (
-    <section className="rounded-md border border-[#D5DDE6] bg-[#F8FAFC] p-3">
-      <h4 className="mb-3 text-sm font-semibold text-[#0F2A47]">Folio Details</h4>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+  const folioDetails = folio ? (
+    <section className="rounded-md border border-[#D5DDE6] bg-[#F8FAFC] p-2.5">
+      <h4 className="mb-2 text-sm font-semibold text-[#0F2A47]">Folio Details</h4>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Detail label="Folio No" value={folio.folio_no} />
         <Detail label="Date" value={formatDate(folio.date)} />
         <Detail label="Advance Amount" value={formatAmount(folio.amount)} />
         <Detail label="Branch" value={folio.branch?.name || "-"} />
       </div>
     </section>
+  ) : null;
+
+  const entriesView =
+    entries.length === 0 ? (
+      <div className="py-10 text-center text-sm text-[#5B6A7A]">
+        No extra fuel and cash entries found for this folio.
+      </div>
+    ) : (
+      <div className="overflow-x-auto rounded-md border border-[#D5DDE6]">
+        <table className="w-full min-w-[1050px] border-collapse text-left">
+          <thead className="bg-[#F8FAFC]">
+            <tr className="border-b border-[#D5DDE6]">
+              {[
+                "Entry Date",
+                "GR/Challan No",
+                "Vehicle No",
+                "Fuel Qty",
+                "Fuel Advance",
+                "Pump Name",
+                "Cash Advance",
+                "Remark",
+              ].map((heading) => (
+                <th
+                  key={heading}
+                  className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-[#5B6A7A]"
+                >
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr key={entry.id} className="border-b border-[#EDF1F6] last:border-0">
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatDate(entry.date)}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px] font-medium">{entry.gr_challan_no || "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.vehicle_number || "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.fuel_qty ?? "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.fuel_advance)}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.pump_name || "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.cash_advance)}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.remark || "-"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+
+  const drawer = (
+    <RightDrawer
+      isOpen={mode === "view" && isOpen && folio !== null}
+      onClose={onClose}
+      title="Extra Fuel & Cash Details"
+      width="w-full max-w-7xl"
+    >
+      {mode === "view" && folio && (
+        <div className="space-y-3 p-3">
+          {folioDetails}
+          {loading ? (
+            <div className="py-10 text-center text-sm text-[#5B6A7A]">Loading...</div>
+          ) : loadError ? (
+            <div className="py-8 text-center text-sm text-red-600">{loadError}</div>
+          ) : (
+            entriesView
+          )}
+        </div>
+      )}
+    </RightDrawer>
   );
 
-  return createPortal(
+  const entryModal =
+    mode === "entry" && isOpen && folio
+      ? createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-md bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#D5DDE6] bg-white px-4 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#D5DDE6] bg-white px-4 py-2.5">
           <h3 className="text-base font-semibold text-[#0F2A47]">
             {mode === "entry" ? "Extra Fuel & Cash Entry" : "Extra Fuel & Cash Details"}
           </h3>
@@ -259,51 +331,48 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 p-4">
+        <div className="space-y-3 p-3">
           {folioDetails}
           {loading ? (
             <div className="py-10 text-center text-sm text-[#5B6A7A]">Loading...</div>
           ) : loadError ? (
             <div className="py-8 text-center text-sm text-red-600">{loadError}</div>
-          ) : mode === "entry" ? (
+          ) : (
             <>
-              <section className="space-y-3 rounded-md border border-[#D5DDE6] p-3">
-                <h4 className="text-sm font-semibold text-[#0F2A47]">Select Existing Challan From Load Entry</h4>
-                <div>
-                  <label className={labelClass}>
-                    Choose Existing GR/Challan
-                  </label>
-                  <select
-                    value={selectedTripID}
-                    onChange={(event) => {
-                      const tripID = event.target.value;
-                      const trip = trips.find((option) => String(option.id) === tripID);
-                      setSelectedTripID(tripID);
+              <section className="rounded-md border border-[#D5DDE6] p-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h4 className="shrink-0 text-sm font-semibold text-[#0F2A47]">Select Existing Challan From Load Entry</h4>
+                  <SearchableDropdown
+                    options={tripOptions}
+                    value={selectedTripOption}
+                    onChange={(option) => {
+                      const trip = trips.find(
+                        (entry) => String(entry.id) === option?.value,
+                      );
+                      setSelectedTripID(option?.value || "");
                       setVehicleNumber(trip?.vehicle_number || "");
                       setFuelQty(trip?.fuel_qty == null ? "" : String(trip.fuel_qty));
                     }}
-                    className={inputClass}
-                  >
-                    <option value="">Select GR/Challan</option>
-                    {tripOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  {trips.length === 0 && (
-                    <p className="mt-1 text-xs text-[#687787]">
+                    placeholder="Select GR/Challan"
+                    searchPlaceholder="Search GR/Challan..."
+                    labelKey="value"
+                    displayKey="label"
+                    className="w-full min-w-[240px] md:w-80"
+                    buttonClassName="!h-9 !rounded !border-[#C5CFDB] !px-3 !text-[13px]"
+                  />
+                  {/* {trips.length === 0 && (
+                    <p className="text-xs text-[#687787]">
                       This folio has no loading entries to select.
                     </p>
-                  )}
+                  )} */}
                 </div>
               </section>
 
-              <section className="rounded-md border border-[#D5DDE6] p-3">
-                <h4 className="mb-3 text-sm font-semibold text-[#0F2A47]">
+              <section className="rounded-md border border-[#D5DDE6] p-2.5">
+                <h4 className="mb-2 text-sm font-semibold text-[#0F2A47]">
                   Extra Fuel & Cash Details
                 </h4>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
                   <div>
                     <label className={labelClass}>
                       GR/Challan No
@@ -328,11 +397,12 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                     <label className={labelClass}>
                       Date <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(event) => setDate(event.target.value)}
-                      className={inputClass}
+                    <DatePicker
+                      value={date ? new Date(`${date}T12:00:00`) : null}
+                      onChange={(selected) =>
+                        setDate(selected ? localDateValue(selected) : "")
+                      }
+                      className="!h-9 !rounded !px-3 !py-1 !text-[13px]"
                     />
                   </div>
                   <div>
@@ -380,6 +450,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                       labelKey="value"
                       displayKey="label"
                       className="w-full"
+                      menuClassName="!bottom-full !mt-0 mb-1"
                       buttonClassName="!h-9 !rounded !border-[#C5CFDB] !text-[13px]"
                     />
                   </div>
@@ -395,14 +466,14 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                       className={inputClass}
                     />
                   </div>
-                  <div>
+                  <div className="md:col-span-4">
                     <label className={labelClass}>Remark</label>
-                    <input
-                      type="text"
+                    <textarea
+                      rows={2}
                       value={remark}
                       onChange={(event) => setRemark(event.target.value)}
                       placeholder="Enter Remark"
-                      className={inputClass}
+                      className={`${inputClass} !h-14 resize-none pt-2`}
                     />
                   </div>
                 </div>
@@ -426,55 +497,19 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                 </button>
               </div>
             </>
-          ) : entries.length === 0 ? (
-            <div className="py-10 text-center text-sm text-[#5B6A7A]">
-              No extra fuel and cash entries found for this folio.
-            </div>
-          ) : (
-            <div className="overflow-x-auto rounded-md border border-[#D5DDE6]">
-              <table className="w-full min-w-[1050px] border-collapse text-left">
-                <thead className="bg-[#F8FAFC]">
-                  <tr className="border-b border-[#D5DDE6]">
-                    {[
-                      "Entry Date",
-                      "GR/Challan No",
-                      "Vehicle No",
-                      "Fuel Qty",
-                      "Fuel Advance",
-                      "Pump Name",
-                      "Cash Advance",
-                      "Remark",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-[#5B6A7A]"
-                      >
-                        {heading}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((entry) => (
-                    <tr key={entry.id} className="border-b border-[#EDF1F6] last:border-0">
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatDate(entry.date)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px] font-medium">{entry.gr_challan_no || "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.vehicle_number || "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.fuel_qty ?? "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.fuel_advance)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.pump_name || "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.cash_advance)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.remark || "-"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           )}
         </div>
       </div>
     </div>,
     document.body,
+  )
+      : null;
+
+  return (
+    <>
+      {drawer}
+      {entryModal}
+    </>
   );
 };
 

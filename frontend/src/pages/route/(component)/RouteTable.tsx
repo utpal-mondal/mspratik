@@ -13,9 +13,11 @@ const thBase =
   "bg-slate-200 text-gray-500 text-left px-4 py-3.5 text-xs font-semibold tracking-[0.07em] uppercase whitespace-nowrap";
 const tdBase =
   "px-4 py-3 border-b border-[#E6EBF1] text-[13px] font-medium text-gray-800 whitespace-nowrap";
+const tdWrap =
+  "px-4 py-3 border-b border-[#E6EBF1] text-[13px] font-medium text-gray-800 break-words";
 
 const PointCell = ({ name, lat, long }: { name?: string; lat?: string; long?: string }) => (
-  <div className="flex flex-col gap-0.5">
+  <div className="flex max-w-[220px] flex-col gap-0.5">
     <span className="font-medium text-[#17222E] capitalize">{name || "-"}</span>
   </div>
 );
@@ -119,12 +121,12 @@ const RouteTable: React.FC<RouteTableProps> = ({
                     {route.route_name || `Route #${route.id}`}
                   </span>
                 </td>
-                <td className={tdBase}>
+                <td className={`${tdWrap} w-56 align-top`}>
                   <PointCell
                     name={route.start_name}
                   />
                 </td>
-                <td className={tdBase}>
+                <td className={`${tdWrap} w-56 align-top`}>
                   <PointCell
                     name={route.end_name}
                   />
