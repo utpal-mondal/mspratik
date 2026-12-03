@@ -7,8 +7,8 @@ const Loader = () => {
       <Image
         src="/images/pratik-transport-logo.png"
         alt="Pratik Transport Logo"
-        width={140}
-        height={140}
+        width={200}
+        height={61}
         priority
         className={styles.logo}
       />

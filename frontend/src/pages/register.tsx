@@ -699,7 +699,7 @@ const RegisterPage = () => {
             <img
               src="/images/pratik-transport-logo.png"
               alt="pratik-transport-logo"
-              className="w-full h-full object-contain"
+              className="w-full h-auto object-contain"
             />
           </div>
         </div>
