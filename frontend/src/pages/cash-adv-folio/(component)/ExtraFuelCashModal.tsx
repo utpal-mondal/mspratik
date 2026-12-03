@@ -262,7 +262,11 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
               ].map((heading) => (
                 <th
                   key={heading}
-                  className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-[#5B6A7A]"
+                  className={`px-3 py-2 text-xs font-semibold text-[#5B6A7A] ${
+                    heading === "Remark"
+                      ? "w-[280px] min-w-[280px] max-w-[280px] whitespace-normal"
+                      : "whitespace-nowrap"
+                  }`}
                 >
                   {heading}
                 </th>
@@ -279,7 +283,9 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                 <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.fuel_advance)}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.pump_name || "-"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-[13px]">{formatAmount(entry.cash_advance)}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-[13px]">{entry.remark || "-"}</td>
+                <td className="w-[280px] min-w-[280px] max-w-[280px] whitespace-normal px-3 py-2 text-[13px] [overflow-wrap:anywhere]">
+                  {entry.remark || "-"}
+                </td>
               </tr>
             ))}
           </tbody>
