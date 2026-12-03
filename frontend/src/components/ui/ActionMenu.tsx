@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MoreHorizontal, Loader2 } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -27,6 +27,7 @@ interface ActionsMenuProps {
   items: ActionMenuItem[];
   onAction?: (item: ActionMenuItem) => void;
   buttonLabel?: string;
+  buttonText?: string;
   portal?: boolean;
 }
 
@@ -34,6 +35,7 @@ export default function ActionsMenu({
   items,
   onAction,
   buttonLabel = "Actions",
+  buttonText,
   portal = false,
 }: ActionsMenuProps) {
   const [open, setOpen] = useState(false);
@@ -220,16 +222,18 @@ export default function ActionsMenu({
         onClick={toggleMenu}
         aria-label={buttonLabel}
         aria-expanded={open}
-        className="
-          inline-flex h-7 w-7 items-center justify-center
-          rounded-md border border-slate-200/70
-          bg-white text-slate-500
-          transition-colors
-          hover:bg-slate-50 hover:text-slate-700
-          focus:outline-none focus:ring-2 focus:ring-slate-200
-        "
+        className={`inline-flex h-7 items-center justify-center rounded-md border border-slate-200/70 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-200 ${
+          buttonText ? "gap-1 px-2 text-[11px] font-medium" : "w-7"
+        }`}
       >
-        <MoreHorizontal size={16} />
+        {buttonText ? (
+          <>
+            <span>{buttonText}</span>
+            <ChevronDown size={14} />
+          </>
+        ) : (
+          <MoreHorizontal size={16} />
+        )}
       </button>
 
       {menuContent &&

@@ -343,6 +343,7 @@ const CashAdvFolioPage = () => {
                         <td className={`${tdCls} relative`}>
                           <ActionMenu
                             buttonLabel={`Folio actions for ${folio.folio_no}`}
+                            buttonText="Action"
                             items={[
                               {
                                 label: "View",
