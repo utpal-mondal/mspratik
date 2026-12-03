@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -103,8 +103,15 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
   const [pumpID, setPumpID] = useState("");
   const [cashAdvance, setCashAdvance] = useState("");
   const [remark, setRemark] = useState("");
+  const grChallanInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (selectedTripID === CREATE_NEW_CHALLAN) {
+      grChallanInputRef.current?.focus();
+    }
+  }, [selectedTripID]);
 
   useEffect(() => {
     if (!isOpen || !folio) return;
@@ -395,10 +402,11 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                       value={grChallanNo}
                       required={isCreateNewChallan}
                       disabled={!isCreateNewChallan}
+                      ref={grChallanInputRef}
                       maxLength={100}
                       onChange={(event) => setGrChallanNo(event.target.value)}
                       placeholder="Enter GR/Challan No"
-                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]`}
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-[#6B7280]`}
                     />
                     {isCreateNewChallan && (
                       <p className="mt-1 text-xs text-[#687787]">
