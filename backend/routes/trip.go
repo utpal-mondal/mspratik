@@ -21,6 +21,12 @@ func SetupTripRoutes(api fiber.Router, db *gorm.DB) {
 	})
 
 	folios := api.Group("/folios", middleware.AuthMiddleware(db))
+	folios.Get("/:folioId/extra-fuel-cash", middleware.RequireResourcePermission("folio", "view"), func(c *fiber.Ctx) error {
+		return handlers.GetFolioExtraFuelCashEntries(c, db)
+	})
+	folios.Post("/:folioId/extra-fuel-cash", middleware.RequireResourcePermission("folio", "edit"), func(c *fiber.Ctx) error {
+		return handlers.CreateFolioExtraFuelCashEntry(c, db)
+	})
 	folios.Get("/:folioId/trips", middleware.RequireResourcePermission("folio", "view"), func(c *fiber.Ctx) error {
 		return handlers.GetFolioTrips(c, db)
 	})

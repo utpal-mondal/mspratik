@@ -1348,6 +1348,38 @@ export interface FolioTripSummary {
   unloading_point_name: string;
   vehicle_number: string;
   vehicle_rc_no: string;
+  vehicle_type: string;
+  wheel: number | null;
+  vehicle_id: number | null;
+  fuel_qty: number | null;
+}
+
+export interface ExtraFuelCashEntry {
+  id: number;
+  folio_id: number;
+  trip_id: number | null;
+  gr_challan_no: string;
+  date: string;
+  vehicle_number: string;
+  fuel_qty: number | null;
+  fuel_advance: number | null;
+  pump_id: number | null;
+  pump_name: string;
+  cash_advance: number | null;
+  remark: string;
+  created_at: string;
+}
+
+export interface ExtraFuelCashInput {
+  trip_id: number | null;
+  gr_challan_no: string;
+  date: string;
+  vehicle_number: string;
+  fuel_qty: number | null;
+  fuel_advance: number | null;
+  pump_id: number | null;
+  cash_advance: number | null;
+  remark: string;
 }
 
 export interface FolioData {
@@ -1486,6 +1518,17 @@ export const tripApi = {
   },
   updateTrip: async (tripId: number, data: TripInput) => {
     const response = await api.put(`/trips/${tripId}`, data);
+    return response.data;
+  },
+};
+
+export const extraFuelCashApi = {
+  getFolioEntries: async (folioId: number) => {
+    const response = await api.get(`/folios/${folioId}/extra-fuel-cash`);
+    return response.data;
+  },
+  createEntry: async (folioId: number, data: ExtraFuelCashInput) => {
+    const response = await api.post(`/folios/${folioId}/extra-fuel-cash`, data);
     return response.data;
   },
 };

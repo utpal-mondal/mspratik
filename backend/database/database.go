@@ -45,6 +45,9 @@ func Init() (*gorm.DB, error) {
 	if err := DB.AutoMigrate(&models.FolioNumberReservation{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate folio number reservations table: %w", err)
 	}
+	if err := DB.AutoMigrate(&models.ExtraFuelCashEntry{}); err != nil {
+		return nil, fmt.Errorf("failed to migrate extra fuel and cash entries table: %w", err)
+	}
 	if err := DB.AutoMigrate(&models.GPS{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate GPS table: %w", err)
 	}

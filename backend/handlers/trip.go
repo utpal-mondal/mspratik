@@ -76,6 +76,10 @@ type folioTripSummary struct {
 	UnloadingPointName string    `json:"unloading_point_name"`
 	VehicleNumber      string    `json:"vehicle_number"`
 	VehicleRCNo        string    `json:"vehicle_rc_no"`
+	VehicleType        string    `json:"vehicle_type"`
+	Wheel              *int      `json:"wheel"`
+	VehicleID          *uint     `json:"vehicle_id"`
+	FuelQty            *float64  `json:"fuel_qty"`
 }
 
 func validateTripRequest(req *tripRequest) (time.Time, map[string]string) {
@@ -327,7 +331,8 @@ func GetFolioTrips(c *fiber.Ctx, db *gorm.DB) error {
 			COALESCE(loading_point.name, '') AS loading_point_name,
 			COALESCE(unloading_point.name, '') AS unloading_point_name,
 			COALESCE(vehicles.vehicle_number, '') AS vehicle_number,
-			COALESCE(trip.vehicle_rc_no, '') AS vehicle_rc_no
+			COALESCE(NULLIF(trip.vehicle_rc_no, ''), vehicles.rc_number, '') AS vehicle_rc_no,
+			COALESCE(trip.vehicle_type, '') AS vehicle_type, trip.wheel, trip.vehicle_id, trip.fuel_qty
 		`).
 		Joins("LEFT JOIN products ON products.id = trip.product_id").
 		Joins("LEFT JOIN loading_point ON loading_point.id = trip.loading_point_id").

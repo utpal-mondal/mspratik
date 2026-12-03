@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { Eye, Pencil, Plus, Trash2, Truck } from "lucide-react";
+import { Banknote, Eye, List, Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import withAuth from "../../components/withAuth";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
@@ -22,6 +22,7 @@ import CreateFolioModal, {
 } from "./(component)/CreateFolioModal";
 import FilterSection from "./(component)/FilterSection";
 import ViewFolioDrawer from "./(component)/ViewFolioDrawer";
+import ExtraFuelCashModal from "./(component)/ExtraFuelCashModal";
 
 const last30Days = (): DateRange => {
   const endDate = new Date();
@@ -70,6 +71,8 @@ const CashAdvFolioPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewTarget, setViewTarget] = useState<FolioData | null>(null);
   const [editTarget, setEditTarget] = useState<FolioData | null>(null);
+  const [extraFuelCashTarget, setExtraFuelCashTarget] = useState<FolioData | null>(null);
+  const [extraFuelCashMode, setExtraFuelCashMode] = useState<"entry" | "view">("entry");
   const [deleteTarget, setDeleteTarget] = useState<FolioData | null>(null);
   const [deleting, setDeleting] = useState(false);
   const requestId = useRef(0);
@@ -360,6 +363,24 @@ const CashAdvFolioPage = () => {
                                 onClick: () => void router.push(`/loading-entry/${folio.id}`),
                               },
                               {
+                                label: "Extra Fuel & Cash Entry",
+                                icon: Banknote,
+                                permission: "folio.edit",
+                                onClick: () => {
+                                  setExtraFuelCashMode("entry");
+                                  setExtraFuelCashTarget(folio);
+                                },
+                              },
+                              {
+                                label: "Extra Fuel & Cash View",
+                                icon: List,
+                                permission: "folio.view",
+                                onClick: () => {
+                                  setExtraFuelCashMode("view");
+                                  setExtraFuelCashTarget(folio);
+                                },
+                              },
+                              {
                                 label: "Delete",
                                 icon: Trash2,
                                 permission: "folio.delete",
@@ -411,6 +432,13 @@ const CashAdvFolioPage = () => {
         folio={viewTarget}
         onClose={() => setViewTarget(null)}
         onEdit={handleEditFolio}
+      />
+
+      <ExtraFuelCashModal
+        isOpen={extraFuelCashTarget !== null}
+        mode={extraFuelCashMode}
+        folio={extraFuelCashTarget}
+        onClose={() => setExtraFuelCashTarget(null)}
       />
 
       <DeleteConfirmationModal
