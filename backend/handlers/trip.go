@@ -459,7 +459,7 @@ func UpdateTrip(c *fiber.Ctx, db *gorm.DB) error {
 			"status": "fail", "message": "Failed to update loading entry",
 		})
 	}
-	return c.JSON(fiber.Map{"status": "success", "data": trip})
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"status": "success", "data": trip})
 }
 
 func tripFromRequest(req *tripRequest, tripDate time.Time, folioID uint) models.Trip {
