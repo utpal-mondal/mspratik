@@ -205,7 +205,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
         className={`fixed top-0 left-0 z-50 h-screen bg-white border-r border-cream-300 flex flex-col transition-all duration-300 print:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 ${isCollapsed ? "w-20" : "w-64"}`}
       >
         <div
-          className={`p-3 border-b border-cream-200 bg-gradient-to-br from-cream-50 to-white transition-all duration-300 ${isCollapsed ? "px-4" : "px-6"}`}
+          className={`p-[12px] border-b border-cream-200 bg-gradient-to-br from-cream-50 to-white transition-all duration-300 ${isCollapsed ? "px-4" : "px-6"}`}
         >
           <div
             className={`flex items-center ${isCollapsed ? "justify-center" : "justify-between"}`}
