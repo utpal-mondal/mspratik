@@ -139,7 +139,7 @@ const CompanyDetailsPage = () => {
 
   if (loading) {
     return (
-      <main className="flex-1 p-4 md:p-8 flex items-center justify-center">
+      <main className="flex-1 p-2 md:p-8 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading company details...</p>
       </main>
     );
@@ -179,13 +179,13 @@ const CompanyDetailsPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Building2 size={20} className="text-gray-500" />
                   Company Information
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label className="block text-[15px] font-medium text-gray-700 mb-2">
@@ -288,13 +288,13 @@ const CompanyDetailsPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <MapPin size={20} className="text-gray-500" />
                   Address
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label className="block text-[15px] font-medium text-gray-700 mb-2">Address</label>
@@ -361,13 +361,13 @@ const CompanyDetailsPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Phone size={20} className="text-gray-500" />
                   Contact Person
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label className="block text-[15px] font-medium text-gray-700 mb-2">Contact Name</label>
@@ -404,13 +404,13 @@ const CompanyDetailsPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Globe size={20} className="text-gray-500" />
                   Remarks
                 </h2>
               </div>
-              <div className="p-6 space-y-5">
+              <div className="p-4 sm:p-6 space-y-5">
                 <div>
                   <label className="block text-[15px] font-medium text-gray-700 mb-2">Remarks</label>
                   <textarea

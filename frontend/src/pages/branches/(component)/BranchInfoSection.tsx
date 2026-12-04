@@ -75,7 +75,7 @@ const BranchInfoSection: React.FC<BranchInfoSectionProps> = ({
             )}
           </label>
         ))}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label>
             <span className="mb-1.5 block text-[15px] font-medium text-gray-700">Latitude</span>
             <input

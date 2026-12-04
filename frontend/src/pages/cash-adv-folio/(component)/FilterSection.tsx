@@ -21,8 +21,8 @@ const FilterSection: React.FC<FilterSectionProps> = ({
   onDateRangeChange,
 }) => {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="w-full sm:w-80">
+    <div className="flex w-full min-w-0 flex-wrap items-end gap-3 sm:w-auto">
+      <div className="w-full min-w-0 sm:w-80">
         <label className={labelClass}>Date</label>
         <DateRangePicker
           value={dateRange}
@@ -33,7 +33,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
         />
       </div>
 
-      <div className="w-full sm:w-72">
+      <div className="w-full min-w-0 sm:w-72">
         <label className={labelClass}>Search</label>
         <div className="relative">
           <Search

@@ -28,9 +28,11 @@ const Detail = ({
   value: string;
   valueClassName?: string;
 }) => (
-  <div>
+  <div className="min-w-0">
     <h2 className="text-sm font-semibold text-[#5B6A7A]">{label}</h2>
-    <p className={`mt-0.5 whitespace-pre-wrap text-[13px] ${valueClassName}`}>{value}</p>
+    <p className={`mt-0.5 break-words whitespace-pre-wrap text-[13px] ${valueClassName}`}>
+      {value}
+    </p>
   </div>
 );
 
@@ -53,7 +55,7 @@ const GPSViewDrawer: React.FC<GPSViewDrawerProps> = ({ record, onClose, onEdit }
       <div className="p-3">
         {record && (
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-            <div className="grid grid-cols-1 gap-3 px-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 px-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
               <Detail label="GPS ID" value={record.gps_id} />
               <Detail label="Activation Date" value={formatDate(record.activation_date)} />
               <Detail label="Vendor" value={record.vendor || "-"} />

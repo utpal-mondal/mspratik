@@ -108,13 +108,13 @@ export default function RightDrawer({
         `}
       >
         {/* Drawer Header */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-gray-200 px-5">
-          <div className="flex min-w-0 items-center gap-8">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <button
               type="button"
               onClick={onClose}
               className="
-                -ml-5 flex items-center justify-center
+                -ml-2 sm:-ml-3 flex shrink-0 items-center justify-center
                 rounded-md p-1.5
                 text-gray-400
                 transition-colors duration-200

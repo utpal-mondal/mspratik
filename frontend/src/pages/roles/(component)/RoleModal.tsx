@@ -78,13 +78,13 @@ const RoleModal: React.FC<RoleModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
           <h2 className="text-xl font-bold text-gray-800">
             {editingRole ? 'Edit Role' : 'Add New Role'}
           </h2>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
           <div className="mb-6">
             <label htmlFor="roleName" className="block text-[15px] font-medium text-gray-700 mb-2">Role Name</label>
             <input
@@ -150,7 +150,7 @@ const RoleModal: React.FC<RoleModalProps> = ({
           )) : null}
         </div>
 
-        <div className="p-6 border-t border-gray-200 flex justify-end space-x-3">
+        <div className="p-4 sm:p-6 border-t border-gray-200 flex justify-end space-x-3">
           <button
             onClick={onClose}
             disabled={isLoading}

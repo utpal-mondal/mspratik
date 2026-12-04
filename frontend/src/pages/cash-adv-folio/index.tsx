@@ -259,8 +259,8 @@ const CashAdvFolioPage = () => {
         <meta name="description" content="Cash advance folio" />
       </Head>
 
-      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-6 py-10 text-[#17222E] md:px-8 md:py-12">
-        <div className="mx-auto flex flex-col gap-7">
+      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-2 py-6 sm:px-6 sm:py-10 text-[#17222E] md:px-8 md:py-12">
+        <div className="mx-auto flex min-w-0 flex-col gap-5 sm:gap-7">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex flex-col gap-2">
               <h1 className="m-0 text-[24px] font-semibold leading-[1.2] text-[#0F2A47]">
@@ -287,7 +287,7 @@ const CashAdvFolioPage = () => {
           </div>
 
           <div className="rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-            <div className="relative z-20 flex flex-wrap items-end justify-between gap-3 rounded-t-md border-b border-[#D5DDE6] px-6 py-4">
+            <div className="relative z-20 flex min-w-0 flex-wrap items-end justify-between gap-3 rounded-t-md border-b border-[#D5DDE6] px-2 py-4 sm:px-6">
               <div className="flex items-baseline gap-2">
                 <div className="text-base font-semibold text-[#0F2A47]">Folio List</div>
                 {/* <div className="text-[13px] text-[#5B6A7A]">({total})</div> */}

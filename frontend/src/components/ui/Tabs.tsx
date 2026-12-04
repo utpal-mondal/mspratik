@@ -37,7 +37,7 @@ const Tabs: React.FC<TabsProps> = ({
               type="button"
               disabled={isDisabled}
               onClick={() => onChange(tab.id)}
-              className={`group relative flex items-center gap-2 whitespace-nowrap border-b-2 px-6 py-3 text-sm font-medium transition-all duration-200
+              className={`group relative flex items-center gap-2 whitespace-nowrap border-b-2 px-3 sm:px-6 py-3 text-sm font-medium transition-all duration-200
 
                 ${
                   isActive

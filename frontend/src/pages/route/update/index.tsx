@@ -178,7 +178,7 @@ const RouteUpdatePage = () => {
       </Head>
 
       <div
-        className="min-h-screen bg-[#F2F5F9] px-6 pt-6 pb-8 md:px-8 text-[#17222E]"
+        className="min-h-screen bg-[#F2F5F9] px-2 pt-6 pb-8 sm:px-6 md:px-8 text-[#17222E]"
        
       >
         <div className=" mx-auto flex flex-col gap-4">

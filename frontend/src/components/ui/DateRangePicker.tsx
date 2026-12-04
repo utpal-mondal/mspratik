@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -165,6 +166,8 @@ export default function DateRangePicker({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelShift, setPanelShift] = useState(0);
 
   const commit = useCallback(
     (range: DateRange | null) => {
@@ -229,6 +232,34 @@ export default function DateRangePicker({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open, closePanel]);
+
+  /* Keep the popover inside the viewport on every screen size by measuring
+     it and shifting it horizontally, instead of relying on fixed offsets. */
+  useLayoutEffect(() => {
+    if (!open) {
+      setPanelShift(0);
+      return;
+    }
+    const reposition = () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const margin = 8;
+      const viewportWidth = document.documentElement.clientWidth;
+      const rect = panel.getBoundingClientRect();
+      // Measure relative to the un-shifted position.
+      const currentShift = Number(panel.dataset.shift || 0);
+      const left = rect.left - currentShift;
+      const right = rect.right - currentShift;
+      let shift = 0;
+      if (right > viewportWidth - margin) shift = viewportWidth - margin - right;
+      if (left + shift < margin) shift = margin - left;
+      panel.dataset.shift = String(shift);
+      setPanelShift(shift);
+    };
+    reposition();
+    window.addEventListener('resize', reposition);
+    return () => window.removeEventListener('resize', reposition);
+  }, [open, isCustomRange, viewMonth]);
 
   const isDisabledDay = useCallback(
     (day: Date) =>
@@ -384,11 +415,13 @@ export default function DateRangePicker({
 
       {open && (
         <div
+          ref={panelRef}
           id={panelId}
           role="dialog"
           aria-label="Choose a date range"
-          className={`absolute z-50 mt-2 flex w-full max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-max sm:flex-row ${align === 'right' ? 'right-0' : isCustomRange ? '-left-[0px] xs:-left-[180px] sm:-left-[257px] md:-left-[175px] lg:-left-[220px]' : 'left-0'
+          className={`absolute z-50 mt-2 flex w-full min-w-[17rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-max sm:flex-row ${align === 'right' ? 'right-0' : 'left-0'
             }`}
+          style={panelShift ? { transform: `translateX(${panelShift}px)` } : undefined}
         >
           {presets && presets.length > 0 && (
             <ul className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 p-1.5 sm:w-32 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r">

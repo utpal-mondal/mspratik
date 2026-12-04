@@ -139,7 +139,7 @@ const CreateCompanyPage = () => {
         <meta name="description" content="Add company" />
       </Head>
 
-      <div className="min-h-screen bg-[#F2F5F9] px-6 py-10 md:px-8 md:py-12 text-[#17222E]">
+      <div className="min-h-screen bg-[#F2F5F9] px-2 py-6 sm:px-6 sm:py-10 md:px-8 md:py-12 text-[#17222E]">
         <div className="mx-auto flex flex-col gap-7">
           <FormPageHeader
             title="Create Company"

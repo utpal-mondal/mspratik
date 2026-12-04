@@ -237,8 +237,8 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
     values.date !== "";
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-4xl rounded-md bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:p-4">
+      <div className="my-auto w-full max-w-4xl rounded-md bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#D5DDE6] px-4 py-3">
           <h3 className="text-base font-semibold text-[#0F2A47]">
             {folio ? "Edit Folio" : "Create Folio"}
@@ -411,7 +411,7 @@ const CreateFolioModal: React.FC<CreateFolioModalProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-[#D5DDE6] px-4 py-3">
+        <div className="flex flex-col-reverse gap-2 border-t border-[#D5DDE6] px-4 py-3 sm:flex-row sm:justify-end sm:gap-3">
           <button
             type="button"
             onClick={onClose}

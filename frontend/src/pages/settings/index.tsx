@@ -9,7 +9,7 @@ const SettingsPage = () => {
         <meta name="description" content="Shipquick Settings" />
       </Head>
 
-      <main className="flex-1 p-4 md:p-8">
+      <main className="flex-1 p-2 md:p-8">
         <div className="mb-8 animate-fade-in">
           <h1 className="text-3xl font-bold text-gray-800">Settings</h1>
           <p className="text-gray-600 mt-2">

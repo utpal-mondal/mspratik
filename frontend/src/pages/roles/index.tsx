@@ -264,7 +264,7 @@ const RolesPage = () => {
         <meta name="description" content="Manage roles and permissions" />
       </Head>
 
-      <main className="flex-1 p-2 md:p-3 px-4 py-4">
+      <main className="flex-1 p-2 md:p-3">
         <div className="mb-3">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-1 text-sm text-gray-700">

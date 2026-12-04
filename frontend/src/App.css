@@ -2277,3 +2277,27 @@ body {
 .react-datepicker__day--disabled:hover {
   cursor: not-allowed !important;
 }
+
+/* ---------- Responsive helpers ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* iOS Safari zooms the page when focusing inputs smaller than 16px.
+   Only applies on small touch screens, so desktop styling is unchanged. */
+@media (max-width: 639px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Long unbroken values (emails, GST numbers, remarks) must not widen the page */
+@media (max-width: 639px) {
+  main p,
+  main dd {
+    overflow-wrap: anywhere;
+  }
+}

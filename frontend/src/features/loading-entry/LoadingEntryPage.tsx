@@ -283,7 +283,7 @@ const LoadingEntryPage = ({ folioId, tripId }: { folioId?: number; tripId?: numb
         <title>{tripId ? "Edit Loading Entry" : "Loading Entry"} | Pratik Transport</title>
         <meta name="description" content="Manage a loading entry for a folio" />
       </Head>
-      <main className="min-h-screen bg-[#F2F5F9] px-4 pb-8 pt-6 text-[#17222E] md:px-8">
+      <main className="min-h-screen bg-[#F2F5F9] px-2 pb-8 pt-6 text-[#17222E] md:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">

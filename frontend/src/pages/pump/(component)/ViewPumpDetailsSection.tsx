@@ -29,11 +29,11 @@ const formatAmount = (value?: string | number) => {
 };
 
 const DetailField = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div>
+  <div className="min-w-0">
     <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-0.5">
       {label}
     </p>
-    <p className="text-sm text-gray-900">{value || "-"}</p>
+    <p className="break-words text-sm text-gray-900">{value || "-"}</p>
   </div>
 );
 
@@ -50,7 +50,7 @@ const PumpDetailsSection: React.FC<PumpDetailsSectionProps> = ({ pump }) => {
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="Name"
                   value={<span className="capitalize">{pump.pump_name}</span>}
@@ -77,7 +77,7 @@ const PumpDetailsSection: React.FC<PumpDetailsSectionProps> = ({ pump }) => {
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="GSTN No"
                   value={<span className="uppercase">{pump.gstn_no || "-"}</span>}
@@ -100,7 +100,7 @@ const PumpDetailsSection: React.FC<PumpDetailsSectionProps> = ({ pump }) => {
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="Banker Name"
                   value={<span className="capitalize">{pump.banker_name || "-"}</span>}
@@ -126,8 +126,8 @@ const PumpDetailsSection: React.FC<PumpDetailsSectionProps> = ({ pump }) => {
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2">
                   <DetailField
                     label="Location"
                     value={
@@ -167,7 +167,7 @@ const PumpDetailsSection: React.FC<PumpDetailsSectionProps> = ({ pump }) => {
           </h2>
         </div>
         <div className="px-4 pb-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <DetailField label="Pump ID" value={`#${pump.id}`} />
             <DetailField label="Created At" value={formatDateTime(pump.created_at)} />
             <DetailField label="Last Updated" value={formatDateTime(pump.updated_at)} />

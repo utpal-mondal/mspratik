@@ -9,7 +9,7 @@ const RemarksSection: React.FC<SectionProps> = ({
 }) => {
   return (
     <div className="bg-white border border-[#D5DDE6] rounded-md overflow-hidden shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-      <div className="px-6 pt-4">
+      <div className="px-4 pt-4 sm:px-6">
         <h2 className="text-base font-semibold text-[#0F2A47]">Remarks</h2>
       </div>
       <div className="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -17,7 +17,7 @@ const CreateFirmPage = () => {
         <title>Create Firm | Pratik Transport</title>
         <meta name="description" content="Create a firm" />
       </Head>
-      <main className="min-h-screen bg-[#F2F5F9] px-6 pb-8 pt-6 text-[#17222E] md:px-8">
+      <main className="min-h-screen bg-[#F2F5F9] px-2 pb-8 pt-6 sm:px-6 text-[#17222E] md:px-8">
         <div className="mx-auto flex flex-col gap-4">
           <FirmForm
             mode="create"

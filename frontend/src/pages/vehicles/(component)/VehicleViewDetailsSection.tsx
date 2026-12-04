@@ -36,11 +36,11 @@ const formatDate = (value?: string) => {
 };
 
 const DetailField = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div>
+  <div className="min-w-0">
     <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-0.5">
       {label}
     </p>
-    <p className="text-sm text-gray-900">{value || "-"}</p>
+    <p className="break-words text-sm text-gray-900">{value || "-"}</p>
   </div>
 );
 
@@ -57,7 +57,7 @@ const VehicleViewDetailsSection: React.FC<VehicleViewDetailsSectionProps> = ({ v
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField label="Vehicle Number" value={vehicle.vehicle_number} />
                 <DetailField
                   label="Vehicle Type"
@@ -92,7 +92,7 @@ const VehicleViewDetailsSection: React.FC<VehicleViewDetailsSectionProps> = ({ v
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField label="RC Number" value={vehicle.rc_number} />
                 <DetailField label="Permit Number" value={vehicle.permit_number} />
                 <DetailField label="Insurance Number" value={vehicle.insurance_number} />
@@ -121,7 +121,7 @@ const VehicleViewDetailsSection: React.FC<VehicleViewDetailsSectionProps> = ({ v
           </h2>
         </div>
         <div className="px-4 pb-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <DetailField label="Vehicle ID" value={`#${vehicle.id}`} />
             <DetailField label="Created At" value={formatDateTime(vehicle.created_at)} />
             <DetailField label="Last Updated" value={formatDateTime(vehicle.updated_at)} />

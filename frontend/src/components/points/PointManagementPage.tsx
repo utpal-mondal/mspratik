@@ -138,14 +138,14 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
 
   return (
     <>
-      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-6 py-10 text-[#17222E] md:px-8 md:py-12">
-        <div className="mx-auto flex flex-col gap-7">
+      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-2 py-6 sm:px-6 sm:py-10 text-[#17222E] md:px-8 md:py-12">
+        <div className="mx-auto flex min-w-0 flex-col gap-5 sm:gap-7">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex flex-col gap-2">
               <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#4D6178]">
                 {title} Master · {total} records
               </div>
-              <h1 className="m-0 text-2xl font-semibold leading-tight text-[#0F2A47]">{title}</h1>
+              <h1 className="m-0 text-xl font-semibold leading-tight text-[#0F2A47] sm:text-2xl">{title}</h1>
               <p className="m-0 text-[15px] leading-normal text-[#4D5B6A]">
                 Manage {title.toLowerCase()} and contact details.
               </p>
@@ -168,9 +168,9 @@ const PointManagementPage = ({ resource, title }: PointManagementPageProps) => {
           </div>
 
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5DDE6] px-6 py-4">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-[#D5DDE6] px-4 py-4 sm:px-6">
               <h2 className="text-base font-semibold text-[#0F2A47]">{title} list</h2>
-              <div className="relative w-full max-w-[260px]">
+              <div className="relative w-full min-w-0 sm:max-w-[260px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7B8896]" size={14} />
                 <input
                   type="search"

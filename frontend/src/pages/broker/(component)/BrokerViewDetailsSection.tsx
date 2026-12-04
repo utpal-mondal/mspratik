@@ -31,11 +31,11 @@ const formatAmount = (value?: string | number) => {
 };
 
 const DetailField = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div>
+  <div className="min-w-0">
     <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-0.5">
       {label}
     </p>
-    <p className="text-sm text-gray-900">{value || "-"}</p>
+    <p className="break-words text-sm text-gray-900">{value || "-"}</p>
   </div>
 );
 
@@ -69,7 +69,7 @@ const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ bro
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="Broker Name"
                   value={<span className="capitalize">{broker.broker_name}</span>}
@@ -97,7 +97,7 @@ const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ bro
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="GSTN No"
                   value={<span className="uppercase">{broker.gstn_no || "-"}</span>}
@@ -125,7 +125,7 @@ const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ bro
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="Banker Name"
                   value={<span className="capitalize">{broker.banker_name || "-"}</span>}
@@ -152,7 +152,7 @@ const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ bro
               </h2>
             </div>
             <div className="px-4 pb-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <DetailField
                   label="Broker Type"
                   value={
@@ -187,7 +187,7 @@ const BrokerViewDetailsSection: React.FC<BrokerViewDetailsSectionProps> = ({ bro
           </h2>
         </div>
         <div className="px-4 pb-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <DetailField label="Broker ID" value={`#${broker.id}`} />
             <DetailField label="Created At" value={formatDateTime(broker.created_at)} />
             <DetailField label="Last Updated" value={formatDateTime(broker.updated_at)} />

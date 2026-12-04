@@ -167,7 +167,7 @@ const EditUserPage = () => {
 
   if (loading) {
     return (
-      <main className="flex-1 p-4 md:p-8 flex items-center justify-center">
+      <main className="flex-1 p-2 md:p-8 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading user...</p>
       </main>
     );
@@ -202,13 +202,13 @@ const EditUserPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <User size={20} className="text-gray-500" />
                   Personal Information
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label htmlFor="firstName" className="block text-[15px] font-medium text-gray-700 mb-2">
@@ -280,13 +280,13 @@ const EditUserPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Shield size={20} className="text-gray-500" />
                   Account Credentials
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label htmlFor="username" className="block text-[15px] font-medium text-gray-700 mb-2">
@@ -336,13 +336,13 @@ const EditUserPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Building2 size={20} className="text-gray-500" />
                   Access & Permissions
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
                     <label className="block text-[15px] font-medium text-gray-700 mb-2">
@@ -378,13 +378,13 @@ const EditUserPage = () => {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-medium text-gray-900 flex items-center gap-2">
                   <Globe size={20} className="text-gray-500" />
                   Preferences
                 </h2>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex items-center gap-3">

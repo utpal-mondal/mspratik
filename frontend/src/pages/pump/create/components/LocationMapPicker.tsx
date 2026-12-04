@@ -369,7 +369,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
 
   return (
     <div className="bg-white border border-[#D5DDE6] rounded-md overflow-hidden shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-      <div className="px-6 pt-4">
+      <div className="px-4 pt-4 sm:px-6">
         <h2 className="text-base font-semibold text-[#0F2A47]">Location</h2>
       </div>
       <div className="px-6 py-5 flex flex-col gap-4">

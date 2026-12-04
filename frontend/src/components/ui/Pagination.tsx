@@ -53,10 +53,11 @@ const Pagination: React.FC<PaginationProps> = ({
   };
 
   const isLastPage = currentPage * perPage >= total;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   return (
     <div className="flex items-center justify-between border-t border-gray-200 bg-gradient-to-r from-white to-blue-50 px-4 py-3 sm:px-6 transition-all duration-300">
-      <div className="flex flex-1 justify-between sm:hidden">
+      <div className="flex flex-1 items-center justify-between gap-2 sm:hidden">
         <button
           onClick={handlePrevious}
           disabled={currentPage === 1}
@@ -64,15 +65,19 @@ const Pagination: React.FC<PaginationProps> = ({
         >
           Previous
         </button>
+        <span className="text-xs font-medium text-gray-600 whitespace-nowrap">
+          Page <span className="text-blue-700">{Math.min(currentPage, totalPages)}</span> of{" "}
+          <span className="text-blue-700">{totalPages}</span>
+        </span>
         <button
           onClick={handleNext}
           disabled={isLastPage}
-          className="relative ml-3 inline-flex items-center rounded-md border border-blue-300 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow"
+          className="relative inline-flex items-center rounded-md border border-blue-300 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow"
         >
           Next
         </button>
       </div>
-      <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+      <div className="hidden sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <div className="animate-fadeIn">
           <p className="text-sm text-gray-700 bg-blue-50 px-3 py-1 rounded-full shadow-inner">
             Showing{" "}
@@ -117,7 +122,7 @@ const Pagination: React.FC<PaginationProps> = ({
                 return (
                   <span
                     key={`ellipsis-${index}`}
-                    className="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300"
+                    className="relative inline-flex items-center px-3 lg:px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300"
                   >
                     ...
                   </span>
@@ -127,7 +132,7 @@ const Pagination: React.FC<PaginationProps> = ({
                 <button
                   key={p}
                   onClick={() => onPageChange(p)}
-                  className={`relative inline-flex items-center px-4 py-2 text-sm font-semibold transition-all duration-300 ${
+                  className={`relative inline-flex items-center px-3 lg:px-4 py-2 text-sm font-semibold transition-all duration-300 ${
                     currentPage === p
                       ? "bg-blue-600 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       : "text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"

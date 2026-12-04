@@ -411,7 +411,7 @@ const ExtraFuelCashModal: React.FC<ExtraFuelCashModalProps> = ({
                         </span>
                       ) : null
                     }
-                    className="w-full min-w-[240px] md:w-80"
+                    className="w-full sm:min-w-[240px] md:w-80"
                     buttonClassName="!h-9 !rounded !border-[#C5CFDB] !px-3 !text-[13px]"
                   />
                   {/* {trips.length === 0 && (

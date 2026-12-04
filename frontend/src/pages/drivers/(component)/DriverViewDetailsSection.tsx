@@ -47,7 +47,7 @@ const DetailField = ({ label, value }: { label: string; value: React.ReactNode }
 const DriverViewDetailsSection: React.FC<DriverViewDetailsSectionProps> = ({ driver }) => {
   return (
     <>
-    <div className="grid grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
       <div className="bg-white ">
         <div className="px-4 py-3">
           <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">

@@ -12,9 +12,9 @@ const FilterSection: React.FC<FilterSectionProps> = ({
   onSearchChange,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#D5DDE6]">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 border-b border-[#D5DDE6]">
       <div className="text-base font-semibold text-[#0F2A47]">{title}</div>
-      <div className="relative w-full max-w-[260px]">
+      <div className="relative w-full sm:max-w-[260px]">
         <Search
           className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7B8896]"
           size={14}

@@ -116,7 +116,7 @@ const BranchesPage = () => {
         <meta name="description" content="Branch list" />
       </Head>
 
-      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-6 py-10 text-[#17222E] md:px-8 md:py-12">
+      <main className="min-h-screen flex-1 bg-[#F2F5F9] px-2 py-6 sm:px-6 sm:py-10 text-[#17222E] md:px-8 md:py-12">
         <div className="mx-auto flex flex-col gap-7">
           <PageHeader
             total={total}
@@ -127,9 +127,9 @@ const BranchesPage = () => {
           />
 
           <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5DDE6] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5DDE6] px-4 py-4 sm:px-6">
               <h2 className="text-base font-semibold text-[#0F2A47]">Branch list</h2>
-              <div className="relative w-full max-w-[260px]">
+              <div className="relative w-full sm:max-w-[260px]">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7B8896]"
                   size={14}

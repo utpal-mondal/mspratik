@@ -86,10 +86,10 @@ const FirmInfoSection: React.FC<FirmInfoSectionProps> = ({
   onStartingSessionChange,
 }) => (
   <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
-    <div className="px-6 pt-4">
+    <div className="px-4 pt-4 sm:px-6">
       <h2 className="text-base font-semibold text-[#0F2A47]">Firm Details</h2>
     </div>
-    <div className="px-6 py-5">
+    <div className="px-4 py-5 sm:px-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <FirmTextInput
           name="name"

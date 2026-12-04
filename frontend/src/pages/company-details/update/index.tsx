@@ -162,7 +162,7 @@ const UpdateCompanyPage = () => {
 
   if (loading) {
     return (
-      <main className="flex-1 p-4 md:p-8 flex items-center justify-center">
+      <main className="flex-1 p-2 md:p-8 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading company details...</p>
       </main>
     );
@@ -190,7 +190,7 @@ const UpdateCompanyPage = () => {
         <meta name="description" content="Update company" />
       </Head>
 
-      <div className="min-h-screen bg-[#F2F5F9] px-6 py-10 md:px-8 md:py-12 text-[#17222E]">
+      <div className="min-h-screen bg-[#F2F5F9] px-2 py-6 sm:px-6 sm:py-10 md:px-8 md:py-12 text-[#17222E]">
         <div className="mx-auto flex flex-col gap-7">
           <FormPageHeader
             title="Update Company"
