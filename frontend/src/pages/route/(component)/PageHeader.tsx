@@ -21,7 +21,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total }) => {
         </div>
       </div>
       <PermissionGate permission="route.create">
-      <div className="flex flex-wrap gap-3">
+      <div className="ml-auto flex flex-wrap gap-3">
         <Link
           href="/route/create"
           className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"
