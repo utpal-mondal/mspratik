@@ -20,7 +20,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAddProduct }) => {
           Manage your products and pricing details.
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="ml-auto flex flex-wrap gap-3">
         <PermissionGate permission="product.create">
           <button
             type="button"

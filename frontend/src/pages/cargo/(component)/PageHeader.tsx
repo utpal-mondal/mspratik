@@ -20,7 +20,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAdd }) => {
           Manage cargo and their availability status.
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="ml-auto flex flex-wrap gap-3">
         <PermissionGate permission="cargo.create">
           <button
             type="button"

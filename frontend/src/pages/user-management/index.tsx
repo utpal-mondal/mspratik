@@ -145,7 +145,7 @@ const UserPage = () => {
               </div>
             </div>
             {canAccess('user-management.create') && (
-              <div className="flex flex-wrap gap-3">
+              <div className="ml-auto flex flex-wrap gap-3">
                 <Link
                   href="/user-management/create"
                   className="flex items-center gap-2 h-11 px-5 bg-blue-700 text-white border border-blue-600 rounded font-medium text-sm cursor-pointer transition-colors hover:bg-blue-600"

@@ -20,7 +20,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ total, onAddDriver }) => {
           Manage your drivers and their licence details.
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="ml-auto flex flex-wrap gap-3">
         <PermissionGate permission="driver.create">
           <button
             type="button"
