@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+.leaflet-div-icon.pump-location-marker {
+  background: transparent;
+  border: 0;
+}
+
 #root {
   max-width: 1280px;
   margin: 0 auto;

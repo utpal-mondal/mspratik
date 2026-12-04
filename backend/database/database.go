@@ -51,6 +51,9 @@ func Init() (*gorm.DB, error) {
 	if err := DB.AutoMigrate(&models.GPS{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate GPS table: %w", err)
 	}
+	if err := DB.AutoMigrate(&models.Pump{}); err != nil {
+		return nil, fmt.Errorf("failed to migrate pumps table: %w", err)
+	}
 
 	// Auto migrate models
 	// if err := runMigrations(); err != nil {

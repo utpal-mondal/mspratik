@@ -2,6 +2,7 @@
 package handlers
 
 import (
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -204,6 +205,7 @@ func CreatePump(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	if err := db.Create(&pump).Error; err != nil {
+		log.Printf("Failed to create pump: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to create pump"})
 	}
 
@@ -337,6 +339,7 @@ func UpdatePump(c *fiber.Ctx, db *gorm.DB) error {
 	pump.UpdatedAt = &now
 
 	if err := db.Save(&pump).Error; err != nil {
+		log.Printf("Failed to update pump: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"status": "fail", "message": "Failed to update pump"})
 	}
 

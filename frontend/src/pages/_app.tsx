@@ -1,5 +1,6 @@
 import "../App.css";
 import "bootstrap/dist/css/bootstrap.min.css"; // Import Bootstrap
+import "leaflet/dist/leaflet.css";
 import "react-datepicker/dist/react-datepicker.css"; // For date picker styles
 import "../styles/animations.css"; // For custom animations
 import type { AppProps } from "next/app";
