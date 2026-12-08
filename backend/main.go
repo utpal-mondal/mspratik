@@ -105,6 +105,7 @@ func main() {
 	routes.SetupBrokerRateChartRoutes(api, db)
 	routes.SetupConsignorRoutes(api, db)
 	routes.SetupClientRoutes(api, db)
+	routes.SetupClientRateChartRoutes(api, db)
 	routes.SetupCargoRoutes(api, db)
 	routes.SetupRouteRoutes(api, db)
 	routes.SetupBankRoutes(api, db)

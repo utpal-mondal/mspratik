@@ -3,10 +3,15 @@ import type { RoutePayload } from '@/types/route-entry/types';
 import type {
     BrokerRateChartInput,
     BrokerRateChartListResponse,
-    BrokerRateChartLookups,
     BrokerRateChartLookupsResponse,
     BrokerRateChartResponse,
 } from '@/types/broker-rate-chart/types';
+import type {
+    ClientRateChartInput,
+    ClientRateChartListResponse,
+    ClientRateChartLookupsResponse,
+    ClientRateChartResponse,
+} from '@/types/client-rate-chart/types';
 
 export interface ConsignorRecord {
     id: number;
@@ -200,12 +205,20 @@ class ApiService {
     // Broker rate chart methods
     getBrokerRateChartLookups = () =>
         this.api.get<BrokerRateChartLookupsResponse>('/broker-rate-charts/lookups');
-    getAllBrokerRateCharts = (params: { page?: number; limit?: number; query?: string } = {}) =>
+    getAllBrokerRateCharts = (params: {
+        page?: number;
+        limit?: number;
+        query?: string;
+        start_date?: string;
+        end_date?: string;
+    } = {}) =>
         this.api.get<BrokerRateChartListResponse>('/broker-rate-charts', {
             params: {
                 page: params.page ?? 1,
                 limit: params.limit ?? 10,
                 query: params.query,
+                start_date: params.start_date,
+                end_date: params.end_date,
             },
         });
     getBrokerRateChart = (rateChartId: number) =>
@@ -216,6 +229,34 @@ class ApiService {
         this.api.put<BrokerRateChartResponse>(`/broker-rate-charts/${rateChartId}`, data);
     deleteBrokerRateChart = (rateChartId: number) =>
         this.api.delete(`/broker-rate-charts/${rateChartId}`);
+
+    // Client rate chart methods
+    getClientRateChartLookups = () =>
+        this.api.get<ClientRateChartLookupsResponse>('/client-rate-charts/lookups');
+    getAllClientRateCharts = (params: {
+        page?: number;
+        limit?: number;
+        query?: string;
+        start_date?: string;
+        end_date?: string;
+    } = {}) =>
+        this.api.get<ClientRateChartListResponse>('/client-rate-charts', {
+            params: {
+                page: params.page ?? 1,
+                limit: params.limit ?? 10,
+                query: params.query,
+                start_date: params.start_date,
+                end_date: params.end_date,
+            },
+        });
+    getClientRateChart = (rateChartId: number) =>
+        this.api.get<ClientRateChartResponse>(`/client-rate-charts/${rateChartId}`);
+    createClientRateChart = (data: ClientRateChartInput) =>
+        this.api.post<ClientRateChartResponse>('/client-rate-charts', data);
+    updateClientRateChart = (rateChartId: number, data: ClientRateChartInput) =>
+        this.api.put<ClientRateChartResponse>(`/client-rate-charts/${rateChartId}`, data);
+    deleteClientRateChart = (rateChartId: number) =>
+        this.api.delete(`/client-rate-charts/${rateChartId}`);
 
     // Consignor methods
     getAllConsignors = (query = '') =>

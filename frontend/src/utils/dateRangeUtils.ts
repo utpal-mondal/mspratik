@@ -38,6 +38,9 @@ const DAY_NAMES = [
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+export const toDateParam = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
 /* ---------- construction ---------- */
 
 export const startOfDay = (d: Date) =>

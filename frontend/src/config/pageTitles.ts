@@ -25,6 +25,7 @@ export const pageTitles: Record<string, string> = {
   "/drivers/update": "Update Driver",
   "/broker-rate-chart": "Broker Rate Chart",
   "/cash-adv-folio": "Cash Adv. Folio",
+  "/client-rate-chart": "Client Rate Chart",
 
   // Auth & misc
   "/auth": "Login",

@@ -31,6 +31,7 @@ export const routePermissions: Record<string, string[]> = {
   '/product': ['product.view'],
   '/pump': ['pump.view'],
   '/client': ['client.view'],
+  '/client-rate-chart': ['client-rate-chart.view'],
   '/cargo': ['cargo.view'],
   '/route': ['route.view'],
   '/cash-adv-folio': ['folio.view'],

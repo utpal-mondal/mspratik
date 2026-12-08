@@ -245,6 +245,7 @@ const RolesPage = () => {
       product: "Products",
       pump: "Pumps",
       client: "Clients",
+      "client-rate-chart": "Client Rate Chart",
       cargo: "Cargos",
       route: "Routes",
       folio: "Cash Adv. Folio",

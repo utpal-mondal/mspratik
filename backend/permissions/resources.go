@@ -24,6 +24,7 @@ var Resources = []Resource{
 	{Key: "product", Label: "Products", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "pump", Label: "Pumps", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "client", Label: "Clients", Actions: []string{"view", "create", "edit", "delete"}},
+	{Key: "client-rate-chart", Label: "Client Rate Chart", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "cargo", Label: "Cargos", Actions: []string{"view", "create", "edit"}},
 	{Key: "route", Label: "Routes", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "folio", Label: "Cash Adv. Folio", Actions: []string{"view", "create", "edit", "delete"}},

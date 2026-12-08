@@ -3,8 +3,10 @@ import Head from "next/head";
 import { toast } from "react-toastify";
 import withAuth from "@/components/withAuth";
 import Pagination from "@/components/ui/Pagination";
+import type { DateRange } from "@/components/ui/DateRangePicker";
 import apiService from "@/services/api";
 import { useDebounce } from "@/hook/useDebounce";
+import { toDateParam } from "@/utils/dateRangeUtils";
 import type {
   BrokerRateChartLookups,
   BrokerRateChartRecord,
@@ -28,6 +30,7 @@ const BrokerRateChartPage = () => {
   const [lookups, setLookups] = useState<BrokerRateChartLookups>(emptyLookups);
   const [lookupsError, setLookupsError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -46,6 +49,8 @@ const BrokerRateChartPage = () => {
         page,
         limit,
         query: debouncedQuery || undefined,
+        start_date: dateRange ? toDateParam(dateRange.startDate) : undefined,
+        end_date: dateRange ? toDateParam(dateRange.endDate) : undefined,
       });
       const payload = response.data;
       if (!Array.isArray(payload?.data) || !payload?.meta) {
@@ -59,7 +64,7 @@ const BrokerRateChartPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, page]);
+  }, [dateRange, debouncedQuery, page]);
 
   useEffect(() => {
     void getEntries();
@@ -143,6 +148,11 @@ const BrokerRateChartPage = () => {
           <div className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
             <FilterSection
               searchQuery={searchQuery}
+              dateRange={dateRange}
+              onDateRangeChange={(range) => {
+                setDateRange(range);
+                setPage(1);
+              }}
               onSearchChange={(value) => {
                 setSearchQuery(value);
                 setPage(1);

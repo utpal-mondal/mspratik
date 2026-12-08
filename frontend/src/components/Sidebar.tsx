@@ -123,6 +123,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
           { name: "Products", path: "/product", permission: "product.view", icon: <Sprout size={16} /> },
           { name: "Pumps", path: "/pump", permission: "pump.view", icon: <Fuel size={16} /> },
           { name: "Clients", path: "/client", permission: "client.view", icon: <Users size={16} /> },
+          { name: "Client Rate Chart", path: "/client-rate-chart", permission: "client-rate-chart.view", icon: <LineChart size={16} /> },
           { name: "Cargos", path: "/cargo", permission: "cargo.view", icon: <Boxes size={16} /> },
           { name: "Routes", path: "/route", permission: "route.view", icon: <Route size={16} /> },
         ],

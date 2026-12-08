@@ -57,6 +57,9 @@ func Init() (*gorm.DB, error) {
 	if err := DB.AutoMigrate(&models.BrokerRateChart{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate broker rate charts table: %w", err)
 	}
+	if err := DB.AutoMigrate(&models.ClientRateChart{}); err != nil {
+		return nil, fmt.Errorf("failed to migrate client rate charts table: %w", err)
+	}
 
 	// Auto migrate models
 	// if err := runMigrations(); err != nil {

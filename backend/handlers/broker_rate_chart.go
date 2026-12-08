@@ -49,42 +49,19 @@ func validateBrokerRateChartRequest(req *brokerRateChartRequest) (map[string]str
 	return errors, dateValue, price
 }
 
-func brokerRateChartScoped(query *gorm.DB, companyID *uint) *gorm.DB {
-	if companyID != nil {
-		return query.Where("company_id = ?", *companyID)
-	}
-	return query
-}
-
 func validateBrokerRateChartReferences(
 	db *gorm.DB,
 	companyID *uint,
 	req brokerRateChartRequest,
 ) (map[string]string, error) {
-	errors := map[string]string{}
-	clientQuery := brokerRateChartScoped(db.Model(&models.Client{}), companyID)
-	productQuery := brokerRateChartScoped(db.Model(&models.Product{}), companyID)
-	checks := []struct {
-		field string
-		id    uint
-		query *gorm.DB
-	}{
-		{field: "client_id", id: req.ClientID, query: clientQuery},
-		{field: "product_id", id: req.ProductID, query: productQuery},
-		{field: "loading_point_id", id: req.LoadingPointID, query: db.Model(&models.LoadingPoint{})},
-		{field: "unloading_point_id", id: req.UnloadingPointID, query: db.Model(&models.UnloadingPoint{})},
-	}
-
-	for _, check := range checks {
-		var count int64
-		if err := check.query.Where("id = ?", check.id).Count(&count).Error; err != nil {
-			return nil, err
-		}
-		if count == 0 {
-			errors[check.field] = "Select a valid option"
-		}
-	}
-	return errors, nil
+	return validateRateChartReferences(
+		db,
+		companyID,
+		req.ClientID,
+		req.ProductID,
+		req.LoadingPointID,
+		req.UnloadingPointID,
+	)
 }
 
 func brokerRateChartPreload(query *gorm.DB) *gorm.DB {
@@ -100,48 +77,13 @@ func GetBrokerRateChartLookups(c *fiber.Ctx, db *gorm.DB) error {
 	if !ok {
 		return fiber.NewError(fiber.StatusForbidden, "Access denied")
 	}
-
-	clients := make([]tripLookupOption, 0)
-	if err := brokerRateChartScoped(db.Model(&models.Client{}), authUser.CompanyID).
-		Select("id, client_name AS name").Order("client_name ASC").Find(&clients).Error; err != nil {
+	data, err := getRateChartLookupData(db, authUser.CompanyID)
+	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"status": "fail", "message": "Failed to fetch broker rate chart options",
 		})
 	}
-
-	products := make([]tripLookupOption, 0)
-	if err := brokerRateChartScoped(db.Model(&models.Product{}), authUser.CompanyID).
-		Select("id, name").Order("name ASC").Find(&products).Error; err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status": "fail", "message": "Failed to fetch broker rate chart options",
-		})
-	}
-
-	loadingPoints := make([]tripLookupOption, 0)
-	if err := db.Model(&models.LoadingPoint{}).
-		Select("id, name").Order("name ASC").Find(&loadingPoints).Error; err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status": "fail", "message": "Failed to fetch broker rate chart options",
-		})
-	}
-
-	unloadingPoints := make([]tripLookupOption, 0)
-	if err := db.Model(&models.UnloadingPoint{}).
-		Select("id, name").Order("name ASC").Find(&unloadingPoints).Error; err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status": "fail", "message": "Failed to fetch broker rate chart options",
-		})
-	}
-
-	return c.JSON(fiber.Map{
-		"status": "success",
-		"data": fiber.Map{
-			"clients":          clients,
-			"products":         products,
-			"loading_points":   loadingPoints,
-			"unloading_points": unloadingPoints,
-		},
-	})
+	return c.JSON(fiber.Map{"status": "success", "data": data})
 }
 
 func GetBrokerRateCharts(c *fiber.Ctx, db *gorm.DB) error {
@@ -162,12 +104,23 @@ func GetBrokerRateCharts(c *fiber.Ctx, db *gorm.DB) error {
 		limit = 100
 	}
 
-	query := brokerRateChartScoped(db.Model(&models.BrokerRateChart{}), authUser.CompanyID)
+	startDate, endDate, dateErrors := parseRateChartDateFilter(c)
+	if len(dateErrors) > 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "errors": dateErrors})
+	}
+
+	query := rateChartScoped(db.Model(&models.BrokerRateChart{}), authUser.CompanyID)
+	if startDate != nil {
+		query = query.Where("date >= ?", *startDate)
+	}
+	if endDate != nil {
+		query = query.Where("date <= ?", *endDate)
+	}
 	if search := strings.TrimSpace(c.Query("query")); search != "" {
 		like := "%" + search + "%"
-		clients := brokerRateChartScoped(db.Model(&models.Client{}), authUser.CompanyID).
+		clients := rateChartScoped(db.Model(&models.Client{}), authUser.CompanyID).
 			Select("id").Where("client_name LIKE ?", like)
-		products := brokerRateChartScoped(db.Model(&models.Product{}), authUser.CompanyID).
+		products := rateChartScoped(db.Model(&models.Product{}), authUser.CompanyID).
 			Select("id").Where("name LIKE ?", like)
 		loadingPoints := db.Model(&models.LoadingPoint{}).Select("id").Where("name LIKE ?", like)
 		unloadingPoints := db.Model(&models.UnloadingPoint{}).Select("id").Where("name LIKE ?", like)
@@ -218,7 +171,7 @@ func GetBrokerRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.BrokerRateChart
-	if err := brokerRateChartPreload(brokerRateChartScoped(db, authUser.CompanyID)).
+	if err := brokerRateChartPreload(rateChartScoped(db, authUser.CompanyID)).
 		First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
@@ -315,7 +268,7 @@ func UpdateBrokerRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.BrokerRateChart
-	if err := brokerRateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
+	if err := rateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 				"status": "fail", "message": "Broker rate chart not found",
@@ -341,7 +294,7 @@ func DeleteBrokerRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.BrokerRateChart
-	if err := brokerRateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
+	if err := rateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 				"status": "fail", "message": "Broker rate chart not found",
