@@ -35,6 +35,7 @@ const ViewProductDrawer: React.FC<ViewProductDrawerProps> = ({
       onClose={onClose}
       title="Product Details"
       width="w-full max-w-xl"
+      contentClassName="[&_*]:text-[15px]"
       editPermission="product.edit"
       onEdit={
         product

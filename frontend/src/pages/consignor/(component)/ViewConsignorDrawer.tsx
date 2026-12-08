@@ -25,6 +25,7 @@ const ViewConsignorDrawer: React.FC<ViewConsignorDrawerProps> = ({
       onClose={onClose}
       title="Consignor Details"
       width="w-full max-w-3xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={consignor ? handleEdit : undefined}
       editPermission="consignor.edit"
     >

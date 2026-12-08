@@ -51,6 +51,7 @@ const ViewRouteDrawer: React.FC<ViewRouteDrawerProps> = ({ routeId, onClose }) =
       onClose={onClose}
       title="Route Details"
       width="w-full max-w-6xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={route ? handleEdit : undefined}
       editPermission="route.edit"
     >

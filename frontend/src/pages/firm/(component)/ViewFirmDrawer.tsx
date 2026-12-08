@@ -23,6 +23,7 @@ const ViewFirmDrawer: React.FC<ViewFirmDrawerProps> = ({ firm, onClose }) => {
       onClose={onClose}
       title="Firm Details"
       width="w-full max-w-4xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={firm ? handleEdit : undefined}
       editPermission="firm.edit"
     >

@@ -23,6 +23,7 @@ const ViewBrokerDrawer: React.FC<ViewBrokerDrawerProps> = ({ broker, onClose }) 
       onClose={onClose}
       title="Broker Details"
       width="w-full max-w-5xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={broker ? handleEdit : undefined}
       editPermission="broker.edit"
     >

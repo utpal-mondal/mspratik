@@ -25,6 +25,7 @@ const ViewBranchDrawer: React.FC<ViewBranchDrawerProps> = ({
       onClose={onClose}
       title="Branch Details"
       width="w-full max-w-4xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={branch ? handleEdit : undefined}
       editPermission="branch.edit"
     >

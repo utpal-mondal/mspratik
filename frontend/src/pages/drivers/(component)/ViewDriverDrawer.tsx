@@ -25,6 +25,7 @@ const ViewDriverDrawer: React.FC<ViewDriverDrawerProps> = ({
       onClose={onClose}
       title="Driver Details"
       width="w-full max-w-4xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={driver ? handleEdit : undefined}
       editPermission="driver.edit"
     >

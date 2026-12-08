@@ -22,6 +22,7 @@ const ViewCargoDrawer: React.FC<ViewCargoDrawerProps> = ({ cargo, onClose }) => 
       onClose={onClose}
       title="Cargo Details"
       width="w-full max-w-xl"
+      contentClassName="[&_*]:text-[15px]"
     >
       <div className="p-3">
         {cargo && (

@@ -37,8 +37,8 @@ const lookupName = (options: TripLookup[], id: number | null) =>
 
 const Detail = ({ label, value }: { label: string; value: ReactNode }) => (
   <div>
-    <h3 className="text-[14px] font-semibold text-[#5B6A7A]">{label}</h3>
-    <p className="whitespace-pre-wrap break-words text-[14px] text-[#17222E]">
+    <h3 className="text-[15px] font-semibold text-[#5B6A7A]">{label}</h3>
+    <p className="whitespace-pre-wrap break-words text-[15px] text-[#17222E]">
       {value}
     </p>
   </div>
@@ -130,6 +130,7 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
       onClose={onClose}
       title="Loading Entry Details"
       width="w-full max-w-5xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={trip ? handleEdit : undefined}
       editPermission="folio.edit"
     >

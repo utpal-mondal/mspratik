@@ -29,6 +29,7 @@ type RightDrawerProps = {
   title: string;
   children: ReactNode;
   width: string;
+  contentClassName?: string;
   onEdit?: () => void;
   editPermission?: string;
 };
@@ -39,6 +40,7 @@ export default function RightDrawer({
   title,
   children,
   width,
+  contentClassName,
   onEdit,
   editPermission,
 }: RightDrawerProps) {
@@ -150,7 +152,7 @@ export default function RightDrawer({
 
         {/* Drawer Content */}
         <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto">
+          <div className={`flex-1 overflow-y-auto ${contentClassName ?? ""}`}>
             {children}
           </div>
         </div>

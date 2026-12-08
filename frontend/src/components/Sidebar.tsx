@@ -298,7 +298,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
                     {!isCollapsed && (
                       <>
                         <span
-                          className={`text-sm font-sm transition-colors ${
+                          className={`text-[15px] font-sm transition-colors ${
                             isActive
                               ? "text-white"
                               : "text-gray-600 group-hover:text-gray-800"
@@ -348,7 +348,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
                             {subItem.icon && (
                               <span className="shrink-0">{subItem.icon}</span>
                             )}
-                            <span className="text-sm">{subItem.name}</span>
+                            <span className="text-[15px]">{subItem.name}</span>
                             {isSubActive && (
                               <div className="ml-auto w-1 h-1 rounded-full bg-blue-600"></div>
                             )}
@@ -384,7 +384,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
                 {!isCollapsed && (
                   <>
                     <span
-                      className={`text-sm font-medium transition-colors ${
+                      className={`text-[15px] font-medium transition-colors ${
                         router.pathname.startsWith("/settings")
                           ? "text-white"
                           : "text-gray-600 group-hover:text-gray-800"

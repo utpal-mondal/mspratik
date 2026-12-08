@@ -103,6 +103,7 @@ const ViewFolioDrawer: React.FC<ViewFolioDrawerProps> = ({
         onClose={onClose}
         title="Folio Details"
         width="w-full max-w-7xl"
+        contentClassName="[&_*]:text-[15px]"
         onEdit={folio ? handleEditFolio : undefined}
         editPermission="folio.edit"
       >

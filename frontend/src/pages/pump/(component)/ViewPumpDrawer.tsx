@@ -23,6 +23,7 @@ const ViewPumpDrawer: React.FC<ViewPumpDrawerProps> = ({ pump, onClose }) => {
       onClose={onClose}
       title="Pump Details"
       width="w-full max-w-5xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={pump ? handleEdit : undefined}
       editPermission="pump.edit"
     >

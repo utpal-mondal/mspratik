@@ -65,6 +65,7 @@ const ViewClientDrawer: React.FC<ViewClientDrawerProps> = ({ clientId, onClose }
       onClose={onClose}
       title="Client Details"
       width="w-full max-w-2xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={client ? handleEdit : undefined}
       editPermission="client.edit"
     >

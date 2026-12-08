@@ -60,6 +60,7 @@ const ViewCompanyDrawer: React.FC<ViewCompanyDrawerProps> = ({ companyId, onClos
       onClose={onClose}
       title="Company Details"
       width="max-w-md"
+      contentClassName="[&_*]:text-[15px]"
     >
       <div
         className="flex flex-col min-h-full text-[#17222E]"

@@ -26,6 +26,7 @@ const ViewVehicleDrawer: React.FC<ViewVehicleDrawerProps> = ({
       onClose={onClose}
       title="Vehicle Details"
       width="w-full max-w-5xl"
+      contentClassName="[&_*]:text-[15px]"
       onEdit={vehicle ? handleEdit : undefined}
       editPermission="vehicle.edit"
     >
