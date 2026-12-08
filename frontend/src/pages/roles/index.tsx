@@ -239,6 +239,7 @@ const RolesPage = () => {
       gps: "GPS",
       driver: "Drivers",
       broker: "Brokers",
+      "broker-rate-chart": "Broker Rate Chart",
       consignor: "Consignors",
       vessel: "Vessels",
       product: "Products",

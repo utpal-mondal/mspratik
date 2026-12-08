@@ -18,6 +18,7 @@ var Resources = []Resource{
 	{Key: "gps", Label: "GPS", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "driver", Label: "Drivers", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "broker", Label: "Brokers", Actions: []string{"view", "create", "edit", "delete"}},
+	{Key: "broker-rate-chart", Label: "Broker Rate Chart", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "consignor", Label: "Consignors", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "vessel", Label: "Vessels", Actions: []string{"view", "create", "edit", "delete"}},
 	{Key: "product", Label: "Products", Actions: []string{"view", "create", "edit", "delete"}},

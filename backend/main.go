@@ -102,6 +102,7 @@ func main() {
 	routes.SetupDriverRoutes(api, db)
 	app.Get("/uploads/*", serveUpload)
 	routes.SetupBrokerRoutes(api, db)
+	routes.SetupBrokerRateChartRoutes(api, db)
 	routes.SetupConsignorRoutes(api, db)
 	routes.SetupClientRoutes(api, db)
 	routes.SetupCargoRoutes(api, db)

@@ -1,5 +1,12 @@
 import axios, { type AxiosInstance } from 'axios';
 import type { RoutePayload } from '@/types/route-entry/types';
+import type {
+    BrokerRateChartInput,
+    BrokerRateChartListResponse,
+    BrokerRateChartLookups,
+    BrokerRateChartLookupsResponse,
+    BrokerRateChartResponse,
+} from '@/types/broker-rate-chart/types';
 
 export interface ConsignorRecord {
     id: number;
@@ -189,6 +196,26 @@ class ApiService {
     createBroker = (data: any) => this.api.post('/brokers/create-broker', data);
     updateBroker = (brokerId: number, data: any) => this.api.put(`/brokers/${brokerId}/update-broker`, data);
     deleteBroker = (brokerId: number) => this.api.delete(`/brokers/${brokerId}/delete-broker`);
+
+    // Broker rate chart methods
+    getBrokerRateChartLookups = () =>
+        this.api.get<BrokerRateChartLookupsResponse>('/broker-rate-charts/lookups');
+    getAllBrokerRateCharts = (params: { page?: number; limit?: number; query?: string } = {}) =>
+        this.api.get<BrokerRateChartListResponse>('/broker-rate-charts', {
+            params: {
+                page: params.page ?? 1,
+                limit: params.limit ?? 10,
+                query: params.query,
+            },
+        });
+    getBrokerRateChart = (rateChartId: number) =>
+        this.api.get<BrokerRateChartResponse>(`/broker-rate-charts/${rateChartId}`);
+    createBrokerRateChart = (data: BrokerRateChartInput) =>
+        this.api.post<BrokerRateChartResponse>('/broker-rate-charts', data);
+    updateBrokerRateChart = (rateChartId: number, data: BrokerRateChartInput) =>
+        this.api.put<BrokerRateChartResponse>(`/broker-rate-charts/${rateChartId}`, data);
+    deleteBrokerRateChart = (rateChartId: number) =>
+        this.api.delete(`/broker-rate-charts/${rateChartId}`);
 
     // Consignor methods
     getAllConsignors = (query = '') =>

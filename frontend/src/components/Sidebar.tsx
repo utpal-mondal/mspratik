@@ -25,6 +25,7 @@ import {
   Users,
   Boxes,
   Route,
+  LineChart,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -116,6 +117,7 @@ const Sidebar = ({ isOpen, isCollapsed }: SidebarProps) => {
           { name: "GPS", path: "/gps", permission: "gps.view", icon: <Satellite size={16} /> },
           { name: "Drivers", path: "/drivers", permission: "driver.view", icon: <User size={16} /> },
           { name: "Brokers", path: "/broker", permission: "broker.view", icon: <BriefcaseBusiness size={16} /> },
+          { name: "Broker Rate Chart", path: "/broker-rate-chart", permission: "broker-rate-chart.view", icon: <LineChart size={16} /> },
           { name: "Consignors", path: "/consignor", permission: "consignor.view", icon: <Package size={16} /> },
           { name: "Vessals", path: "/vessal", permission: "vessel.view", icon: <Ship size={16} /> },
           { name: "Products", path: "/product", permission: "product.view", icon: <Sprout size={16} /> },

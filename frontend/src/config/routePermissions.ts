@@ -24,6 +24,7 @@ export const routePermissions: Record<string, string[]> = {
   '/vehicles': ['vehicle.view'],
   '/drivers': ['driver.view'],
   '/broker': ['broker.view'],
+  '/broker-rate-chart': ['broker-rate-chart.view'],
   '/gps': ['gps.view'],
   '/consignor': ['consignor.view'],
   '/vessal': ['vessel.view'],
