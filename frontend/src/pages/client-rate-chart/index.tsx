@@ -148,7 +148,7 @@ const ClientRateChartPage = () => {
       <main className="min-h-screen flex-1 bg-[#F2F5F9] px-2 py-6 text-[#17222E] sm:px-6 sm:py-10 md:px-8 md:py-12">
         <div className="mx-auto flex flex-col gap-7">
           <PageHeader total={total} onAdd={openCreate} />
-          <div className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
+          <div className="relative rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_8px_24px_rgba(15,42,71,0.05)]">
             <FilterSection
               searchQuery={searchQuery}
               onSearchChange={(value) => {
@@ -161,19 +161,21 @@ const ClientRateChartPage = () => {
                 setPage(1);
               }}
             />
-            <ClientRateChartTable
-              entries={entries}
-              loading={loading}
-              onView={setViewTarget}
-              onEdit={openEdit}
-              onDelete={setDeleteTarget}
-            />
-            <Pagination
-              currentPage={page}
-              total={total}
-              perPage={limit}
-              onPageChange={setPage}
-            />
+            <div className="overflow-hidden rounded-b-md">
+              <ClientRateChartTable
+                entries={entries}
+                loading={loading}
+                onView={setViewTarget}
+                onEdit={openEdit}
+                onDelete={setDeleteTarget}
+              />
+              <Pagination
+                currentPage={page}
+                total={total}
+                perPage={limit}
+                onPageChange={setPage}
+              />
+            </div>
           </div>
         </div>
       </main>
