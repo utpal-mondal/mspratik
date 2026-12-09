@@ -17,6 +17,16 @@ func rateChartScoped(query *gorm.DB, companyID *uint) *gorm.DB {
 	return query
 }
 
+func rateChartEntryScoped(query, db *gorm.DB, companyID *uint) *gorm.DB {
+	if companyID != nil {
+		clients := db.Model(&models.Client{}).
+			Where("company_id = ?", *companyID).
+			Select("id")
+		return query.Where("client_id IN (?)", clients)
+	}
+	return query
+}
+
 func getRateChartLookupData(db *gorm.DB, companyID *uint) (fiber.Map, error) {
 	clients := make([]tripLookupOption, 0)
 	if err := rateChartScoped(db.Model(&models.Client{}), companyID).

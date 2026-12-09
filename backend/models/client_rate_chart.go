@@ -8,7 +8,6 @@ import (
 
 type ClientRateChart struct {
 	ID               uint           `gorm:"primaryKey" json:"id"`
-	CompanyID        *uint          `gorm:"index" json:"company_id,omitempty"`
 	FromDate         time.Time      `gorm:"type:date;not null" json:"from_date"`
 	ToDate           time.Time      `gorm:"type:date;not null" json:"to_date"`
 	ClientID         uint           `gorm:"not null;index" json:"client_id"`

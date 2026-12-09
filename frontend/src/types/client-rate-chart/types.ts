@@ -22,7 +22,6 @@ export interface ClientRateChartInput {
 
 export interface ClientRateChartRecord extends Omit<ClientRateChartInput, "client_price"> {
   id: number;
-  company_id?: number;
   client_price: number | string;
   client: { id: number; client_name: string };
   product: { id: number; name: string };

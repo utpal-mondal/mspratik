@@ -100,7 +100,7 @@ func GetClientRateCharts(c *fiber.Ctx, db *gorm.DB) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"status": "fail", "errors": dateErrors})
 	}
 
-	query := rateChartScoped(db.Model(&models.ClientRateChart{}), authUser.CompanyID)
+	query := rateChartEntryScoped(db.Model(&models.ClientRateChart{}), db, authUser.CompanyID)
 	if startDate != nil {
 		query = query.Where("to_date >= ?", *startDate)
 	}
@@ -161,7 +161,7 @@ func GetClientRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.ClientRateChart
-	if err := clientRateChartPreload(rateChartScoped(db, authUser.CompanyID)).
+	if err := clientRateChartPreload(rateChartEntryScoped(db, db, authUser.CompanyID)).
 		First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
@@ -211,7 +211,6 @@ func saveClientRateChart(c *fiber.Ctx, db *gorm.DB, entry *models.ClientRateChar
 
 	now := time.Now()
 	if isCreate {
-		entry.CompanyID = authUser.CompanyID
 		entry.CreatedBy = int64(authUser.ID)
 		entry.CreatedAt = &now
 	}
@@ -266,7 +265,7 @@ func UpdateClientRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.ClientRateChart
-	if err := rateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
+	if err := rateChartEntryScoped(db, db, authUser.CompanyID).First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 				"status": "fail", "message": "Client rate chart not found",
@@ -292,7 +291,7 @@ func DeleteClientRateChart(c *fiber.Ctx, db *gorm.DB) error {
 	}
 
 	var entry models.ClientRateChart
-	if err := rateChartScoped(db, authUser.CompanyID).First(&entry, id).Error; err != nil {
+	if err := rateChartEntryScoped(db, db, authUser.CompanyID).First(&entry, id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 				"status": "fail", "message": "Client rate chart not found",
@@ -302,7 +301,7 @@ func DeleteClientRateChart(c *fiber.Ctx, db *gorm.DB) error {
 			"status": "fail", "message": "Failed to load client rate chart",
 		})
 	}
-	if err := rateChartScoped(db.Unscoped(), authUser.CompanyID).Delete(&entry).Error; err != nil {
+	if err := rateChartEntryScoped(db.Unscoped(), db, authUser.CompanyID).Delete(&entry).Error; err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"status": "fail", "message": "Failed to delete client rate chart",
 		})

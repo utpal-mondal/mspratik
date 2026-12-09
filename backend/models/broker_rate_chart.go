@@ -8,7 +8,6 @@ import (
 
 type BrokerRateChart struct {
 	ID               uint           `gorm:"primaryKey" json:"id"`
-	CompanyID        *uint          `gorm:"index" json:"company_id,omitempty"`
 	Date             time.Time      `gorm:"type:date;not null" json:"date"`
 	ClientID         uint           `gorm:"not null;index" json:"client_id"`
 	ProductID        uint           `gorm:"not null;index" json:"product_id"`

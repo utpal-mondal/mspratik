@@ -21,7 +21,6 @@ export interface BrokerRateChartInput {
 
 export interface BrokerRateChartRecord extends Omit<BrokerRateChartInput, "broker_price"> {
   id: number;
-  company_id?: number;
   broker_price: number | string;
   client: { id: number; client_name: string };
   product: { id: number; name: string };
