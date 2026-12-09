@@ -17,8 +17,7 @@ const ViewClientRateChartDrawer: React.FC<ViewClientRateChartDrawerProps> = ({
     isOpen={entry !== null}
     onClose={onClose}
     title="Client Rate Chart Details"
-    width="w-full max-w-2xl"
-    contentClassName="[&_*]:text-[15px]"
+    width="w-full max-w-4xl"
     onEdit={entry ? () => onEdit(entry) : undefined}
     editPermission="client-rate-chart.edit"
   >

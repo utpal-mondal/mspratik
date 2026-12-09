@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-toastify";
+import CustomDatePicker from "@/components/ui/DatePicker";
 import { SearchableDropdown } from "@/components/ui/SearchableDropdown";
 import apiService from "@/services/api";
 import type {
@@ -37,6 +38,17 @@ interface DropdownOption {
 
 const today = () => {
   const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+const parseDate = (value: string): Date | null => {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const formatDate = (date: Date | null): string => {
+  if (!date) return "";
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
@@ -218,7 +230,7 @@ const BrokerRateChartModal: React.FC<BrokerRateChartModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="broker-rate-chart-modal-title"
-        className="my-auto w-full max-w-3xl rounded-md bg-white shadow-2xl"
+        className="my-auto flex min-h-[30rem] w-full max-w-3xl flex-col rounded-md bg-white shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[#D5DDE6] px-4 py-3">
           <h2
@@ -238,8 +250,8 @@ const BrokerRateChartModal: React.FC<BrokerRateChartModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
+          <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
             {lookupsError ? (
               <p className="sm:col-span-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {lookupsError}
@@ -249,12 +261,10 @@ const BrokerRateChartModal: React.FC<BrokerRateChartModalProps> = ({
               <label className={labelClass}>
                 Date <span className="text-red-500">*</span>
               </label>
-              <input
-                type="date"
-                required
+              <CustomDatePicker
+                value={parseDate(values.date)}
+                onChange={(date) => set("date", formatDate(date))}
                 disabled={saving}
-                value={values.date}
-                onChange={(event) => set("date", event.target.value)}
                 className={inputClass}
               />
               {errors.date && <p className="mt-1 text-xs text-red-600">{errors.date}</p>}
@@ -284,7 +294,7 @@ const BrokerRateChartModal: React.FC<BrokerRateChartModalProps> = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-[#D5DDE6] px-4 py-3">
+          <div className="mt-auto flex justify-end gap-3 border-t border-[#D5DDE6] px-4 py-3">
             <button
               type="button"
               onClick={onClose}
