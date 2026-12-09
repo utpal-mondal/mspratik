@@ -17,8 +17,7 @@ const ViewBrokerRateChartDrawer: React.FC<ViewBrokerRateChartDrawerProps> = ({
     isOpen={entry !== null}
     onClose={onClose}
     title="Broker Rate Chart Details"
-    width="w-full max-w-2xl"
-    contentClassName="[&_*]:text-[15px]"
+    width="w-full max-w-4xl"
     onEdit={entry ? () => onEdit(entry) : undefined}
     editPermission="broker-rate-chart.edit"
   >

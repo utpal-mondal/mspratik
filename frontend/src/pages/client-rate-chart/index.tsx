@@ -6,7 +6,7 @@ import Pagination from "@/components/ui/Pagination";
 import type { DateRange } from "@/components/ui/DateRangePicker";
 import apiService from "@/services/api";
 import { useDebounce } from "@/hook/useDebounce";
-import { toDateParam } from "@/utils/dateRangeUtils";
+import { subDays, toDateParam } from "@/utils/dateRangeUtils";
 import type {
   ClientRateChartLookups,
   ClientRateChartRecord,
@@ -30,7 +30,10 @@ const ClientRateChartPage = () => {
   const [lookups, setLookups] = useState<ClientRateChartLookups>(emptyLookups);
   const [lookupsError, setLookupsError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [dateRange, setDateRange] = useState<DateRange | null>(null);
+  const [dateRange, setDateRange] = useState<DateRange | null>(() => ({
+    startDate: subDays(new Date(), 29),
+    endDate: new Date(),
+  }));
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
