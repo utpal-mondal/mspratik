@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   useCallback,
@@ -8,7 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
+} from "react";
 
 import {
   addMonths,
@@ -27,7 +27,7 @@ import {
   subDays,
   subMonths,
   weekdayLabels,
-} from '@/utils/dateRangeUtils';
+} from "@/utils/dateRangeUtils";
 
 type DraftRange = {
   startDate: Date;
@@ -62,7 +62,7 @@ export type DateRangePickerProps = {
   autoApply?: boolean;
   /** 0 = Sunday, 1 = Monday. */
   weekStartsOn?: 0 | 1;
-  align?: 'left' | 'right';
+  align?: "left" | "right";
   disabled?: boolean;
   placeholder?: string;
   className?: string;
@@ -75,40 +75,40 @@ export type DateRangePickerProps = {
 /* Recomputed on every open so "Today" is always actually today. */
 export const defaultPresets: DateRangePreset[] = [
   {
-    label: 'Today',
+    label: "Today",
     range: () => ({ startDate: new Date(), endDate: new Date() }),
   },
   {
-    label: 'Yesterday',
+    label: "Yesterday",
     range: () => ({
       startDate: subDays(new Date(), 1),
       endDate: subDays(new Date(), 1),
     }),
   },
   {
-    label: 'Last 7 days',
+    label: "Last 7 days",
     range: () => ({ startDate: subDays(new Date(), 6), endDate: new Date() }),
   },
   {
-    label: 'Last 30 days',
+    label: "Last 30 days",
     range: () => ({ startDate: subDays(new Date(), 29), endDate: new Date() }),
   },
   {
-    label: 'This month',
+    label: "This month",
     range: () => ({
       startDate: startOfMonth(new Date()),
       endDate: endOfMonth(new Date()),
     }),
   },
   {
-    label: 'Last month',
+    label: "Last month",
     range: () => {
       const prev = subMonths(new Date(), 1);
       return { startDate: startOfMonth(prev), endDate: endOfMonth(prev) };
     },
   },
   {
-    label: 'This Year',
+    label: "This Year",
     range: () => {
       const year = new Date().getFullYear();
       return {
@@ -118,7 +118,7 @@ export const defaultPresets: DateRangePreset[] = [
     },
   },
   {
-    label: 'Custom Range',
+    label: "Custom Range",
     range: () => ({ startDate: new Date(), endDate: new Date() }),
   },
 ];
@@ -130,14 +130,14 @@ export default function DateRangePicker({
   presets = defaultPresets,
   minDate,
   maxDate,
-  format = 'MMMM D, YYYY',
+  format = "MMMM D, YYYY",
   singleDate = false,
   autoApply = false,
   weekStartsOn = 0,
-  align = 'left',
+  align = "left",
   disabled = false,
-  placeholder = 'Select dates',
-  className = '',
+  placeholder = "Select dates",
+  className = "",
   height = 40,
   id,
   name,
@@ -156,11 +156,15 @@ export default function DateRangePicker({
 
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DraftRange>(
-    () => selected ?? { startDate: subDays(new Date(), 29), endDate: new Date() },
+    () =>
+      selected ?? { startDate: subDays(new Date(), 29), endDate: new Date() },
   );
   const [hovered, setHovered] = useState<Date | null>(null);
   const [viewMonth, setViewMonth] = useState<Date>(() =>
-    startOfMonth((selected ?? { startDate: subDays(new Date(), 29), endDate: new Date() }).startDate),
+    startOfMonth(
+      (selected ?? { startDate: subDays(new Date(), 29), endDate: new Date() })
+        .startDate,
+    ),
   );
   const [isCustomRange, setIsCustomRange] = useState(false);
 
@@ -185,32 +189,34 @@ export default function DateRangePicker({
 
   const openPanel = () => {
     if (disabled) return;
-    const fallback = selected ?? { startDate: subDays(new Date(), 29), endDate: new Date() };
+    const fallback = selected ?? {
+      startDate: subDays(new Date(), 29),
+      endDate: new Date(),
+    };
     setDraft(fallback);
     setHovered(null);
     setViewMonth(startOfMonth(fallback.startDate));
     /* Reopen in custom mode when the selected range doesn't match a preset. */
-    const matchesPreset = Array.isArray(presets) && presets.some((preset) => {
-      if (preset.label === 'Custom Range') return false;
-      const range = preset.range();
-      return (
-        !!selected &&
-        isSameDay(range.startDate, selected.startDate) &&
-        isSameDay(range.endDate, selected.endDate)
-      );
-    });
+    const matchesPreset =
+      Array.isArray(presets) &&
+      presets.some((preset) => {
+        if (preset.label === "Custom Range") return false;
+        const range = preset.range();
+        return (
+          !!selected &&
+          isSameDay(range.startDate, selected.startDate) &&
+          isSameDay(range.endDate, selected.endDate)
+        );
+      });
     setIsCustomRange(!!selected && !matchesPreset);
     setOpen(true);
   };
 
-  const closePanel = useCallback(
-    (returnFocus = true) => {
-      setOpen(false);
-      setHovered(null);
-      if (returnFocus) triggerRef.current?.focus();
-    },
-    [],
-  );
+  const closePanel = useCallback((returnFocus = true) => {
+    setOpen(false);
+    setHovered(null);
+    if (returnFocus) triggerRef.current?.focus();
+  }, []);
 
   /* Close on outside click and on Escape. */
   useEffect(() => {
@@ -220,16 +226,16 @@ export default function DateRangePicker({
       if (!rootRef.current?.contains(event.target as Node)) closePanel(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closePanel();
+      if (event.key === "Escape") closePanel();
     };
 
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [open, closePanel]);
 
@@ -251,14 +257,15 @@ export default function DateRangePicker({
       const left = rect.left - currentShift;
       const right = rect.right - currentShift;
       let shift = 0;
-      if (right > viewportWidth - margin) shift = viewportWidth - margin - right;
+      if (right > viewportWidth - margin)
+        shift = viewportWidth - margin - right;
       if (left + shift < margin) shift = margin - left;
       panel.dataset.shift = String(shift);
       setPanelShift(shift);
     };
     reposition();
-    window.addEventListener('resize', reposition);
-    return () => window.removeEventListener('resize', reposition);
+    window.addEventListener("resize", reposition);
+    return () => window.removeEventListener("resize", reposition);
   }, [open, isCustomRange, viewMonth]);
 
   const isDisabledDay = useCallback(
@@ -298,7 +305,7 @@ export default function DateRangePicker({
   };
 
   const applyPreset = (preset: DateRangePreset) => {
-    if (preset.label === 'Custom Range') {
+    if (preset.label === "Custom Range") {
       setIsCustomRange(true);
       setDraft({ startDate: startOfDay(new Date()), endDate: null });
       setViewMonth(startOfMonth(new Date()));
@@ -326,7 +333,7 @@ export default function DateRangePicker({
   const activePresetLabel = useMemo(() => {
     if (!presets || isCustomRange || !selected) return null;
     const match = presets.find((preset) => {
-      if (preset.label === 'Custom Range') return false;
+      if (preset.label === "Custom Range") return false;
       const range = preset.range();
       return (
         isSameDay(range.startDate, selected.startDate) &&
@@ -355,7 +362,9 @@ export default function DateRangePicker({
         : hovered
       : null);
 
-  const months = singleDate ? [viewMonth] : [viewMonth, addMonths(viewMonth, 1)];
+  const months = singleDate
+    ? [viewMonth]
+    : [viewMonth, addMonths(viewMonth, 1)];
 
   return (
     <div ref={rootRef} className={`relative inline-block w-full ${className}`}>
@@ -364,12 +373,12 @@ export default function DateRangePicker({
           <input
             type="hidden"
             name={`${name}_start`}
-            value={formatDate(selected.startDate, 'YYYY-MM-DD')}
+            value={formatDate(selected.startDate, "YYYY-MM-DD")}
           />
           <input
             type="hidden"
             name={`${name}_end`}
-            value={formatDate(selected.endDate, 'YYYY-MM-DD')}
+            value={formatDate(selected.endDate, "YYYY-MM-DD")}
           />
         </>
       )}
@@ -387,7 +396,11 @@ export default function DateRangePicker({
         style={{ height }}
       >
         <CalendarIcon className="shrink-0 h-3 w-3 text-slate-500" />
-        <span className={`flex-1 truncate text-[13px] ${!selected ? 'text-slate-400' : ''}`}>{label}</span>
+        <span
+          className={`flex-1 truncate text-[13px] ${!selected ? "text-slate-400" : ""}`}
+        >
+          {label}
+        </span>
         {activePresetLabel && (
           <span className="hidden shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600 sm:inline">
             {activePresetLabel}
@@ -408,8 +421,9 @@ export default function DateRangePicker({
           </svg>
         )}
         <CaretIcon
-          className={`shrink-0 h-2.5 w-2.5 text-slate-500 transition-transform ${open ? 'rotate-180' : ''
-            }`}
+          className={`shrink-0 h-2.5 w-2.5 text-slate-500 transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -419,31 +433,47 @@ export default function DateRangePicker({
           id={panelId}
           role="dialog"
           aria-label="Choose a date range"
-          className={`absolute z-50 mt-2 flex w-full min-w-[17rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-max sm:flex-row ${align === 'right' ? 'right-0' : 'left-0'
-            }`}
-          style={panelShift ? { transform: `translateX(${panelShift}px)` } : undefined}
+          className={`absolute z-50 mt-2 flex w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-max sm:flex-row ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
+          style={
+            panelShift
+              ? { transform: `translateX(${panelShift}px)` }
+              : undefined
+          }
         >
           {presets && presets.length > 0 && (
             <ul className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 p-1.5 sm:w-32 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r">
               {presets.map((preset) => {
                 const isActive = activePresetLabel === preset.label;
-                const isCustomRangeOption = preset.label === 'Custom Range';
+                const isCustomRangeOption = preset.label === "Custom Range";
                 const showCheckmark = isCustomRangeOption && isCustomRange;
                 return (
                   <li key={preset.label}>
                     <button
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className={`w-full whitespace-nowrap rounded-md px-2 py-1 text-left text-[12px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${isActive
-                        ? 'bg-indigo-50 font-medium text-indigo-700'
-                        : 'text-slate-700 hover:bg-slate-100'
-                        }`}
+                      className={`w-full whitespace-nowrap rounded-md px-2 py-1 text-left text-[12px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                        isActive
+                          ? "bg-indigo-50 font-medium text-indigo-700"
+                          : "text-slate-700 hover:bg-slate-100"
+                      }`}
                     >
                       <span className="flex items-center justify-between">
                         <span>{preset.label}</span>
                         {showCheckmark && (
-                          <svg className="h-3 w-3 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          <svg
+                            className="h-3 w-3 text-indigo-600"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M5 13l4 4L19 7"
+                            />
                           </svg>
                         )}
                       </span>
@@ -483,8 +513,11 @@ export default function DateRangePicker({
                 <div className="mt-3 flex flex-col gap-3 border-t border-slate-200 pt-2 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-[10px] text-slate-500">
                     {draft.endDate
-                      ? formatRange({ ...draft, endDate: draft.endDate }, format)
-                      : 'Pick an end date'}
+                      ? formatRange(
+                          { ...draft, endDate: draft.endDate },
+                          format,
+                        )
+                      : "Pick an end date"}
                   </p>
                   <div className="flex gap-2">
                     <button
@@ -572,7 +605,9 @@ function MonthGrid({
             aria-label="Month"
             value={month.getMonth()}
             onChange={(event) =>
-              onJump(new Date(month.getFullYear(), Number(event.target.value), 1))
+              onJump(
+                new Date(month.getFullYear(), Number(event.target.value), 1),
+              )
             }
             className="cursor-pointer rounded-md border-0 bg-transparent py-0.5 text-xs font-medium text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
@@ -634,11 +669,13 @@ function MonthGrid({
             <div
               key={day.toISOString()}
               className={[
-                'py-0.5',
-                inRange ? 'bg-indigo-50' : '',
-                isStart && draftEnd && !isEnd ? 'rounded-l-full bg-indigo-50' : '',
-                isEnd && !isStart ? 'rounded-r-full bg-indigo-50' : '',
-              ].join(' ')}
+                "py-0.5",
+                inRange ? "bg-indigo-50" : "",
+                isStart && draftEnd && !isEnd
+                  ? "rounded-l-full bg-indigo-50"
+                  : "",
+                isEnd && !isStart ? "rounded-r-full bg-indigo-50" : "",
+              ].join(" ")}
             >
               <button
                 type="button"
@@ -648,21 +685,21 @@ function MonthGrid({
                 aria-label={day.toDateString()}
                 aria-pressed={isEdge}
                 className={[
-                  'flex h-7 w-7 items-center justify-center rounded-full text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  "flex h-7 w-7 items-center justify-center rounded-full text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
                   disabled
-                    ? 'cursor-not-allowed text-slate-300'
+                    ? "cursor-not-allowed text-slate-300"
                     : outside
-                      ? 'cursor-pointer text-slate-300 hover:bg-slate-100'
-                      : 'cursor-pointer',
+                      ? "cursor-pointer text-slate-300 hover:bg-slate-100"
+                      : "cursor-pointer",
                   !outside && isEdge
-                    ? 'bg-indigo-600 font-semibold text-white hover:bg-indigo-700'
+                    ? "bg-indigo-600 font-semibold text-white hover:bg-indigo-700"
                     : !outside && !disabled
-                      ? 'text-slate-700 hover:bg-slate-100'
-                      : '',
+                      ? "text-slate-700 hover:bg-slate-100"
+                      : "",
                   !outside && !isEdge && isToday && !disabled
-                    ? 'font-semibold text-indigo-600 ring-1 ring-inset ring-indigo-200'
-                    : '',
-                ].join(' ')}
+                    ? "font-semibold text-indigo-600 ring-1 ring-inset ring-indigo-200"
+                    : "",
+                ].join(" ")}
               >
                 {day.getDate()}
               </button>
@@ -680,7 +717,7 @@ function NavButton({
   onClick,
   label,
 }: {
-  direction: 'prev' | 'next';
+  direction: "prev" | "next";
   hidden: boolean;
   onClick: () => void;
   label: string;
@@ -690,8 +727,9 @@ function NavButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${hidden ? 'invisible' : ''
-        }`}
+      className={`rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+        hidden ? "invisible" : ""
+      }`}
     >
       <svg
         viewBox="0 0 20 20"
@@ -703,7 +741,7 @@ function NavButton({
         className="h-3 w-3"
         aria-hidden="true"
       >
-        {direction === 'prev' ? (
+        {direction === "prev" ? (
           <path d="M12.5 4 7 10l5.5 6" />
         ) : (
           <path d="M7.5 4 13 10l-5.5 6" />
@@ -713,7 +751,7 @@ function NavButton({
   );
 }
 
-function CalendarIcon({ className = '' }: { className?: string }) {
+function CalendarIcon({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 20 20"
@@ -731,9 +769,14 @@ function CalendarIcon({ className = '' }: { className?: string }) {
   );
 }
 
-function CaretIcon({ className = '' }: { className?: string }) {
+function CaretIcon({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
       <path d="M10 13 4 6h12l-6 7Z" />
     </svg>
   );
