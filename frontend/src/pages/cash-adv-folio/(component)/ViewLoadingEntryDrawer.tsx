@@ -36,9 +36,9 @@ const lookupName = (options: TripLookup[], id: number | null) =>
   options.find((option) => option.id === id)?.name || "-";
 
 const Detail = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div>
-    <h3 className="text-[15px] font-semibold text-[#5B6A7A]">{label}</h3>
-    <p className="whitespace-pre-wrap break-words text-[15px] text-[#17222E]">
+  <div className="min-w-0">
+    <h3 className="text-xs font-semibold text-[#5B6A7A]">{label}</h3>
+    <p className="whitespace-pre-wrap break-words text-[13px] text-[#17222E]">
       {value}
     </p>
   </div>
@@ -52,10 +52,10 @@ const DetailSection = ({
   children: ReactNode;
 }) => (
   <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-    <h2 className="border-b border-[#EDF1F6] px-3 py-1.5 text-sm font-semibold text-[#0F2A47]">
+    <h2 className="border-b border-[#EDF1F6] px-3 py-1.5 text-xs font-semibold text-[#0F2A47]">
       {title}
     </h2>
-    <div className="grid grid-cols-1 gap-2 px-3 py-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-2 px-3 py-2 sm:grid-cols-3 lg:grid-cols-6">
       {children}
     </div>
   </section>
@@ -129,8 +129,7 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
       isOpen={tripId !== null}
       onClose={onClose}
       title="Loading Entry Details"
-      width="w-full max-w-5xl"
-      contentClassName="[&_*]:text-[15px]"
+      width="w-full max-w-7xl"
       onEdit={trip ? handleEdit : undefined}
       editPermission="folio.edit"
     >
