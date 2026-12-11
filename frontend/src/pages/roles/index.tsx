@@ -1,8 +1,15 @@
 import { useEffect, useState, useMemo } from "react";
 import { toast } from "react-toastify";
 import Head from "next/head";
-import Link from "next/link";
-import { Shield, Plus, Edit2, Trash2, Search, ChevronDown } from "lucide-react";
+import {
+  Shield,
+  Plus,
+  Edit2,
+  Trash2,
+  Search,
+  UsersRound,
+  Ban,
+} from "lucide-react";
 import usePermission from "@/hook/usePermission";
 import AccessDenied from "@/components/AccessDenied";
 import { settingsApi } from "@/lib/api";
@@ -266,131 +273,134 @@ const RolesPage = () => {
         <meta name="description" content="Manage roles and permissions" />
       </Head>
 
-      <main className="flex-1 p-2 md:p-3">
-        <div className="mb-3">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-1 text-sm text-gray-700">
-              {/* <Link href="/settings" className="text-blue-600 text-[12px] underline underline-offset-2 hover:text-blue-700">
-                Settings
-              </Link> */}
-              <Link href="/dashboard" className="text-gray-500 hover:text-gray-700">
-                              <ChevronDown size={14} className="rotate-90" />
-                            </Link>
-              <span className="font-medium text-gray-800">Roles</span>
+      <main className="flex-1 bg-[#F1F4FB] p-3 sm:p-4 lg:p-5">
+        <div className="mx-auto border border-[#E1E8F5] bg-gradient-to-br from-white via-[#F7F9FF] to-[#EDF3FF] p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]">
+                <Shield size={23} strokeWidth={2} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-[#0B1736]">
+                  Roles
+                </h1>
+                <p className="mt-0.5 text-xs text-[#667697] sm:text-sm">
+                  Manage user roles and their permissions
+                </p>
+              </div>
             </div>
             {canAccess("roles.create") && (
               <button
+                type="button"
                 onClick={handleAdd}
-                className="flex items-center space-x-1 px-2.5 py-1.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-all duration-200 text-xs font-medium"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                <Plus size={12} />
+                <Plus size={16} />
                 <span>Add Role</span>
               </button>
             )}
           </div>
-          <p className="text-gray-500 text-xs">
-            Manage user roles and their permissions
-          </p>
-        </div>
 
-        <div className="mb-3">
-          <div className="relative">
-            <Search
-              className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400"
-              size={13}
-            />
-            <input
-              type="text"
-              placeholder="Search roles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-800 focus:border-transparent text-xs"
-            />
+          <div className="mb-4 p-3 backdrop-blur-sm sm:p-4">
+            <div className="relative">
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667697]"
+                size={16}
+              />
+              <input
+                type="text"
+                placeholder="Search roles..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-11 w-full rounded-lg border border-[#D8E1F1] bg-white pl-10 pr-3 text-sm text-[#0B1736] shadow-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredRoles && filteredRoles.length > 0 ? (
-            filteredRoles.map((role) => (
-              <div
-                key={role.id}
-                className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all duration-200"
-              >
-                <div className="flex items-start justify-between mb-1.5">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-7 h-7 bg-indigo-500 rounded-md flex items-center justify-center flex-shrink-0">
-                      <Shield size={13} className="text-white" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filteredRoles.length > 0 ? (
+              filteredRoles.map((role) => (
+                <div
+                  key={role.id}
+                  className="h-full rounded-xl border border-[#E1E8F4] bg-white/90 p-4 shadow-[0_2px_8px_rgba(15,42,71,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <div className="mb-3 flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+                        <Shield size={22} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-semibold leading-4 text-[#0B1736]">
+                          {role.name}
+                        </h3>
+                        <p className="mt-0.5 truncate text-xs text-[#667697]">
+                          {role.description}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800 text-sm leading-tight">
-                        {role.name}
-                      </h3>
-                      <p className="text-xs text-gray-500 leading-tight">
-                        {role.description}
-                      </p>
-                    </div>
+                    {!role.is_default &&
+                      (canAccess("roles.edit") || canAccess("roles.delete")) && (
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {canAccess("roles.edit") && (
+                            <button
+                              type="button"
+                              aria-label={`Edit ${role.name}`}
+                              onClick={() => handleEdit(role)}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1E8F4] bg-[#F5F7FC] text-[#52627D] transition-colors hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                          )}
+                          {canAccess("roles.delete") && (
+                            <button
+                              type="button"
+                              aria-label={`Delete ${role.name}`}
+                              onClick={() => handleDelete(role.id)}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-500 transition-colors hover:bg-rose-100 hover:text-rose-700"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      )}
                   </div>
-                  {!role.is_default && (canAccess("roles.edit") || canAccess("roles.delete")) && (
-                    <div className="flex items-center space-x-0.5 flex-shrink-0">
-                      {canAccess("roles.edit") && (
-                        <button
-                          onClick={() => handleEdit(role)}
-                          className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                        >
-                          <Edit2 size={11} />
-                        </button>
-                      )}
-                      {canAccess("roles.delete") && (
-                        <button
-                          onClick={() => handleDelete(role.id)}
-                          className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                        >
-                          <Trash2 size={11} />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
 
-
-                <div className="mb-1.5">
-                  <div className="flex flex-wrap gap-1">
-                    {role.permissions && role.permissions.length > 0 ? (
-                      <>
+                  {role.permissions.length > 0 ? (
+                    <>
+                      <div className="flex flex-wrap gap-1.5">
                         {role.permissions.slice(0, 3).map((permissionId) => (
                           <span
                             key={permissionId}
-                            className="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] leading-tight"
+                            className="rounded-full bg-[#E8EEFF] px-2.5 py-0.5 text-[10px] font-medium leading-tight text-blue-700"
                           >
                             {getPermissionLabel(permissionId)}
                           </span>
                         ))}
                         {role.permissions.length > 3 && (
-                          <span className="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] leading-tight">
+                          <span className="rounded-full bg-[#DDE6FF] px-2.5 py-0.5 text-[10px] font-semibold leading-tight text-blue-800">
                             +{role.permissions.length - 3} more
                           </span>
                         )}
-                      </>
-                    ) : (
-                      <p className="text-[10px] text-gray-600">
-                        No permission assigned
-                      </p>
-                    )}
-                  </div>
+                      </div>
+                      <div className="mt-3 flex items-center gap-1.5 border-t-2 border-[#E8EDF5] pt-2.5 text-xs text-[#667697]">
+                        <UsersRound size={15} className="shrink-0 text-[#74839D]" />
+                        <span>{role.permissions.length} permissions assigned</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-4 flex items-center gap-1.5 text-xs text-[#667697]">
+                      <Ban size={16} className="shrink-0 text-[#74839D]" />
+                      <span>No permission assigned</span>
+                    </div>
+                  )}
                 </div>
-
-
-                {/* <div className="flex items-center justify-between pt-1.5 border-t border-gray-100">
-                  <span className="text-[10px] text-gray-500">
-                    {role.userCount} {role.userCount === 1 ? 'user' : 'users'}
-                  </span>
-                  <span className="text-[10px] text-gray-400">{role.permissions.length} permissions</span>
-                </div> */}
+              ))
+            ) : (
+              <div className="col-span-full rounded-2xl border border-dashed border-[#CFD9EA] bg-white/70 px-6 py-12 text-center text-sm text-[#667697]">
+                No roles found
               </div>
-            ))
-          ) : (
-            <p className="text-gray-500 text-sm col-span-3">No roles found</p>
-          )}
+            )}
+          </div>
         </div>
 
         <RoleModal
