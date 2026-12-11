@@ -1,10 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import RightDrawer from "@/components/ui/RightDrawer";
-import {
-  tripApi,
-  type FolioData,
-  type TripData,
-} from "@/lib/api";
+import { tripApi, type FolioData, type TripData } from "@/lib/api";
 import type { TripLookup, TripLookups } from "@/features/loading-entry/types";
 
 interface ViewLoadingEntryDrawerProps {
@@ -37,7 +33,7 @@ const lookupName = (options: TripLookup[], id: number | null) =>
 
 const Detail = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="min-w-0">
-    <h3 className="text-xs font-semibold text-[#5B6A7A]">{label}</h3>
+    <h3 className="text-[14px] font-semibold text-[#5B6A7A]">{label}</h3>
     <p className="whitespace-pre-wrap break-words text-[13px] text-[#17222E]">
       {value}
     </p>
@@ -120,9 +116,10 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
     onEdit(tripId);
   };
 
-  const vehicle = trip && lookups
-    ? lookups.vehicles.find((option) => option.id === trip.vehicle_id)
-    : undefined;
+  const vehicle =
+    trip && lookups
+      ? lookups.vehicles.find((option) => option.id === trip.vehicle_id)
+      : undefined;
 
   return (
     <RightDrawer
@@ -139,7 +136,9 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
             Loading entry details...
           </div>
         ) : loadError ? (
-          <div className="py-12 text-center text-sm text-red-600">{loadError}</div>
+          <div className="py-12 text-center text-sm text-red-600">
+            {loadError}
+          </div>
         ) : trip && lookups ? (
           <>
             <DetailSection title="Folio Details">
@@ -163,24 +162,48 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
                 label="Billing Weighment (Broker)"
                 value={displayValue(trip.billing_weighment_broker)}
               />
-              <Detail label="Weight (PORT)" value={displayValue(trip.weight_port)} />
-              <Detail label="Weight (GRN)" value={displayValue(trip.weight_grn)} />
-              <Detail label="Weight (Other)" value={displayValue(trip.weight_other)} />
-              <Detail label="Product" value={lookupName(lookups.products, trip.product_id)} />
+              <Detail
+                label="Weight (PORT)"
+                value={displayValue(trip.weight_port)}
+              />
+              <Detail
+                label="Weight (GRN)"
+                value={displayValue(trip.weight_grn)}
+              />
+              <Detail
+                label="Weight (Other)"
+                value={displayValue(trip.weight_other)}
+              />
+              <Detail
+                label="Product"
+                value={lookupName(lookups.products, trip.product_id)}
+              />
               <Detail
                 label="Loading Point"
-                value={lookupName(lookups.loading_points, trip.loading_point_id)}
+                value={lookupName(
+                  lookups.loading_points,
+                  trip.loading_point_id,
+                )}
               />
               <Detail
                 label="Unloading Point"
-                value={lookupName(lookups.unloading_points, trip.unloading_point_id)}
+                value={lookupName(
+                  lookups.unloading_points,
+                  trip.unloading_point_id,
+                )}
               />
               <Detail
                 label="Product Condition"
                 value={displayValue(trip.product_condition_on_loading)}
               />
-              <Detail label="Vessel Name" value={lookupName(lookups.vessals, trip.vessal_id)} />
-              <Detail label="Firm" value={lookupName(lookups.firms, trip.firm_id)} />
+              <Detail
+                label="Vessel Name"
+                value={lookupName(lookups.vessals, trip.vessal_id)}
+              />
+              <Detail
+                label="Firm"
+                value={lookupName(lookups.firms, trip.firm_id)}
+              />
               <Detail label="Session" value={displayValue(trip.session)} />
             </DetailSection>
 
@@ -191,11 +214,17 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
                 value={displayValue(trip.vehicle_rc_no || vehicle?.rc_number)}
               />
               <Detail label="Wheel" value={displayValue(trip.wheel)} />
-              <Detail label="Vehicle Type" value={displayValue(trip.vehicle_type)} />
+              <Detail
+                label="Vehicle Type"
+                value={displayValue(trip.vehicle_type)}
+              />
             </DetailSection>
 
             <DetailSection title="Broker Details">
-              <Detail label="Broker Name" value={lookupName(lookups.brokers, trip.broker_id)} />
+              <Detail
+                label="Broker Name"
+                value={lookupName(lookups.brokers, trip.broker_id)}
+              />
               <Detail
                 label="Upper Limit Condition"
                 value={displayValue(trip.upper_limit_condition)}
@@ -204,12 +233,27 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
                 label="Broker Payment Type"
                 value={displayValue(trip.broker_payment_type)}
               />
-              <Detail label="Broker Price" value={displayAmount(trip.broker_price)} />
+              <Detail
+                label="Broker Price"
+                value={displayAmount(trip.broker_price)}
+              />
               <Detail label="Fuel Qty" value={displayValue(trip.fuel_qty)} />
-              <Detail label="Fuel Price" value={displayAmount(trip.fuel_price)} />
-              <Detail label="Fuel Advance" value={displayAmount(trip.fuel_advance)} />
-              <Detail label="Pump Name" value={lookupName(lookups.pumps, trip.pump_id)} />
-              <Detail label="Cash Advance" value={displayAmount(trip.cash_advance)} />
+              <Detail
+                label="Fuel Price"
+                value={displayAmount(trip.fuel_price)}
+              />
+              <Detail
+                label="Fuel Advance"
+                value={displayAmount(trip.fuel_advance)}
+              />
+              <Detail
+                label="Pump Name"
+                value={lookupName(lookups.pumps, trip.pump_id)}
+              />
+              <Detail
+                label="Cash Advance"
+                value={displayAmount(trip.cash_advance)}
+              />
               <Detail
                 label="Advance From Client"
                 value={displayAmount(trip.advance_from_client)}
@@ -218,17 +262,29 @@ const ViewLoadingEntryDrawer: React.FC<ViewLoadingEntryDrawerProps> = ({
                 label="Transporting Charges"
                 value={displayAmount(trip.transporting_charges)}
               />
-              <Detail label="Total Advance" value={displayAmount(trip.total_advance)} />
+              <Detail
+                label="Total Advance"
+                value={displayAmount(trip.total_advance)}
+              />
             </DetailSection>
 
             <DetailSection title="Client Details">
-              <Detail label="Client Name" value={lookupName(lookups.clients, trip.client_id)} />
-              <Detail label="Client Price" value={displayAmount(trip.client_price)} />
+              <Detail
+                label="Client Name"
+                value={lookupName(lookups.clients, trip.client_id)}
+              />
+              <Detail
+                label="Client Price"
+                value={displayAmount(trip.client_price)}
+              />
               <Detail
                 label="Client Payment Type"
                 value={displayValue(trip.client_payment_type)}
               />
-              <Detail label="Client Advance" value={displayAmount(trip.client_advance)} />
+              <Detail
+                label="Client Advance"
+                value={displayAmount(trip.client_advance)}
+              />
               <Detail
                 label="Consignee Name"
                 value={lookupName(lookups.consignors, trip.consignor_id)}
