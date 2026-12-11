@@ -48,7 +48,7 @@ const DetailSection = ({
   children: ReactNode;
 }) => (
   <section className="overflow-hidden rounded-md border border-[#D5DDE6] bg-white shadow-[0_1px_2px_rgba(15,42,71,0.06),0_4px_16px_rgba(15,42,71,0.04)]">
-    <h2 className="border-b border-[#EDF1F6] px-3 py-1.5 text-xs font-semibold text-[#0F2A47]">
+    <h2 className="border-b border-[#EDF1F6] px-3 py-1.5 text-[15px] font-semibold text-[#0F2A47]">
       {title}
     </h2>
     <div className="grid grid-cols-2 gap-x-3 gap-y-2 px-3 py-2 sm:grid-cols-3 lg:grid-cols-6">
