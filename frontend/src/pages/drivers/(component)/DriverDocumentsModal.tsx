@@ -337,7 +337,7 @@ const DriverDocumentsModal: React.FC<DriverDocumentsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-gray-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-3"
+      className="fixed inset-0 bg-gray-900/40 bg-black/50 flex items-center justify-center z-50 p-3"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isUploading) onClose();
       }}
